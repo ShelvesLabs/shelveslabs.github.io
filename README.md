@@ -1,0 +1,45 @@
+# shelveslabs.github.io
+
+The Shelves Labs website (<https://shelveslabs.github.io/>): the family's home page, the developer guides for writing ShelvesHub plugins and the QuickLayer pages. The spec (`/shps/`) and the factory catalog (`/catalog/`) are built from their own repositories; this site links to them.
+
+## Development
+
+Node.js 26 and pnpm 12. The build uses only the Node.js standard library.
+
+```sh
+pnpm install
+pnpm check      # lint and format, build, link and anchor check, tests
+pnpm preview    # build, then serve _site/ at http://localhost:4173/ (PORT overrides the port)
+```
+
+## Writing pages
+
+Pages are Markdown files under `content/en/`, with a small front matter block:
+
+```markdown
+---
+nav: Short sidebar label
+description: One sentence for search engines and link previews.
+---
+
+# Page title
+
+## A section {#a-section}
+
+See [Publish](../publish.md#sign-it).
+```
+
+- Every page has exactly one `#` heading, its title; a `title` in the front matter overrides the text in the tab and the navigation.
+- Link to other pages by their Markdown path; the build turns it into the right URL and fails on a missing page. The link check finds missing anchors after the build. Images use root paths (`/assets/img/...`).
+- Supported: headings (`{#id}` sets the id), paragraphs (two trailing spaces force a line break), nested lists and checklists, fenced code (`diff` blocks are colored), pipe tables, links, callouts (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`), the blocks `::: cards`, `::: buttons` and `::: hero`, and the inline tokens `[[badge:verified]]` and `[[status:draft]]`.
+- Raw HTML is not supported: everything is escaped, front matter values included.
+- A page under a section's folder (`developers/`, `quicklayer/`) must be listed in `content/nav.json`, which sets the sidebar order. A new section is a new key there, with its pages under a folder of that name. A new directive is registered in `scripts/directives.mjs`.
+- Interface strings live in `content/strings.json`, the site addresses in `content/site.json`, and the optional page-view counting in `analytics.json` (an empty `code` turns it off).
+
+## Publishing
+
+Every pull request merged into `main` is published to GitHub Pages. Pull request titles follow Conventional Commits.
+
+## License
+
+Site code and content: [MIT](LICENSE). The Shelves Labs logo (`assets/img/shelves-labs*.png`, `favicon-*.png`, `apple-touch-icon.png`) is the project's own mark, the organization avatar, and is not covered by that license grant. For the linked projects, each repository's LICENSE file is authoritative: the code is MIT, the plugin template MIT-0 and the SHPS spec text CC-BY-4.0.

@@ -1,0 +1,150 @@
+// Page chrome and the not-found page. Every value from the content is escaped once, here; the
+// counting snippet and notice arrive as text. `assets/site.js` is this feature's client script.
+import { labelOf, navOrder, sectionOf } from "./content.mjs";
+import { relUrl } from "./links.mjs";
+import { escapeHtml } from "./text.mjs";
+
+const GUIDES = "developers";
+
+function sidebar(page, ctx, section) {
+  const t = ctx.strings;
+  const groups = ctx.nav[section].map((group) => {
+    const links = group.pages.map((key) => {
+      const target = ctx.byKey.get(key);
+      const current = target === page ? ' aria-current="page"' : "";
+      return `<li><a href="${relUrl(page.outDir, target.outDir)}"${current}>${escapeHtml(labelOf(target))}</a></li>`;
+    });
+    return `<div class="side-group"><p class="side-title">${escapeHtml(group.title)}</p><ul>${links.join("")}</ul></div>`;
+  });
+  return `<aside class="sidebar"><details class="side-menu" open><summary>${escapeHtml(t["nav.menu"])}</summary><nav aria-label="${escapeHtml(t["nav.menu"])}">${groups.join("")}</nav></details></aside>`;
+}
+
+function pager(page, ctx, section) {
+  const t = ctx.strings;
+  const order = navOrder(ctx.nav, section);
+  const i = order.indexOf(page.key);
+  if (i === -1) return "";
+  const link = (key, cls, label) => {
+    if (!key) return "<span></span>";
+    const target = ctx.byKey.get(key);
+    return `<a class="${cls}" href="${relUrl(page.outDir, target.outDir)}"><small>${escapeHtml(label)}</small><span>${escapeHtml(labelOf(target))}</span></a>`;
+  };
+  return `<nav class="pager" aria-label="${escapeHtml(t.prev)} / ${escapeHtml(t.next)}">${link(order[i - 1], "prev", t.prev)}${link(order[i + 1], "next", t.next)}</nav>`;
+}
+
+function header(page, ctx) {
+  const t = ctx.strings;
+  const links = ctx.site.links;
+  const home = ctx.byKey.get("index");
+  const devs = ctx.byKey.get(`${GUIDES}/index`);
+  const isGuide = sectionOf(page, ctx.nav) === GUIDES;
+  return `<a class="skip" href="#content">${escapeHtml(t.skip)}</a>
+<header class="topbar"><div class="wrap topbar-inner">
+<a class="brand" href="${relUrl(page.outDir, home.outDir)}"><img src="${relUrl(page.outDir, "assets/img/shelves-labs-96.png")}" alt="" width="30" height="30"><span>${escapeHtml(t.siteName)}</span></a>
+<nav class="topnav" aria-label="${escapeHtml(t.siteName)}">
+<a href="${relUrl(page.outDir, devs.outDir)}"${isGuide ? ' aria-current="true"' : ""}>${escapeHtml(t["nav.developers"])}</a>
+<a href="${escapeHtml(links.spec)}">${escapeHtml(t["nav.spec"])}</a>
+<a href="${escapeHtml(links.catalog)}">${escapeHtml(t["nav.catalog"])}</a>
+<a href="${escapeHtml(links.github)}">${escapeHtml(t["nav.github"])}</a>
+</nav>
+</div></header>`;
+}
+
+function footer(page, ctx) {
+  const t = ctx.strings;
+  const links = ctx.site.links;
+  const at = (key) => relUrl(page.outDir, ctx.byKey.get(key).outDir);
+  const guides = ctx.nav.footer.guides.map(
+    (link) => `<a href="${at(link.page)}">${escapeHtml(t[link.label])}</a>`,
+  );
+  return `<footer><div class="wrap">
+<div class="foot-grid">
+<div class="foot-brand"><a class="foot-logo" href="${at("index")}"><img src="${relUrl(page.outDir, "assets/img/shelves-labs-96.png")}" alt="" width="34" height="34"><span>${escapeHtml(t.siteName)}</span></a><p>${escapeHtml(t["footer.blurb"])}</p></div>
+<nav class="foot-col"><h4>${escapeHtml(t["footer.guides"])}</h4>${guides.join("")}</nav>
+<nav class="foot-col"><h4>${escapeHtml(t["footer.project"])}</h4><a href="${escapeHtml(links.github)}">${escapeHtml(t["footer.org"])}</a><a href="${escapeHtml(links.spec)}">${escapeHtml(t["nav.spec"])}</a><a href="${escapeHtml(links.catalog)}">${escapeHtml(t["nav.catalog"])}</a><a href="${escapeHtml(links.license)}">${escapeHtml(t["footer.license"])}</a></nav>
+</div>
+<hr class="foot-rule"><p class="foot-bottom">${escapeHtml(t["footer.copy"])}</p>
+${ctx.analytics.notice}
+</div></footer>`;
+}
+
+function head(page, ctx) {
+  const t = ctx.strings;
+  const title = page.key === "index" ? `${t.siteName}` : `${page.title} · ${t.siteName}`;
+  const desc = page.data.description || t.tagline;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>${escapeHtml(title)}</title>
+<meta name="description" content="${escapeHtml(desc)}">
+<link rel="canonical" href="${escapeHtml(`${ctx.site.url}${page.outDir}`)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${escapeHtml(t.siteName)}">
+<meta property="og:title" content="${escapeHtml(title)}">
+<meta property="og:description" content="${escapeHtml(desc)}">
+<link rel="icon" type="image/png" sizes="32x32" href="${relUrl(page.outDir, "assets/img/favicon-32.png")}">
+<link rel="icon" type="image/png" sizes="16x16" href="${relUrl(page.outDir, "assets/img/favicon-16.png")}">
+<link rel="icon" type="image/png" sizes="192x192" href="${relUrl(page.outDir, "assets/img/favicon-192.png")}">
+<link rel="apple-touch-icon" href="${relUrl(page.outDir, "assets/img/apple-touch-icon.png")}">
+<meta property="og:image" content="${escapeHtml(`${ctx.site.url}assets/img/shelves-labs.png`)}">
+<link rel="stylesheet" href="${relUrl(page.outDir, "assets/style.css")}">
+<script src="${relUrl(page.outDir, "assets/site.js")}" defer></script>
+${ctx.analytics.snippet}
+</head>`;
+}
+
+/** A page in its chrome; `ctx.byKey` holds every page with its title. */
+export function pageHtml(page, html, ctx) {
+  const t = ctx.strings;
+  const edit = `<p class="edit"><a href="${escapeHtml(`${ctx.site.edit}${page.rel}`)}">${escapeHtml(t.edit)}</a></p>`;
+  const copyLabels = `data-copy-label="${escapeHtml(t.copy)}" data-copied-label="${escapeHtml(t.copied)}"`;
+  const section = sectionOf(page, ctx.nav);
+  if (!section) {
+    return `${head(page, ctx)}
+<body class="page-${escapeHtml(page.data.layout || "plain")}" ${copyLabels}>
+${header(page, ctx)}
+<main id="content" class="wrap home">
+${html}
+</main>
+${footer(page, ctx)}
+</body>
+</html>
+`;
+  }
+  const banner = t[`banner.${section}`] ?? t.banner;
+  return `${head(page, ctx)}
+<body class="page-docs" ${copyLabels}>
+${header(page, ctx)}
+<div class="banner" role="status"><div class="wrap">${escapeHtml(banner)}</div></div>
+<div class="wrap docs">
+${sidebar(page, ctx, section)}
+<main id="content" class="doc">
+<article>
+${html}
+</article>
+${pager(page, ctx, section)}
+${edit}
+</main>
+</div>
+${footer(page, ctx)}
+</body>
+</html>
+`;
+}
+
+/** The not-found page, with root-relative addresses so that it works at any address. */
+export function notFoundPage(ctx) {
+  const t = ctx.strings;
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark"><title>404 · ${escapeHtml(t.siteName)}</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png"><link rel="stylesheet" href="/assets/style.css">
+${ctx.analytics.snippet}
+</head><body class="page-plain"><main id="content" class="wrap home notfound">
+<section><h1>${escapeHtml(t["notFound.title"])}</h1><p>${escapeHtml(t["notFound.body"])}</p><p class="cta"><a class="btn primary" href="/">${escapeHtml(t["nav.home"])}</a><a class="btn" href="/developers/">${escapeHtml(t["nav.developers"])}</a></p></section>
+</main></body></html>
+`;
+}

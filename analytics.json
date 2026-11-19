@@ -1,0 +1,6 @@
+{
+  "_comment": "Site-only page-view counting, injected by the build. Privacy-first and free: no cookies, no personal data, no consent banner. Leave `code` empty to ship the site without it.",
+  "provider": "goatcounter",
+  "code": "shelveslabs",
+  "publicStats": true
+}

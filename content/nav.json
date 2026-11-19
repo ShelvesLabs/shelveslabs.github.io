@@ -1,0 +1,52 @@
+{
+  "developers": [
+    {
+      "title": "Overview",
+      "pages": ["developers/index", "developers/concepts", "developers/migrating-from-host-1x"]
+    },
+    {
+      "title": "Start a new plugin",
+      "pages": [
+        "developers/new-plugin/index",
+        "developers/new-plugin/project-layout",
+        "developers/new-plugin/registering",
+        "developers/new-plugin/ui-and-settings",
+        "developers/new-plugin/surfaces",
+        "developers/new-plugin/languages",
+        "developers/new-plugin/backend",
+        "developers/new-plugin/own-integrations",
+        "developers/new-plugin/platforms",
+        "developers/new-plugin/testing",
+        "developers/new-plugin/packaging",
+        "developers/new-plugin/releasing",
+        "developers/new-plugin/checklist"
+      ]
+    },
+    {
+      "title": "Distribute",
+      "pages": [
+        "developers/publish",
+        "developers/licensing",
+        "developers/conformance",
+        "developers/reference"
+      ]
+    }
+  ],
+  "quicklayer": [
+    {
+      "title": "QuickLayer",
+      "pages": [
+        "quicklayer/index",
+        "quicklayer/sessions",
+        "quicklayer/ranking",
+        "quicklayer/capture"
+      ]
+    }
+  ],
+  "footer": {
+    "guides": [
+      { "page": "developers/new-plugin/index", "label": "footer.newPlugin" },
+      { "page": "developers/publish", "label": "footer.publish" }
+    ]
+  }
+}
