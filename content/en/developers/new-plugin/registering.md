@@ -81,6 +81,6 @@ Rules that keep you inside the conformance checks:
 
 The host also removes whatever you registered through it (panels and tabs, routes and route wraps, main menu entries, Home sections, hidden Home blocks, the screen overlay, overlay cards, sidecar tabs, surface claims, subscriptions, and the timers its helpers created) after your teardown, and reports what was still on the Home or beside the menu as a leak. A forgotten registration does not outlive you, but a forgotten `setInterval` does. What you changed without the host's API is yours to undo: see [Own integrations](own-integrations.md#what-the-host-removes-and-what-you-remove).
 
-## Draft hosts
+## Pre-release hosts
 
-A host reporting a draft contract (`2.0.0-draft.N`) does **not** satisfy `">=2.0.0 <3.0.0"`. To test against a draft host, declare `">=2.0.0-0 <3.0.0"` or run the host in developer mode; the simulator accepts drafts unless started with `--strict-api`.
+A host reporting a pre-release contract (`2.0.0-rc.N`) does **not** satisfy `">=2.0.0 <3.0.0"`. To test against a pre-release host, declare `">=2.0.0-0 <3.0.0"` or run the host in developer mode; the simulator accepts pre-releases unless started with `--strict-api`.

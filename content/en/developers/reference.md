@@ -102,7 +102,7 @@ Source code: [github.com/shelveslabs](https://github.com/shelveslabs). Each repo
 | Contract | Package | Plugin `host.apiRange` |
 |---|---|---|
 | 2.0.0 | `@shelveshub/host` 2.x | `">=2.0.0 <3.0.0"` |
-| `2.0.0-draft.N` | draft builds of `@shelveshub/host` | `">=2.0.0-0 <3.0.0"`, to opt in |
+| `2.0.0-rc.N` | release candidates of `@shelveshub/host` | `">=2.0.0-0 <3.0.0"`, to opt in |
 
 ## Names used on this site
 

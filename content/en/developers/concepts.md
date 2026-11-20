@@ -22,7 +22,7 @@ A manifest declares the contract it works with in `host.apiRange`. The range is 
 
 A plugin that registers with `bootPlugin` declares `">=2.0.0 <3.0.0"`, the default that `shps pack` fills in. A range is comparators over full versions, such as `">=2.0.0 <3.0.0"`: `^`, `~`, hyphen ranges and wildcards are an error in `shps validate` and `shps pack`.
 
-A host never activates a plugin whose range excludes its contract version; the plugin shows as "Requires a newer host". A draft contract (`2.0.0-draft.N`) does not satisfy a normal range: testing against one is opt-in (`">=2.0.0-0 <3.0.0"`, or a host in developer mode).
+A host never activates a plugin whose range excludes its contract version; the plugin shows as "Requires a newer host". A pre-release contract (`2.0.0-rc.N`) does not satisfy a normal range: testing against one is opt-in (`">=2.0.0-0 <3.0.0"`, or a host in developer mode).
 
 ## The SHPS manifest
 

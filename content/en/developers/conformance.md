@@ -36,7 +36,7 @@ npx shps-conformance run --host broken
 export default function createHost(options) {
   return {
     name: "my-host",
-    hostApiVersion: "2.0.0-draft.6",
+    hostApiVersion: "2.0.0-rc.1",
     async reset({ prelude, fakeClock, deferHost }) {},
     async loadBundle(bundle) {},
     async unload(pluginId) {},
@@ -86,7 +86,7 @@ The JSON has the same content, with each check in `checks`:
 {
   "format": "shps-conformance-result",
   "formatVersion": 0,
-  "host": { "name": "reference-host", "hostApiVersion": "2.0.0-draft.6" },
+  "host": { "name": "reference-host", "hostApiVersion": "2.0.0-rc.1" },
   "platform": { "os": "linux", "arch": "x86_64", "target": "linux-x86_64" },
   "fixtures": [{ "name": "native-minimal", "version": "0.8.2", "sha256": "054b…6603" }],
   "summary": { "total": 55, "passed": 55, "failed": 0, "warned": 0, "skipped": 0 },
