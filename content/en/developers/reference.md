@@ -38,7 +38,7 @@ JSON Schema, draft 2020-12. Keep a copy in your project instead of fetching them
 
 ## Capabilities
 
-Most capabilities add one member to your `PluginHost`, present only while the host reports the capability as `available` or `experimental`; the ones marked "none" have no member of their own. The status is what the reference host is expected to advertise; a host reports its own map in the handshake ([spec chapter 07](https://shelveslabs.github.io/shps/spec/07-capabilities.md)).
+Most capabilities add one member to your `PluginHost`, present only while the host reports the capability as `available` or `experimental`; the ones marked "none" have no member of their own. The status is what the reference host is expected to advertise; a host reports its own map in the handshake ([spec chapter 07](https://shelveslabs.github.io/shps/spec/07-capabilities.md)). The package's lookups are `capabilityStatus`, `hasCapability` and `capabilityReason`, all taking `host.handshake()`; the reasons and the change event are in [Concepts](concepts.md#why-a-capability-is-unavailable).
 
 | Capability | Member | What you get | Status |
 |---|---|---|---|

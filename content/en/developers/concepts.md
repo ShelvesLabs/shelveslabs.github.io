@@ -74,6 +74,69 @@ Most capabilities add one optional member to your `PluginHost` (`host.mainMenu`,
 - `experimental`: it works, with no stability promise across host or Steam versions, and may go away in a minor release. A failure inside it ends only your use of it (your entries, your section, your page) and goes to your logs; your plugin keeps running and other plugins are untouched. Prefer declaring these `optional`.
 - A declared capability is **not a sandbox**. Frontend code runs in the Steam context and backend code runs as the user.
 
+### Why a capability is unavailable
+
+An `unavailable` capability comes with one reason in `handshake().reasons`. Read it with `capabilityReason(host.handshake(), id)`: it answers `undefined` while the capability is `available` or `experimental`, `unsupported` for a name or a reason it does not know, and `pending` before the host's first report. A reason says why and whether to wait; it never makes the capability usable.
+
+| Reason | Meaning | What to do |
+|---|---|---|
+| `unsupported` | This device or Steam version does not offer it | Hide the feature; nothing will change |
+| `not-found` | The host could not find in the running Steam what it needs | Hide the feature; it may return after a Steam update |
+| `conflict` | Another program or plugin holds what it needs | Tell the user what is blocking it; hide the feature until it returns |
+| `turned-off` | The user or the host's configuration keeps it off | Tell the user it is off; do not work around it |
+| `paused` | The host stopped offering it after repeated failures, until the user tries it again | Tell the user it is paused; wait |
+| `failed` | It failed while in use and stays off for the rest of the host's run or your activation | Hide the feature; nothing will change until the next activation |
+| `pending` | The host has not finished finding out | Wait; do not show an error yet |
+
+### Required and optional
+
+Declare a capability `required` when the plugin is useless without it. The host checks it before injection: while it is `unavailable`, the plugin is not injected and its panel says "Requires <capability>".
+
+Declare it `optional`, and check it at run time, when the plugin has something useful to do without it. The member is present only while the capability is `available` or `experimental`, and `hasCapability(host.handshake(), id, { allowExperimental: true })` tells you which.
+
+### Changes during a session
+
+The handshake gives the current values on every read, and `host.onCapabilitiesChange(listener)` tells you when they change. It returns a function that removes the listener; the host removes it at teardown.
+
+- A call carries one `{ id, status, reason? }` for each id whose status or reason differs from what that listener last heard, with `reason` only while `unavailable`. Values you could read when you subscribed are not reported.
+- A listener is called at most once a second, never during a render. A change undone before the call is never reported.
+- You hear only changes to your own map.
+
+This example shows a main menu entry only while `ui.mainmenu`, declared `optional`, is usable:
+
+```ts
+import { bootPlugin, hasCapability } from "@shelveshub/host";
+
+bootPlugin("io.github.me.hello", (host) => {
+  let removeEntry: (() => void) | undefined;
+
+  const sync = () => {
+    const usable = hasCapability(host.handshake(), "ui.mainmenu", { allowExperimental: true });
+    if (usable && !removeEntry && host.mainMenu) {
+      removeEntry = host.mainMenu.registerEntry({
+        id: "hello",
+        title: "Hello",
+        icon: "<svg viewBox='0 0 8 8'><circle cx='4' cy='4' r='3'/></svg>",
+        onSelect: () => console.log("hello"),
+      });
+    } else if (!usable && removeEntry) {
+      removeEntry();
+      removeEntry = undefined;
+    }
+  };
+
+  sync();
+  const off = host.onCapabilitiesChange((changes) => {
+    if (changes.some((change) => change.id === "ui.mainmenu")) sync();
+  });
+
+  return () => {
+    off();
+    removeEntry?.();
+  };
+});
+```
+
 Some ids are facts the host reports and a manifest never requests: `locale` (the client's language), `lifecycle.teardown` and `updates.self`. `ui.qam.native`, `input.pointer` and `device.xr` may be requested, as `optional` only.
 
 `account.active` is requested like any capability, and the install screen lists it. It gives the plugin an opaque id for the signed-in Steam account (32 hexadecimal characters, different for every plugin, stable on the device across restarts) and a change event, nothing else; the id is `null` while no account is known.

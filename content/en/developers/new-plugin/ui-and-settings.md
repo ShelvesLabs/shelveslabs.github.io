@@ -24,6 +24,8 @@ host.ui.dialogs.open(<MyDialog />);
 
 It is partial: a host provides the families and components it can resolve on the current Steam build. Check before using a less common one, and fall back to plain markup. A component can be missing on a client, for example before the Quick Access menu has been opened in a session; a panel built only from `host.ui.controls` then draws empty.
 
+When a capability is missing, `capabilityReason` says why, and `host.onCapabilitiesChange` tells you when that changes ([Concepts](../concepts.md#why-a-capability-is-unavailable)).
+
 ```tsx
 const { LabeledRow, ToggleRow } = host.ui.controls ?? {};
 return LabeledRow && ToggleRow ? <Rows /> : <PlainRows />;
