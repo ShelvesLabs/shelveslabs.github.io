@@ -90,8 +90,8 @@ Most capabilities add one member to your `PluginHost`, present only while the ho
 | `@shelveshub/plugin-sdk` | The `shps` CLI: `init`, `dev`, `validate`, `pack`, `sums verify`, `sums update`, `catalog entry`, `catalog add-release`, `sign`, `verify`, `notices` | [[status:draft]] |
 | [plugin-template](https://github.com/shelveslabs/plugin-template) | Minimal native plugin template: `shps.json`, `package.json`, `src/index.tsx` with one panel | [[status:draft]] |
 | `@shelveshub/dev-host` | The simulator (`shps-dev`): a multi-plugin ShelvesHub in the browser, with the Steam surfaces and devtools | [[status:draft]] |
-| [examples](https://github.com/shelveslabs/examples) | The [full example](https://github.com/shelveslabs/examples/tree/main/plugins/full-plugin) (`@shelveshub/ui`, three settings levels, Python backend, tests, conformance, third-party notices), one small plugin per surface, example catalogs and an example format extension | [[status:draft]] |
-| `@shelveshub/ui` | Optional family UI: tokens, scoped CSS, React components (declared settings included), vanilla helpers | [[status:draft]] |
+| [examples](https://github.com/shelveslabs/examples) | The [full example](https://github.com/shelveslabs/examples/tree/main/plugins/full-plugin) (`@shelveslabs/ui`, three settings levels, Python backend, tests, conformance, third-party notices), one small plugin per surface, example catalogs and an example format extension | [[status:draft]] |
+| `@shelveslabs/ui` | Optional family UI: tokens, scoped CSS, React components (declared settings included), vanilla helpers | [[status:draft]] |
 | `@shelveshub/conformance` | Conformance kit: fixtures, lifecycle, leak, neutrality and performance suites, result format. [Run it against a host](conformance.md) | [[status:draft]] |
 | [Shelves Labs catalog](https://shelveslabs.github.io/catalog/) | The factory source: family plugins only, generated from releases and signed | [[status:draft]] |
 

@@ -5,7 +5,7 @@ description: Show your plugin in the client's language with the locale capabilit
 
 # Languages
 
-The host tells your plugin which language the Steam client uses; your plugin ships its own texts and applies them. The host never loads a plugin's texts, and `@shelveshub/ui` has no texts of its own.
+The host tells your plugin which language the Steam client uses; your plugin ships its own texts and applies them. The host never loads a plugin's texts, and `@shelveslabs/ui` has no texts of its own.
 
 ## Read the client's language
 
@@ -38,7 +38,7 @@ Every text the host shows from your manifest (the description, setting labels, d
   "options": [{ "value": "metric", "label": { "en-US": "Metric", "pt-BR": "Métrico" } }] }
 ```
 
-The host draws these in the client's language. When you draw your declared settings yourself, pass the tag to `@shelveshub/ui` (`<ShDeclaredSettings … locale={host.locale?.current()} />`); it resolves each text the same way: the exact tag, the same language, then English.
+The host draws these in the client's language. When you draw your declared settings yourself, pass the tag to `@shelveslabs/ui` (`<ShDeclaredSettings … locale={host.locale?.current()} />`); it resolves each text the same way: the exact tag, the same language, then English.
 
 ## Try it in the simulator
 

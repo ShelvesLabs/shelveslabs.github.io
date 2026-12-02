@@ -5,7 +5,7 @@ description: Create a native ShelvesHub plugin from the minimal template and run
 
 # Quickstart: a new plugin
 
-This guide creates a **native** plugin, written for the HostApi and the ShelvesHub Plugin Spec. The template is minimal: one Quick Access Menu panel drawn with the `@shelveshub/ui` components, with a switch and a button. Add a backend, settings and tests when you need them.
+This guide creates a **native** plugin, written for the HostApi and the ShelvesHub Plugin Spec. The template is minimal: one Quick Access Menu panel drawn with the `@shelveslabs/ui` components, with a switch and a button. Add a backend, settings and tests when you need them.
 
 You need Node.js 26 or newer, with npm or pnpm. The commands use npm; pnpm works the same, with `pnpm` in place of `npm run` (`pnpm install`, `pnpm dev`).
 
@@ -40,7 +40,7 @@ Open [shelveslabs/plugin-template](https://github.com/shelveslabs/plugin-templat
 my-plugin/
 ├── shps.json        the manifest, in its short authoring form
 ├── package.json     four scripts: build, dev, check and package
-├── src/index.tsx    bootPlugin + one Quick Access panel drawn with @shelveshub/ui
+├── src/index.tsx    bootPlugin + one Quick Access panel drawn with @shelveslabs/ui
 ├── README.md
 ├── LICENSE          the license you chose (the template itself is MIT-0)
 └── .gitignore
