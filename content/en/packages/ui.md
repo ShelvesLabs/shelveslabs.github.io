@@ -1,0 +1,52 @@
+---
+nav: UI library
+description: "@shelveslabs/ui: design tokens, CSS and React components for plugins that draw inside the Steam client."
+---
+
+# @shelveslabs/ui
+
+Design tokens, CSS scoped to a plugin's root, React components that join Steam's gamepad navigation, and the same markup for code without JSX. A host that loads the plugin lends it React and the client's components. The library has no texts of its own: every label comes from the plugin.
+
+## Install
+
+```sh
+pnpm add @shelveslabs/ui@next
+```
+
+The version is 1.0.0-beta.1. React 18 or newer is an optional peer dependency, provided by the host.
+
+## First use
+
+Import the tokens and the base styles once, then draw the panel inside a `ShProvider`:
+
+```tsx
+import "@shelveslabs/ui/tokens.css";
+import "@shelveslabs/ui/base.css";
+import { ShProvider, ShQamHeader, ShToggleRow } from "@shelveslabs/ui";
+import { useState } from "react";
+
+export function Panel() {
+  const [on, setOn] = useState(true);
+  return (
+    <ShProvider pluginId="my-plugin" surface="qam">
+      <ShQamHeader title="My Plugin" />
+      <ShToggleRow label="Enable" checked={on} onChange={setOn} />
+    </ShProvider>
+  );
+}
+```
+
+With the host's `FocusTarget` in `host.ui.focus`, every row, button and tab joins the gamepad navigation; without it they are plain elements reached by Tab. If your bundler cannot import CSS, pass `css={libraryCss}` from `@shelveslabs/ui/css-text` to `ShProvider`.
+
+## What it holds
+
+- Rows, buttons, fields, dropdowns, menus, dialogs, tabs, pages, tiles, shelves, media cards and feedback with toasts.
+- Pickers, charts, tables, slides, a gallery, trees, a QR code and more, each in its own entry such as `@shelveslabs/ui/pickers`.
+- `@shelveslabs/ui/host-react`, the stand-in a bundle aliases `react` to so that it carries no React of its own.
+- Two looks, `client` and `own`, and two densities, `native` and `compact`, set by tokens a theme can override.
+
+## Links
+
+- [npm](https://www.npmjs.com/package/@shelveslabs/ui)
+- [Repository](https://github.com/shelveslabs/ui)
+- [README](https://github.com/shelveslabs/ui#readme): every entry, the looks, theming, density and bundling without React.

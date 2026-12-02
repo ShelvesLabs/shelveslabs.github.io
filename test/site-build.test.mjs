@@ -328,6 +328,17 @@ describe("Site build", () => {
       assert.equal(Buffer.compare(Buffer.from(data), Buffer.from(b.get(path))), 0);
   });
 
+  it("leaves out the sections that nav.published does not list", () => {
+    const nav = {
+      ...NAV,
+      published: [],
+      footer: { guides: [{ page: "index", label: "footer.newPlugin" }] },
+    };
+    const files = assembled({ nav });
+    assert.equal(files.has("developers/index.html"), false);
+    assert.doesNotMatch(text(files, "index.html"), /developers/);
+  });
+
   it("gives a second section its own sidebar, order and banner", () => {
     const nav = {
       ...NAV,
@@ -353,7 +364,7 @@ describe("Site build", () => {
       html,
       /<a class="prev" href="\.\.\/"><small>Previous<\/small><span>QuickLayer<\/span><\/a><span><\/span><\/nav>/,
     );
-    assert.doesNotMatch(html, /aria-current="true"/);
+    assert.doesNotMatch(html, /aria-current="true">Developers/);
     const extra = [...pages, { rel: "quicklayer/extra.md", text: "# Extra\n" }];
     assert.throws(
       () => assemble(input({ nav, pages: extra, strings: s })),
@@ -553,7 +564,7 @@ describe("Site build", () => {
       after(() => child.kill());
 
       it("previews the tree: a route, the not-found page and a content type", async () => {
-        const page = await fetch(`${address}developers/`);
+        const page = await fetch(`${address}packages/`);
         assert.equal(page.status, 200);
         assert.match(await page.text(), /<title>.+ · Shelves Labs<\/title>/);
         const missing = await fetch(`${address}nope/`);

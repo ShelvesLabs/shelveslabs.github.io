@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { counter } from "./analytics.mjs";
-import { checkNav, pageOf, titleOf } from "./content.mjs";
+import { checkNav, pageOf, publishedOnly, titleOf } from "./content.mjs";
 import { notFoundPage, pageHtml } from "./layout.mjs";
 import { linkResolver } from "./links.mjs";
 import { escapeHtml, renderMarkdown, standardDirectives } from "./markdown.mjs";
@@ -49,10 +49,16 @@ function renderPage(page, byKey, strings) {
 
 /** The tree in memory: `[path, data]` in write order, the page count and the counting summary. */
 export function assemble(input) {
-  const { nav, strings, site } = input;
-  const pages = input.pages
-    .map(({ rel, text }) => pageOf(rel, text))
-    .sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0));
+  const { strings, site } = input;
+  const {
+    nav,
+    pages: kept,
+    live,
+  } = publishedOnly(
+    input.nav,
+    input.pages.map(({ rel, text }) => pageOf(rel, text)),
+  );
+  const pages = kept.sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0));
   const byKey = new Map(pages.map((p) => [p.key, p]));
   checkNav({ nav, strings, pages, byKey });
   const counting = counter.render(input.analytics, {
@@ -63,6 +69,7 @@ export function assemble(input) {
     nav,
     strings,
     site,
+    live,
     byKey,
     analytics: { snippet: counting.snippet, notice: counting.notice },
   };
