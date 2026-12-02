@@ -1,11 +1,11 @@
 ---
 nav: UI and settings
-description: Draw your panel with the @shelveshub/ui library, declare settings with one source of values, add your own page, show game art, and reach Steam's own components when you need them.
+description: Draw your panel with the @shelveslabs/ui library, declare settings with one source of values, add your own page, show game art, and reach Steam's own components when you need them.
 ---
 
 # UI and settings
 
-Your plugin's UI lives in Steam's own React tree. The template draws its panel with the `@shelveshub/ui` library, which gives the family look on top of Steam's components, so gamepad focus, sounds and themes behave like the rest of Steam. The rest of this page is optional; the [full example](https://github.com/shelveslabs/examples/tree/main/plugins/full-plugin) has all of it, and [Steam surfaces](surfaces.md) covers content elsewhere in Steam.
+Your plugin's UI lives in Steam's own React tree. The template draws its panel with the `@shelveslabs/ui` library, which gives the family look on top of Steam's components, so gamepad focus, sounds and themes behave like the rest of Steam. The rest of this page is optional; the [full example](https://github.com/shelveslabs/examples/tree/main/plugins/full-plugin) has all of it, and [Steam surfaces](surfaces.md) covers content elsewhere in Steam.
 
 ## Steam's components
 
@@ -38,7 +38,7 @@ Choose the lightest level that fits.
 | Level | Where | Who draws it | Good for |
 |---|---|---|---|
 | 1. Your panel | your Quick Access Menu panel | you | status, and actions used every session (pause, refresh, clear a history) |
-| 2. Declared settings | ShelvesHub's settings for your plugin, and the end of your panel | **the host**, from `settings` in `shps.json` (or you, with `@shelveshub/ui`) | every preference: toggles, selects, sliders, text, numbers |
+| 2. Declared settings | ShelvesHub's settings for your plugin, and the end of your panel | **the host**, from `settings` in `shps.json` (or you, with `@shelveslabs/ui`) | every preference: toggles, selects, sliders, text, numbers |
 | 3. Your own page | a full-page route you register | you | lists, previews, anything with logic or many options |
 
 ### Level 1: the panel
@@ -78,11 +78,11 @@ const result = host.settings?.set("units", "imperial");
 #### In your panel: `settings.panel`
 
 - `"host"` (the default): the host ends your Quick Access panel with a section holding every declared field, in order, drawn like its own settings view. You write no code for it.
-- `"plugin"`: you draw every declared field in your panel, inside your own layout. `@shelveshub/ui` draws them bound to the host's store:
+- `"plugin"`: you draw every declared field in your panel, inside your own layout. `@shelveslabs/ui` draws them bound to the host's store:
 
 ```tsx
 import manifest from "../shps.json";
-import { ShDeclaredSettings } from "@shelveshub/ui";
+import { ShDeclaredSettings } from "@shelveslabs/ui";
 
 <ShDeclaredSettings declaration={manifest.settings} port={host.settings} locale={host.locale?.current()} />
 ```
@@ -114,23 +114,23 @@ const art = await host.library?.getAppArt(appId); // appId is a number
 - Never build an art address yourself, and never fetch art from a third party.
 - Read the art again each time you draw the game anew: a local address changes when the image may have changed.
 
-## The @shelveshub/ui library {#shelveshub-ui}
+## The @shelveslabs/ui library {#shelveshub-ui}
 
-The template already uses it: the panel's header, section, switch and button are its components. It is bundled into your plugin, and React still comes from the host, through the stand-in that `@shelveshub/ui/host-react` provides.
+The template already uses it: the panel's header, section, switch and button are its components. It is bundled into your plugin, and React still comes from the host, through the stand-in that `@shelveslabs/ui/host-react` provides.
 
 The template's `build` script sends every `react` import to the stand-in:
 
 ```text
---alias:react=@shelveshub/ui/host-react --alias:react/jsx-runtime=@shelveshub/ui/host-react/jsx-runtime
+--alias:react=@shelveslabs/ui/host-react --alias:react/jsx-runtime=@shelveslabs/ui/host-react/jsx-runtime
 ```
 
 and `bindHostReact` points it at the host's React first thing at boot, before any component draws:
 
 ```tsx
 import { bootPlugin } from "@shelveshub/host";
-import { ShProvider, ShQamHeader, ShSection, ShToggleRow } from "@shelveshub/ui";
-import { libraryCss } from "@shelveshub/ui/css-text";
-import { bindHostReact } from "@shelveshub/ui/host-react";
+import { ShProvider, ShQamHeader, ShSection, ShToggleRow } from "@shelveslabs/ui";
+import { libraryCss } from "@shelveslabs/ui/css-text";
+import { bindHostReact } from "@shelveslabs/ui/host-react";
 
 bootPlugin("io.github.me.my-plugin", (host) => {
   bindHostReact(host.React, host.jsx);

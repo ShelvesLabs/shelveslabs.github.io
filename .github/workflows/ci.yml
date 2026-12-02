@@ -10,10 +10,16 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# In a private repository the jobs run on pull requests only; pushes run them once it is public.
 jobs:
   # Required status check: `ci / validate`.
   validate:
     name: ci / validate
+    if: github.event_name != 'push' || github.event.repository.visibility == 'public'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -38,4 +44,5 @@ jobs:
 
   # Required status check: `compliance / validate` (dependency licenses and the guard).
   compliance:
+    if: github.event_name != 'push' || github.event.repository.visibility == 'public'
     uses: shelveslabs/.github/.github/workflows/compliance.yml@main

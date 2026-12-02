@@ -28,9 +28,9 @@ export function bootPlugin(pluginId: string, boot: PluginBoot): void;
 
 ```tsx
 import { bootPlugin, type PluginHost } from "@shelveshub/host";
-import { ShProvider, ShQamHeader, ShSection, ShToggleRow } from "@shelveshub/ui";
-import { libraryCss } from "@shelveshub/ui/css-text";
-import { bindHostReact } from "@shelveshub/ui/host-react";
+import { ShProvider, ShQamHeader, ShSection, ShToggleRow } from "@shelveslabs/ui";
+import { libraryCss } from "@shelveslabs/ui/css-text";
+import { bindHostReact } from "@shelveslabs/ui/host-react";
 import { id, name } from "../shps.json";
 
 function Panel({ host }: { host: PluginHost }) {

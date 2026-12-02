@@ -10,8 +10,8 @@ The template has the files every plugin needs and nothing else.
 | File | What it is |
 |---|---|
 | `shps.json` | the manifest, in its short authoring form |
-| `package.json` | four scripts: `build` (one `esbuild` command with the JSX and alias flags, no config file), `dev` (the simulator, which builds again on every save), `check` (`shps validate`) and `package` (`shps pack`). The tools behind `dev`, `check` and `package` run on demand with `npx`; adding `@shelveshub/plugin-sdk` and `@shelveshub/dev-host` as dev dependencies pins their versions. It depends on `@shelveshub/host`, whose `bootPlugin` goes into the bundle, on `@shelveshub/ui` for the panel's components, and on esbuild to build |
-| `src/index.tsx` | `bootPlugin` imported from `@shelveshub/host`, then one Quick Access panel drawn with `@shelveshub/ui` components: a header, a switch and a button |
+| `package.json` | four scripts: `build` (one `esbuild` command with the JSX and alias flags, no config file), `dev` (the simulator, which builds again on every save), `check` (`shps validate`) and `package` (`shps pack`). The tools behind `dev`, `check` and `package` run on demand with `npx`; adding `@shelveshub/plugin-sdk` and `@shelveshub/dev-host` as dev dependencies pins their versions. It depends on `@shelveshub/host`, whose `bootPlugin` goes into the bundle, on `@shelveslabs/ui` for the panel's components, and on esbuild to build |
+| `src/index.tsx` | `bootPlugin` imported from `@shelveshub/host`, then one Quick Access panel drawn with `@shelveslabs/ui` components: a header, a switch and a button |
 | `README.md` | a short readme for your plugin |
 | `LICENSE` | MIT-0, so code generated from the template carries no attribution requirement. Replace it with your own license ([Licenses](../licensing.md)) |
 | `.gitignore` | ignores `node_modules/`, `dist/` and the packer output |
@@ -52,15 +52,15 @@ npm run check
 
 The `build` script writes `dist/index.js`: one classic-script bundle of about 60 KB.
 
-- **React comes from the host.** The bundle ships no React. The two `--alias` flags of `build` send every `react` import, yours and the library's, to a stand-in in `@shelveshub/ui/host-react`, and `bindHostReact(host.React, host.jsx)` points it at the host's React first thing at boot, so your components render inside Steam's tree. Write components and hooks as in any React project; [UI and settings](ui-and-settings.md#shelveshub-ui) has the details.
-- **The components come from `@shelveshub/ui`.** `ShProvider` scopes the library's styles to your plugin (`css={libraryCss}`) and hands `host.ui` to the rows and buttons, which join Steam's gamepad navigation through it.
-- **The packages carry their licenses.** The build takes `bootPlugin` from `@shelveshub/host` and the components the panel uses from `@shelveshub/ui`, each with its license comment kept at the end of the file; see [Registering with the host](registering.md) and [Licenses](../licensing.md).
+- **React comes from the host.** The bundle ships no React. The two `--alias` flags of `build` send every `react` import, yours and the library's, to a stand-in in `@shelveslabs/ui/host-react`, and `bindHostReact(host.React, host.jsx)` points it at the host's React first thing at boot, so your components render inside Steam's tree. Write components and hooks as in any React project; [UI and settings](ui-and-settings.md#shelveshub-ui) has the details.
+- **The components come from `@shelveslabs/ui`.** `ShProvider` scopes the library's styles to your plugin (`css={libraryCss}`) and hands `host.ui` to the rows and buttons, which join Steam's gamepad navigation through it.
+- **The packages carry their licenses.** The build takes `bootPlugin` from `@shelveshub/host` and the components the panel uses from `@shelveslabs/ui`, each with its license comment kept at the end of the file; see [Registering with the host](registering.md) and [Licenses](../licensing.md).
 
 ## What you add later
 
 | Piece | Where it goes | Guide |
 |---|---|---|
-| declared settings, your own page, more of `@shelveshub/ui` | `shps.json`, `src/` | [UI and settings](ui-and-settings.md) |
+| declared settings, your own page, more of `@shelveslabs/ui` | `shps.json`, `src/` | [UI and settings](ui-and-settings.md) |
 | a main menu entry, Home sections, cards beside the menu | `surfaces` and `capabilities` in `shps.json`, `src/` | [Steam surfaces](surfaces.md) |
 | translations | `locales` in `shps.json`, your catalogs in `src/` | [Languages](languages.md) |
 | a Python backend | `backend/main.py` and a `backend` block in `shps.json` | [Backend](backend.md) |
