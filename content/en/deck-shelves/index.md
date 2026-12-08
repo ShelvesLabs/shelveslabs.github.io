@@ -1,6 +1,6 @@
 ---
 nav: Deck Shelves 3.5 beta
-description: What changes for people who use Deck Shelves 3.5: the Rewind shelf, compatibility marks, sections in the client's Quick Access tabs and history data.
+description: What changes for people who use Deck Shelves 3.5: the Rewind, alerts, the side column, a section in Quick Settings, compatibility marks, play history and QuickLayer's fields.
 ---
 
 # Deck Shelves 3.5 beta
@@ -8,14 +8,17 @@ description: What changes for people who use Deck Shelves 3.5: the Rewind shelf,
 Deck Shelves 3.5 is a new line of the plugin that puts your own shelves on the Steam Home screen. This page tells what changes for the people who use it.
 
 > [!NOTE]
-> The 3.5 beta comes out when the Steam client build with ES modules reaches the stable channel. There is no date for it. Until then, 3.4.2 is the release to use.
+> Deck Shelves 3.5.0-beta.1 is a pre-release, on its page in the [releases](https://github.com/santojon/Deck-Shelves/releases/tag/v3.5.0-beta.1). It needs a Steam client build that runs its interface as ES modules; on an earlier build, keep 3.4.2.
 
 ## What you will notice
 
-- **A Rewind shelf for the year at the top.** Deck Shelves Rewind looks back at your year of play, built from the history Deck Shelves keeps on your device, and its shelf stands at the top of your shelves.
+- **Deck Shelves Rewind.** Once a year Deck Shelves tells the story of your year of play, built on your device from its play history. From the day it comes out until 6 January, a card at the top of the Home, right below the search field, leads to it. **Create a shelf** turns the year's games into a shelf of their own.
+- **Alerts.** An alert follows a shelf or a saved filter and tells you when a game enters it, such as a wishlist game going on sale or a new install that fits a shelf.
+- **A side column.** A row of the plugin's Quick Access panel opens a column beside the menu with the panel's sections and rows, each with an eye that shows or hides it in the panel.
+- **A section in Quick Settings.** With native integrations on, Deck Shelves asks before it adds a section at the top of the client's Quick Settings tab, with the active profile and automatic switching. It shows only while the panel is on that tab.
 - **Compatibility marks like the client's.** Cards show how the game is rated for your device, in the form the Steam client uses for its own marks.
-- **Sections in the client's Quick Access tabs.** Deck Shelves and the integrations that work with it add sections at the top of Quick Settings and after the last notification, shown only while the panel is on that tab. A tab the client does not offer gets no section, and its rows stay in the plugin's own panel.
-- **History data.** Deck Shelves keeps your play and shelf history on the device, in files of its own, and backups and restore points carry it. A plugin can ask Deck Shelves about a period of that history through the new API.
+- **Play history and statistics.** Deck Shelves keeps your play and shelf history on the device, in files of its own, and backups and restore points carry it. The Statistics tab compares the last two weeks with the week before, and a plugin can ask Deck Shelves about a period of that history through the new API. The history can be turned off in Settings → Data & Backup.
+- **QuickLayer's fields.** With [QuickLayer](../quicklayer/index.md) installed, shelves can filter and sort games by the play it records.
 
 ## What stays
 

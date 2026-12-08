@@ -29,5 +29,5 @@ A game is shown only when its score is at least 0.3 and the evidence is enough: 
 ## Cards
 
 1. A running game takes the first card (declared setting "Show the game running now"). Its text is the time so far, "about" when the idle state or the start is uncertain, and the session's place in the week ("3rd session this week").
-2. The other places go to the highest scores. A game is never shown twice, also not under two ids with the same name.
+2. The other places go to the highest scores. A game is never shown twice, also not under two ids with the same name, and a game hidden from the cards is never shown, running or not.
 3. Each explanation is built only from the card's evidence: "Played 3 times this week · about 2.5 h in total", "Played yesterday · about 1.5 h this week".

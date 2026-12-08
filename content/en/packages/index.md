@@ -22,6 +22,8 @@ The packages of the Deck Shelves 3.5 line. They are in pre-release, so they inst
 - [Data](data.md): Datasets, transactions, backups and history, kept on the device.
 :::
 
+The libraries under them have sites of their own: [`@open-gaming-tools/steam`](https://open-gaming-tools.github.io/steam/), which reads the Steam client, and [`@open-gaming-tools/game-criteria`](https://open-gaming-tools.github.io/game-criteria/), the game fields, filters and sorts, at Open Gaming Tools; and [`@santojon/resolver`](https://santojon.github.io/resolver/), the engine that applies them.
+
 ## Installing a pre-release
 
 ```sh
