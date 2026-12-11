@@ -10,10 +10,10 @@ The core of [QuickLayer](../quicklayer/index.md), a passive memory of what you h
 ## Install
 
 ```sh
-pnpm add @shelveslabs/quicklayer-core@next
+pnpm add @shelveslabs/quicklayer-core
 ```
 
-The version is 0.1.0-beta.1. It depends on `@shelveslabs/data`, which keeps the history. React, `@shelveslabs/ui` and `@deck-shelves/api` are optional peer dependencies, read only by the entries that draw views or talk to Deck Shelves.
+The version is 0.1.0. It depends on `@shelveslabs/data`, which keeps the history. React, `@shelveslabs/ui` and `@deck-shelves/api` are optional peer dependencies, read only by the entries that draw views or talk to Deck Shelves.
 
 ## First use
 

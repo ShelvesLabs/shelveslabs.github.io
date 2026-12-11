@@ -22,7 +22,7 @@ Open-source tools for the Steam gaming UI: a Home screen you shape yourself, a p
 
 ## Packages and the 3.5 line
 
-The npm packages of the Deck Shelves 3.5 line, in pre-release, and what changes for the people who use the plugin.
+The npm packages of the Deck Shelves 3.5 line and what changes for the people who use the plugin.
 
 ::: cards
 - [Packages](packages/index.md): The UI library, the Deck Shelves API, local data, the Deck Shelves core and the QuickLayer core, each with its install command and a first example.

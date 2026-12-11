@@ -10,10 +10,10 @@ Local data for plugins. A plugin declares each dataset it keeps, with a schema v
 ## Install
 
 ```sh
-pnpm add @shelveslabs/data@next
+pnpm add @shelveslabs/data
 ```
 
-The version is 0.1.0-beta.1. No runtime dependencies; ESM and CJS builds with their type declarations.
+The version is 0.1.0. No runtime dependencies; ESM and CJS builds with their type declarations.
 
 ## First use
 

@@ -13,10 +13,10 @@ The implementation the official Deck Shelves editions share: the part of the plu
 ## Install
 
 ```sh
-pnpm add @deck-shelves/core@next
+pnpm add @deck-shelves/core
 ```
 
-The version is 0.1.0-beta.1. The core holds the settings and the user's state, the shelves and their rules, the screens, the runtime of the public API, and the history behind the Rewind shelf.
+The version is 0.1.0. The core holds the settings and the user's state, the shelves and their rules, the screens, the runtime of the public API, and the history behind the Rewind shelf.
 
 ## First use
 
