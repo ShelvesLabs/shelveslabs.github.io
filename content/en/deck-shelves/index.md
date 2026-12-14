@@ -5,7 +5,7 @@ description: What changes for people who use Deck Shelves 3.5: the Rewind, alert
 
 # Deck Shelves 3.5 beta
 
-Deck Shelves 3.5 is a new line of the plugin that puts your own shelves on the Steam Home screen. This page tells what changes for the people who use it.
+Deck Shelves 3.5 is a new line of the plugin that puts your own shelves on the Steam Home screen. This page tells what changes for the people who use it, and the [screenshots](screenshots.md) show every screen with what it does.
 
 > [!NOTE]
 > Deck Shelves 3.5.0-beta.1 is a pre-release, on its page in the [releases](https://github.com/santojon/Deck-Shelves/releases/tag/v3.5.0-beta.1). It needs a Steam client build that runs its interface as ES modules; on an earlier build, keep 3.4.2.

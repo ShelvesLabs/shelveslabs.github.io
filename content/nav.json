@@ -38,6 +38,7 @@
       "title": "QuickLayer",
       "pages": [
         "quicklayer/index",
+        "quicklayer/screenshots",
         "quicklayer/sessions",
         "quicklayer/ranking",
         "quicklayer/capture"
@@ -64,7 +65,7 @@
   "deck-shelves": [
     {
       "title": "Deck Shelves",
-      "pages": ["deck-shelves/index"]
+      "pages": ["deck-shelves/index", "deck-shelves/screenshots"]
     }
   ],
   "footer": {

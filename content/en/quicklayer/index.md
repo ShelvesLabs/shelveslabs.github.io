@@ -7,6 +7,8 @@ description: QuickLayer, a passive memory of what you play: the cards beside the
 
 A passive memory of what you play on the Steam gaming UI: a few small cards next to the Quick Access Menu that summarize what you have been playing lately (recency, recurrence, session length, interruptions). No manual tagging, no input capture, no telemetry.
 
+The [screenshots](screenshots.md) show its screens with what each does.
+
 > [!NOTE]
 > QuickLayer 0.1.0 is out, on the [releases page](https://github.com/santojon/QuickLayer/releases/latest). It needs a Steam client build that runs its interface as ES modules.
 
