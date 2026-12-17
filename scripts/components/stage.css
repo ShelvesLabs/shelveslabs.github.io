@@ -1,0 +1,16 @@
+/* The samples' frame: each state under its caption, on its surface at the Steam Deck's size. */
+html { color-scheme: dark; }
+body { margin: 0; background: #0c0f14; color: #9aa7b4; font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, sans-serif; }
+#stage { display: flow-root; padding: 4px 2px 12px; }
+.stage-panel + .stage-panel { margin-top: 20px; }
+.stage-panel > h2 { margin: 0 0 10px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #eef2f6; }
+.stage-states { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 16px; }
+.stage-state { flex: none; margin: 0; max-width: none; }
+.stage-state > figcaption { margin-bottom: 6px; font-size: 0.82rem; }
+.stage-frame { position: relative; overflow: hidden; border-radius: 6px; font-family: "Motiva Sans", Arial, Helvetica, sans-serif; background: var(--sh-page-bg); }
+.stage-frame[data-surface="qam"], .stage-frame[data-surface="sidecar"] { background: var(--sh-qam-bg); }
+.stage-frame[data-surface="nav"] { background: var(--sh-nav-bg); }
+.stage-frame:is([data-surface="page"], [data-surface="screen"], [data-surface="wide"]) { background: var(--sh-page-gradient); }
+.stage-frame[data-surface="modal"] { display: flex; justify-content: center; padding: 24px; background: rgba(0, 0, 0, 0.7); }
+.stage-frame[data-surface="inline"] { padding: 14px 16px; }
+.stage-frame[data-inset] { padding-inline: var(--sh-pad-x); }

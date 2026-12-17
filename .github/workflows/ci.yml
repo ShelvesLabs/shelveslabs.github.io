@@ -36,6 +36,19 @@ jobs:
           node-version: 26
           cache: pnpm
 
+      - name: Find the UI library's tag
+        id: ui
+        run: echo "tag=v$(node -p 'require("./package.json").devDependencies["@shelveslabs/ui"]')" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout the UI library's gallery
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: shelveslabs/ui
+          ref: ${{ steps.ui.outputs.tag }}
+          path: .ui-gallery
+          sparse-checkout: gallery
+          persist-credentials: false
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 

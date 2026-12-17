@@ -71,6 +71,7 @@ export function assemble(input) {
     site,
     live,
     byKey,
+    areas: input.areas ?? {},
     analytics: { snippet: counting.snippet, notice: counting.notice },
   };
   const rendered = pages.map((page) => {

@@ -31,5 +31,35 @@ export function buttons(lines, r) {
   return `<div class="cta">${items.join("")}</div>`;
 }
 
+function choiceRadio(key, value, initial) {
+  const checked = value === initial ? " checked" : "";
+  const input = `<input type="radio" name="cmp-${escapeHtml(key)}" value="${escapeHtml(value)}"${checked}>`;
+  return `<label>${input} ${escapeHtml(value)}</label>`;
+}
+
+// `choice: key | Legend | value value | initial`: a group of radios the script shows.
+function choiceGroup(line) {
+  const [key, legend, values, initial] = line.slice("choice: ".length).split(" | ");
+  const radios = values.split(" ").map((value) => choiceRadio(key, value, initial));
+  return `<fieldset class="cmp-choice" data-choice="${escapeHtml(key)}"><legend>${escapeHtml(legend)}</legend>${radios.join("")}</fieldset>`;
+}
+
+/**
+ * A component's live samples: `family:`, `entry:`, `title:` and `stage:` lines, `choice:` lines
+ * for the props the reader can switch, then one `- Surface: state; state` item per panel. The
+ * list is what shows without the script, which puts the frame that draws the states in its place
+ * and shows the choices.
+ */
+export function samples(lines, r) {
+  const field = (key) => lines.find((l) => l.startsWith(`${key}: `))?.slice(key.length + 2) ?? "";
+  const panels = listItemsOf(lines).map((item) => `<li>${r.inline(item)}</li>`);
+  const data = ["family", "entry", "title"].map((key) => `data-${key}="${escapeHtml(field(key))}"`);
+  const stage = escapeHtml(r.resolveLink(field("stage")));
+  const choices = lines.filter((l) => l.startsWith("choice: ")).map(choiceGroup);
+  const options = choices.length ? `<div class="cmp-options" hidden>${choices.join("")}</div>` : "";
+  const states = `<ul class="cmp-states">${panels.join("")}</ul>`;
+  return `<div class="cmp-samples" ${data.join(" ")} data-stage="${stage}">${options}${states}</div>`;
+}
+
 /** The registry the site renders with. */
-export const standardDirectives = { cards, buttons };
+export const standardDirectives = { cards, buttons, samples };

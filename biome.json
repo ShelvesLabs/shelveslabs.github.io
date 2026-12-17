@@ -10,6 +10,7 @@
       "**",
       "!**/_site",
       "!**/node_modules",
+      "!**/.ui-gallery",
       "!**/coverage",
       "!**/pnpm-lock.yaml",
       "!**/*.md",

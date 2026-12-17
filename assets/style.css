@@ -180,3 +180,22 @@ td code { white-space: nowrap; }
 @media (max-width: 720px) {
   .topnav { font-size: 0.88rem; gap: 2px 12px; }
 }
+
+/* Components area: a page listed under its parent, the filtered list and the samples' frame */
+.sidebar li.sub a { padding-left: 24px; }
+.sidebar li a[aria-current="true"] { color: var(--fg); }
+.cmp-filter { display: block; width: 100%; margin: 2px 0 10px; padding: 7px 10px; font: inherit; color: var(--fg); background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px; }
+.cmp-filter:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.cmp-family { margin: 10px 0 4px; font-size: 0.78rem; color: var(--fg-dim); }
+.cmp-list a[aria-selected="true"] { color: var(--fg); background: rgba(26, 159, 255, 0.14); border-left-color: var(--accent); }
+.cmp-none { margin: 8px 0; color: var(--fg-dim); }
+.cmp-samples { margin: 14px 0; }
+.cmp-states { color: var(--fg-dim); }
+.cmp-options { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 0 0 12px; }
+.cmp-choice { display: flex; gap: 14px; align-items: center; margin: 0; padding: 0; border: 0; }
+.cmp-choice legend { float: left; margin-right: 4px; color: var(--fg-dim); }
+.cmp-choice label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.cmp-choice input { accent-color: var(--accent); margin: 0; }
+.cmp-frame { display: block; width: 100%; height: 160px; border: 0; border-radius: 10px; background: var(--bg); }
+.doc h5, .doc h6 { font-size: 0.95rem; margin: 18px 0 6px; }
+.doc h6 { color: var(--fg-dim); }
