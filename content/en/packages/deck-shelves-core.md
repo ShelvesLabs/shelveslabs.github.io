@@ -36,7 +36,7 @@ console.log(PORTS_VERSION, unavailable({}));
 | `@deck-shelves/core` | The types of the ports, their errors and the settings reader |
 | `@deck-shelves/core/integrations` | The start over the ports, the ports version and their kit |
 | `@deck-shelves/core/presentation` | The screens the start draws; the only entry that loads React and the UI library |
-| `@deck-shelves/core/texts/*` | The screens' catalogs, one JSON per language |
+| `@deck-shelves/core/i18n/*` | The screens' catalogs, one JSON per language |
 
 ## Links
 

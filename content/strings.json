@@ -13,7 +13,7 @@
   "nav.menu": "Guides menu",
   "banner": "Developer preview: the spec, the host contract and the tools in these guides are drafts and may still change.",
   "banner.quicklayer": "QuickLayer 0.1.0 is out: these pages describe how it works.",
-  "banner.packages": "Pre-release: the UI library and the Deck Shelves API are in beta and release candidate and install from the next tag.",
+  "banner.packages": "Pre-release: the UI library is in beta and installs from the next tag; the other packages are stable.",
   "banner.deck-shelves": "Beta notes: Deck Shelves 3.5.0-beta.1 is a pre-release and needs a Steam client build that runs ES modules.",
   "prev": "Previous",
   "next": "Next",
