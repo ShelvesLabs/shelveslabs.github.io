@@ -5,12 +5,12 @@ description: The npm packages of the Deck Shelves 3.5 line: the UI library, the 
 
 # Packages
 
-The packages of the Deck Shelves 3.5 line; each page gives the command and a first example. The UI library and the API are in pre-release and install from the `next` tag.
+The packages of the Deck Shelves 3.5 line; each page gives the command and a first example. The UI library is in pre-release and installs from the `next` tag; the others install from `latest`.
 
 | Package | Version | For |
 |---|---|---|
 | [`@shelveslabs/ui`](ui.md) | 1.0.0-beta.1 | Plugin authors who draw inside the Steam client |
-| [`@deck-shelves/api`](deck-shelves-api.md) | 5.0.0-rc.1 | Plugins that extend Deck Shelves |
+| [`@deck-shelves/api`](deck-shelves-api.md) | 5.0.0 | Plugins that extend Deck Shelves |
 | [`@shelveslabs/data`](data.md) | 0.1.0 | Plugins that keep local data |
 | [`@deck-shelves/core`](deck-shelves-core.md) | 0.1.0 | The official Deck Shelves editions |
 | [`@shelveslabs/quicklayer-core`](quicklayer-core.md) | 0.1.0 | The QuickLayer editions |

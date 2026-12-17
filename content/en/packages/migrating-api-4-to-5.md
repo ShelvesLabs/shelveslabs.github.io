@@ -7,7 +7,7 @@ description: Move a plugin from @deck-shelves/api 4.x to 5.0, the contract of De
 
 Version 5.0 is the contract of Deck Shelves 3.5. A plugin now gives its data as typed fields, and
 Deck Shelves filters and sorts on them itself, so filter types and sort options that ran plugin code
-are gone. Version 5 is in release candidate on the `next` tag (`pnpm add @deck-shelves/api@next`); `latest` is still 4.1.1. The 4.x package stays on [npm](https://www.npmjs.com/package/@deck-shelves/api/v/4.1.1),
+are gone. The 4.x package stays on [npm](https://www.npmjs.com/package/@deck-shelves/api/v/4.1.1),
 and Deck Shelves 3.4.x is the last line on contract 4.
 
 ## What stays the same
@@ -25,9 +25,9 @@ registered. Deck Shelves 3.4.x does not read `apiRange`: it mounts every integra
 
 - Left out, `apiRange` is filled in by `register`: from the package's contract version up to the
   next major. The 4.x client hands no range, so Deck Shelves 3.5 refuses what it registers.
-- A pre-release contract such as `5.0.0-rc.1` satisfies only a range that names a pre-release of
-  5.0.0. `>=5.0.0-0 <6.0.0` does, and so does the range a pre-release client fills in;
-  `>=5.0.0 <6.0.0` does not.
+- A pre-release contract, such as `5.1.0-rc.1`, satisfies only a range that names a pre-release
+  of the same version: `>=5.1.0-0 <6.0.0` does, and so does the range a pre-release client fills
+  in; `>=5.1.0 <6.0.0` does not.
 - Inside the range, feature-detect what is newer than its lower bound.
   `getEnvironment().contractVersion` gives the running version.
 
@@ -39,7 +39,7 @@ import type { DeckShelvesPublicAPI as Api4 } from "deck-shelves-api-4";
 
 register({
   name: "my-plugin",
-  apiRange: ">=4.0.0 <5.0.0 || >=5.0.0-0 <6.0.0",
+  apiRange: ">=4.0.0 <5.0.0 || >=5.0.0 <6.0.0",
   onMount(api) {
     const major: number = api.version;
     if (major === 4) mountOn4(api as unknown as Api4);
@@ -163,6 +163,7 @@ const ANY_TIME: AliasCondition = { match: "all", conditions: [] };
 
 const topRated: FilterAlias = {
   filterType: "my-plugin.top-rated",
+  displayName: "Top rated",
   condition: {
     match: "all",
     conditions: [
@@ -189,6 +190,7 @@ const topRated: FilterAlias = {
 
 const bestFirst: SortAlias = {
   sortKey: "my-plugin.best-first",
+  displayName: "Best rated first",
   parts: [
     { field: "my-plugin.stars", descending: true, unknownAs: 0 },
     { field: "my-plugin.ratedAt", descending: true, unknownAs: 0 },
@@ -220,6 +222,9 @@ api.registerDataProvider({
   resolve: (query, signal) => ratingCells(query.entities, signal), // as in the README
 });
 ```
+
+Each alias's `displayName` is the name the editor shows for the type or key, as `label` was; a
+text registered as `integration_<id>`, such as `integration_my-plugin.top-rated`, translates it.
 
 Deck Shelves 3.5 reads a condition saved on the 4.x type as
 `{ filter: "my-plugin.top-rated", options, negate }`: the type's `params` as `options`, `inverted`
@@ -340,10 +345,10 @@ api.registerSavedFilter({
   filter type becomes an alias only when its answer is a condition on values the plugin gives per
   game, read from its options through defaults, tables, factors and choices. One that mixed Deck
   Shelves' app data with the plugin's has to give that data as fields of its own.
-- **A filter type of its own in the editor.** `label`, `defaultParams`, `invertible` and
-  `renderEditor` went with it. Deck Shelves offers a plugin's alias under its id, with no options,
-  so a condition added there reads each option's default. New conditions belong on fields, which
-  have a display name and may bring `renderEditor`.
+- **A filter type of its own in the editor.** `defaultParams`, `invertible` and `renderEditor`
+  went with it. Deck Shelves offers a plugin's alias under its `displayName`, or its id without
+  one, with no options, so a condition added there reads each option's default. New conditions
+  belong on fields, which have a display name and may bring `renderEditor`.
 - **Untyped metadata.** A field's value is a flag, a number, text or a list of texts.
 - **Two reads about other plugins:** the check for a library tab plugin and the theme toggle of the
   settings snapshot have no replacement.
