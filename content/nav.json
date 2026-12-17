@@ -1,4 +1,5 @@
 {
+  "published": ["packages", "deck-shelves", "quicklayer"],
   "developers": [
     {
       "title": "Overview",
@@ -37,16 +38,50 @@
       "title": "QuickLayer",
       "pages": [
         "quicklayer/index",
+        "quicklayer/screenshots",
         "quicklayer/sessions",
         "quicklayer/ranking",
         "quicklayer/capture"
       ]
     }
   ],
+  "packages": [
+    {
+      "title": "Packages",
+      "pages": [
+        "packages/index",
+        "packages/ui",
+        "packages/deck-shelves-api",
+        "packages/data",
+        "packages/deck-shelves-core",
+        "packages/quicklayer-core"
+      ]
+    },
+    {
+      "title": "Guides",
+      "pages": ["packages/migrating-api-4-to-5"]
+    }
+  ],
+  "deck-shelves": [
+    {
+      "title": "Deck Shelves",
+      "pages": ["deck-shelves/index", "deck-shelves/screenshots"]
+    }
+  ],
   "footer": {
     "guides": [
-      { "page": "developers/new-plugin/index", "label": "footer.newPlugin" },
-      { "page": "developers/publish", "label": "footer.publish" }
+      {
+        "page": "packages/index",
+        "label": "footer.packages"
+      },
+      {
+        "page": "deck-shelves/index",
+        "label": "footer.deckShelves"
+      },
+      {
+        "page": "quicklayer/index",
+        "label": "footer.quicklayer"
+      }
     ]
   }
 }

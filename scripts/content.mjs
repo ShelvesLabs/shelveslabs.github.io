@@ -29,6 +29,23 @@ export function pageOf(rel, text) {
   return { rel, key: rel.replace(/\.md$/, ""), outDir: routeOf(rel), data, body };
 }
 
+/**
+ * Keeps the sections `nav.published` lists and drops the others with their pages. Without that
+ * list everything is published. The pages left must not link to a dropped one.
+ */
+export function publishedOnly(nav, pages) {
+  const { published, ...rest } = nav;
+  if (!published) return { nav, pages, live: null };
+  const live = new Set(published);
+  const kept = Object.fromEntries(
+    Object.entries(rest).filter(([key]) => key === FOOTER || live.has(key)),
+  );
+  const folder = (page) => page.key.split("/")[0];
+  const held = (page) =>
+    page.key.includes("/") && Object.hasOwn(rest, folder(page)) && !live.has(folder(page));
+  return { nav: kept, pages: pages.filter((page) => !held(page)), live };
+}
+
 /** The navigation sections: every key of the navigation except the footer. */
 export function sectionsOf(nav) {
   return Object.keys(nav).filter((key) => key !== FOOTER);
@@ -78,7 +95,7 @@ function checkSection(nav, section, pages, byKey) {
 export function checkNav({ nav, strings, pages, byKey }) {
   for (const section of sectionsOf(nav)) checkSection(nav, section, pages, byKey);
   const footer = nav[FOOTER].guides;
-  for (const key of [...footer.map((link) => link.page), "index", "developers/index"]) {
+  for (const key of [...footer.map((link) => link.page), "index"]) {
     requirePage(byKey, key);
   }
   for (const link of footer) {

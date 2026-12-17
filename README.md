@@ -36,6 +36,10 @@ See [Publish](../publish.md#sign-it).
 - A page under a section's folder (`developers/`, `quicklayer/`) must be listed in `content/nav.json`, which sets the sidebar order. A new section is a new key there, with its pages under a folder of that name. A new directive is registered in `scripts/directives.mjs`.
 - Interface strings live in `content/strings.json`, the site addresses in `content/site.json`, and the optional page-view counting in `analytics.json` (an empty `code` turns it off).
 
+## Published sections
+
+`published` in `content/nav.json` lists the sections the build includes; a section left out stays in `content/en/` but is not built, and the pages that remain must not link to it. To bring `developers` back, add it to that list, put its link back in the `footer` of `nav.json`, and restore the home page from `content-held/home-with-developers.md`. The Spec and Catalog links of the top bar and footer show with it. Without a `published` list every section is built.
+
 ## Publishing
 
 Every pull request merged into `main` is published to GitHub Pages. Pull request titles follow Conventional Commits.

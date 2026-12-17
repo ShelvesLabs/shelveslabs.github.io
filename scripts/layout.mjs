@@ -5,6 +5,13 @@ import { relUrl } from "./links.mjs";
 import { escapeHtml } from "./text.mjs";
 
 const GUIDES = "developers";
+// The top bar's own sections: the section folder and the string of its link.
+const TOP_SECTIONS = [
+  [GUIDES, "nav.developers"],
+  ["packages", "nav.packages"],
+  ["deck-shelves", "nav.deckShelves"],
+  ["quicklayer", "nav.quicklayer"],
+];
 
 function sidebar(page, ctx, section) {
   const t = ctx.strings;
@@ -32,20 +39,27 @@ function pager(page, ctx, section) {
   return `<nav class="pager" aria-label="${escapeHtml(t.prev)} / ${escapeHtml(t.next)}">${link(order[i - 1], "prev", t.prev)}${link(order[i + 1], "next", t.next)}</nav>`;
 }
 
+/** The spec and the catalog are built from other repositories, and belong with the developer guides. */
+const hasGuides = (ctx) => !ctx.live || ctx.live.has(GUIDES);
+
 function header(page, ctx) {
   const t = ctx.strings;
   const links = ctx.site.links;
   const home = ctx.byKey.get("index");
-  const devs = ctx.byKey.get(`${GUIDES}/index`);
-  const isGuide = sectionOf(page, ctx.nav) === GUIDES;
+  const current = sectionOf(page, ctx.nav);
+  const sections = TOP_SECTIONS.filter(([section]) => ctx.byKey.has(`${section}/index`)).map(
+    ([section, label]) => {
+      const target = ctx.byKey.get(`${section}/index`);
+      const here = current === section ? ' aria-current="true"' : "";
+      return `<a href="${relUrl(page.outDir, target.outDir)}"${here}>${escapeHtml(t[label])}</a>`;
+    },
+  );
   return `<a class="skip" href="#content">${escapeHtml(t.skip)}</a>
 <header class="topbar"><div class="wrap topbar-inner">
 <a class="brand" href="${relUrl(page.outDir, home.outDir)}"><img src="${relUrl(page.outDir, "assets/img/shelves-labs-96.png")}" alt="" width="30" height="30"><span>${escapeHtml(t.siteName)}</span></a>
 <nav class="topnav" aria-label="${escapeHtml(t.siteName)}">
-<a href="${relUrl(page.outDir, devs.outDir)}"${isGuide ? ' aria-current="true"' : ""}>${escapeHtml(t["nav.developers"])}</a>
-<a href="${escapeHtml(links.spec)}">${escapeHtml(t["nav.spec"])}</a>
-<a href="${escapeHtml(links.catalog)}">${escapeHtml(t["nav.catalog"])}</a>
-<a href="${escapeHtml(links.github)}">${escapeHtml(t["nav.github"])}</a>
+${sections.join("\n")}
+${hasGuides(ctx) ? `<a href="${escapeHtml(links.spec)}">${escapeHtml(t["nav.spec"])}</a>\n<a href="${escapeHtml(links.catalog)}">${escapeHtml(t["nav.catalog"])}</a>\n` : ""}<a href="${escapeHtml(links.github)}">${escapeHtml(t["nav.github"])}</a>
 </nav>
 </div></header>`;
 }
@@ -61,7 +75,7 @@ function footer(page, ctx) {
 <div class="foot-grid">
 <div class="foot-brand"><a class="foot-logo" href="${at("index")}"><img src="${relUrl(page.outDir, "assets/img/shelves-labs-96.png")}" alt="" width="34" height="34"><span>${escapeHtml(t.siteName)}</span></a><p>${escapeHtml(t["footer.blurb"])}</p></div>
 <nav class="foot-col"><h4>${escapeHtml(t["footer.guides"])}</h4>${guides.join("")}</nav>
-<nav class="foot-col"><h4>${escapeHtml(t["footer.project"])}</h4><a href="${escapeHtml(links.github)}">${escapeHtml(t["footer.org"])}</a><a href="${escapeHtml(links.spec)}">${escapeHtml(t["nav.spec"])}</a><a href="${escapeHtml(links.catalog)}">${escapeHtml(t["nav.catalog"])}</a><a href="${escapeHtml(links.license)}">${escapeHtml(t["footer.license"])}</a></nav>
+<nav class="foot-col"><h4>${escapeHtml(t["footer.project"])}</h4><a href="${escapeHtml(links.github)}">${escapeHtml(t["footer.org"])}</a>${hasGuides(ctx) ? `<a href="${escapeHtml(links.spec)}">${escapeHtml(t["nav.spec"])}</a><a href="${escapeHtml(links.catalog)}">${escapeHtml(t["nav.catalog"])}</a>` : ""}<a href="${escapeHtml(links.license)}">${escapeHtml(t["footer.license"])}</a></nav>
 </div>
 <hr class="foot-rule"><p class="foot-bottom">${escapeHtml(t["footer.copy"])}</p>
 ${ctx.analytics.notice}
@@ -144,7 +158,7 @@ export function notFoundPage(ctx) {
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png"><link rel="stylesheet" href="/assets/style.css">
 ${ctx.analytics.snippet}
 </head><body class="page-plain"><main id="content" class="wrap home notfound">
-<section><h1>${escapeHtml(t["notFound.title"])}</h1><p>${escapeHtml(t["notFound.body"])}</p><p class="cta"><a class="btn primary" href="/">${escapeHtml(t["nav.home"])}</a><a class="btn" href="/developers/">${escapeHtml(t["nav.developers"])}</a></p></section>
+<section><h1>${escapeHtml(t["notFound.title"])}</h1><p>${escapeHtml(t["notFound.body"])}</p><p class="cta"><a class="btn primary" href="/">${escapeHtml(t["nav.home"])}</a><a class="btn" href="/${hasGuides(ctx) ? "developers" : "packages"}/">${escapeHtml(t[hasGuides(ctx) ? "nav.developers" : "nav.packages"])}</a></p></section>
 </main></body></html>
 `;
 }
