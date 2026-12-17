@@ -86,7 +86,8 @@ function checkSection(nav, section, pages, byKey) {
   const listed = new Set(navOrder(nav, section));
   for (const key of listed) requirePage(byKey, key);
   for (const page of pages) {
-    if (sectionOf(page, nav) === section && !listed.has(page.key))
+    // An area's pages are reached through its own list, so the navigation lists only its index.
+    if (sectionOf(page, nav) === section && !listed.has(page.key) && !page.data.area)
       throw new Error(`content/en/${page.rel} is not listed in nav.json`);
   }
 }

@@ -51,6 +51,7 @@
       "pages": [
         "packages/index",
         "packages/ui",
+        "packages/ui/components/index",
         "packages/deck-shelves-api",
         "packages/data",
         "packages/deck-shelves-core",
@@ -59,7 +60,7 @@
     },
     {
       "title": "Guides",
-      "pages": ["packages/migrating-api-4-to-5"]
+      "pages": ["packages/side-tab-for-a-plugin", "packages/migrating-api-4-to-5"]
     }
   ],
   "deck-shelves": [

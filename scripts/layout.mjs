@@ -13,16 +13,56 @@ const TOP_SECTIONS = [
   ["quicklayer", "nav.quicklayer"],
 ];
 
+/** `page` for the page itself; `true` for the index of the area the page is in. */
+function currentMark(page, target) {
+  if (target === page) return ' aria-current="page"';
+  return page.data.area && target.data.area === page.data.area ? ' aria-current="true"' : "";
+}
+
+// A page listed right under the page whose folder holds it is drawn as its child.
+const isChild = (keys, i) => i > 0 && keys[i].startsWith(`${keys[i - 1]}/`);
+
+function sideLinks(page, ctx, keys) {
+  return keys.map((key, i) => {
+    const target = ctx.byKey.get(key);
+    const sub = isChild(keys, i) ? ' class="sub"' : "";
+    return `<li${sub}><a href="${relUrl(page.outDir, target.outDir)}"${currentMark(page, target)}>${escapeHtml(labelOf(target))}</a></li>`;
+  });
+}
+
+function areaOption(page, ctx, item) {
+  const target = ctx.byKey.get(item.key);
+  const current = target === page ? ' aria-current="page"' : "";
+  return `<li><a id="cmp-${escapeHtml(item.key.split("/").at(-1))}" href="${relUrl(page.outDir, target.outDir)}" data-terms="${escapeHtml(item.terms)}"${current}>${escapeHtml(item.label)}</a></li>`;
+}
+
+/** The area's list, grouped as it says, with the field that filters it as you type. */
+function areaList(page, ctx, area) {
+  const t = ctx.strings;
+  const groups = area.groups.map((group) => {
+    const options = group.items.map((item) => areaOption(page, ctx, item));
+    const id = `cmp-family-${escapeHtml(group.id)}`;
+    const family = escapeHtml(`${group.id} ${group.title}`.toLowerCase());
+    const title = `<p class="cmp-family" id="${id}">${escapeHtml(group.title)}</p>`;
+    return `<div class="cmp-group" data-family="${family}">${title}<ul aria-labelledby="${id}">${options.join("")}</ul></div>`;
+  });
+  const filter = escapeHtml(t["components.filter"]);
+  return [
+    `<div class="side-group cmp-search"><p class="side-title" id="cmp-title">${escapeHtml(t["components.list"])}</p>`,
+    `<input type="search" id="cmp-filter" class="cmp-filter" placeholder="${filter}" aria-label="${filter}" autocomplete="off" spellcheck="false" hidden>`,
+    `<div id="cmp-list" class="cmp-list" aria-labelledby="cmp-title">${groups.join("")}</div>`,
+    `<p class="cmp-none" role="status" hidden>${escapeHtml(t["components.none"])}</p></div>`,
+  ].join("");
+}
+
 function sidebar(page, ctx, section) {
   const t = ctx.strings;
-  const groups = ctx.nav[section].map((group) => {
-    const links = group.pages.map((key) => {
-      const target = ctx.byKey.get(key);
-      const current = target === page ? ' aria-current="page"' : "";
-      return `<li><a href="${relUrl(page.outDir, target.outDir)}"${current}>${escapeHtml(labelOf(target))}</a></li>`;
-    });
-    return `<div class="side-group"><p class="side-title">${escapeHtml(group.title)}</p><ul>${links.join("")}</ul></div>`;
-  });
+  const groups = ctx.nav[section].map(
+    (group) =>
+      `<div class="side-group"><p class="side-title">${escapeHtml(group.title)}</p><ul>${sideLinks(page, ctx, group.pages).join("")}</ul></div>`,
+  );
+  const area = ctx.areas[page.data.area];
+  if (area) groups.push(areaList(page, ctx, area));
   return `<aside class="sidebar"><details class="side-menu" open><summary>${escapeHtml(t["nav.menu"])}</summary><nav aria-label="${escapeHtml(t["nav.menu"])}">${groups.join("")}</nav></details></aside>`;
 }
 
@@ -82,6 +122,12 @@ ${ctx.analytics.notice}
 </div></footer>`;
 }
 
+/** An area's own script, loaded only on its pages. */
+function areaScript(page, ctx) {
+  const area = ctx.areas[page.data.area];
+  return area ? `<script type="module" src="${relUrl(page.outDir, area.script)}"></script>\n` : "";
+}
+
 function head(page, ctx) {
   const t = ctx.strings;
   const title = page.key === "index" ? `${t.siteName}` : `${page.title} · ${t.siteName}`;
@@ -106,7 +152,7 @@ function head(page, ctx) {
 <meta property="og:image" content="${escapeHtml(`${ctx.site.url}assets/img/shelves-labs.png`)}">
 <link rel="stylesheet" href="${relUrl(page.outDir, "assets/style.css")}">
 <script src="${relUrl(page.outDir, "assets/site.js")}" defer></script>
-${ctx.analytics.snippet}
+${areaScript(page, ctx)}${ctx.analytics.snippet}
 </head>`;
 }
 

@@ -45,8 +45,11 @@ With the host's `FocusTarget` in `host.ui.focus`, every row, button and tab join
 - `@shelveslabs/ui/host-react`, the stand-in a bundle aliases `react` to so that it carries no React of its own.
 - Two looks, `client` and `own`, and two densities, `native` and `compact`, set by tokens a theme can override.
 
+Every component, hook and helper has a page in [Components](ui/components/index.md), with live samples of each state at the Steam Deck's size, the props read from the published types and uses to copy.
+
 ## Links
 
+- [A side tab for a plugin](side-tab-for-a-plugin.md): a column beside the Quick Access panel, with tabs, a list and its detail, conversations and cards.
 - [npm](https://www.npmjs.com/package/@shelveslabs/ui)
 - [Repository](https://github.com/shelveslabs/ui)
 - [README](https://github.com/shelveslabs/ui#readme): every entry, the looks, theming, density and bundling without React.
