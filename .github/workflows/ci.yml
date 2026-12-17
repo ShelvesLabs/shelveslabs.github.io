@@ -14,6 +14,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  ASTRO_TELEMETRY_DISABLED: 1
+
 # In a private repository the jobs run on pull requests only; pushes run them once it is public.
 jobs:
   # Required status check: `ci / validate`.
@@ -33,12 +36,12 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 26
+          node-version-file: .nvmrc
           cache: pnpm
 
       - name: Find the UI library's tag
         id: ui
-        run: echo "tag=v$(node -p 'require("./package.json").devDependencies["@shelveslabs/ui"]')" >> "$GITHUB_OUTPUT"
+        run: echo "tag=v$(node -p 'require("./package.json").dependencies["@shelveslabs/ui"]')" >> "$GITHUB_OUTPUT"
 
       - name: Checkout the UI library's gallery
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,8 +55,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Builds the site and checks the build.
       - name: Check
-        run: pnpm check
+        run: pnpm run check
 
   # Required status check: `compliance / validate` (dependency licenses and the guard).
   compliance:

@@ -1,6 +1,6 @@
 name: Publish site (Pages)
 
-# Builds the site (content/ -> _site/), checks it and publishes it to GitHub Pages on every push to
+# Builds and checks the site, then publishes the checked build to GitHub Pages on every push to
 # main. Pull requests are checked by ci.yml and never publish.
 
 on:
@@ -14,6 +14,9 @@ permissions:
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
+
+env:
+  ASTRO_TELEMETRY_DISABLED: 1
 
 jobs:
   build:
@@ -31,12 +34,12 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 26
+          node-version-file: .nvmrc
           cache: pnpm
 
       - name: Find the UI library's tag
         id: ui
-        run: echo "tag=v$(node -p 'require("./package.json").devDependencies["@shelveslabs/ui"]')" >> "$GITHUB_OUTPUT"
+        run: echo "tag=v$(node -p 'require("./package.json").dependencies["@shelveslabs/ui"]')" >> "$GITHUB_OUTPUT"
 
       - name: Checkout the UI library's gallery
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,13 +53,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Builds the site and checks the build; the upload takes that build.
       - name: Check
-        run: pnpm check
+        run: pnpm run check
+
+      - name: Configure Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: _site
+          path: dist
 
   publish:
     if: github.ref == 'refs/heads/main'

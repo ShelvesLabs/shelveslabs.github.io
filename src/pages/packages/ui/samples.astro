@@ -1,0 +1,23 @@
+---
+// The frame a component's samples draw in: the library's stylesheets and nothing of the site's.
+import "@shelveslabs/ui/tokens.css";
+import "@shelveslabs/ui/base.css";
+import "../../../../.ui-gallery/gallery/samples.css";
+import "../../../gallery/stage.css";
+import { AREA_STRINGS } from "../../../gallery/area.ts";
+import { choices } from "../../../gallery/library.ts";
+import Stage from "../../../gallery/Stage.tsx";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="dark" />
+    <title>{AREA_STRINGS.samplesPage}</title>
+  </head>
+  <body>
+    <Stage client:only="react" choices={choices} />
+  </body>
+</html>

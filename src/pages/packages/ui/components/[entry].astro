@@ -1,0 +1,59 @@
+---
+// One page per gallery entry: its summary, live samples, props read from the published
+// declarations, uses to copy and the pieces used with it. Nothing on it is written by hand.
+import AreaList from "../../../../gallery/AreaList.astro";
+import { AREA, AREA_STRINGS as t, slugOf } from "../../../../gallery/area.ts";
+import { SAMPLES } from "../../../../gallery/entry-page.ts";
+import { choices, entryPage, families } from "../../../../gallery/library.ts";
+import Samples from "../../../../gallery/Samples.tsx";
+import { surfaceCaption } from "../../../../gallery/surfaces.ts";
+import type { GalleryEntry, GalleryFamily } from "../../../../gallery/types.ts";
+import Docs from "../../../../layouts/Docs.astro";
+import { renderMarkdown } from "../../../../markdown/index.ts";
+import { sectionOf } from "../../../../nav.ts";
+
+export function getStaticPaths() {
+  return families.flatMap((family) =>
+    family.entries.map((entry) => ({ params: { entry: slugOf(entry.name) }, props: { family, entry } })),
+  );
+}
+
+interface Props {
+  family: GalleryFamily;
+  entry: GalleryEntry;
+}
+
+const { family, entry } = Astro.props;
+const section = sectionOf(AREA.key);
+if (!section) throw new Error("the components area needs its section published");
+const [before, after = ""] = renderMarkdown(entryPage(entry.name)).split(SAMPLES);
+const panels = entry.panels.map((panel) => ({
+  caption: surfaceCaption(panel.surface),
+  states: panel.states.map((state) => state.label),
+}));
+---
+
+<Docs
+  title={entry.name}
+  description={entry.summary.replace(/`/g, "")}
+  section={section}
+  current={entry.name}
+  inArea
+>
+  <AreaList slot="sidebar" current={entry.name} />
+  <Fragment set:html={before} />
+  {
+    panels.length > 0 && (
+      <Samples
+        client:visible
+        family={family.id}
+        entry={entry.name}
+        title={`${t.samplesOf} ${entry.name}`}
+        page={AREA.samples}
+        panels={panels}
+        choices={choices}
+      />
+    )
+  }
+  <Fragment set:html={after} />
+</Docs>

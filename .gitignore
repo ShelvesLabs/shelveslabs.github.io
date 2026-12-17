@@ -1,8 +1,7 @@
-node_modules/
-_site/
-coverage/
+node_modules
+dist
+.astro
+.ui-gallery
 .DS_Store
-__pycache__/
-*.pyc
+*.tsbuildinfo
 .env
-.ui-gallery/

@@ -1,0 +1,13 @@
+---
+// Where a package or a spec stands.
+const STATUSES = ["available", "draft", "planned"] as const;
+
+interface Props {
+  value: (typeof STATUSES)[number];
+}
+
+const { value } = Astro.props;
+if (!STATUSES.includes(value)) throw new Error(`unknown status ${value}`);
+---
+
+<span class={`status status-${value}`}>{value}</span>

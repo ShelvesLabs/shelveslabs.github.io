@@ -1,0 +1,33 @@
+---
+// Served for any missing address, so every address in it starts at the root.
+import { COUNTER_SCRIPT, counter } from "../analytics.ts";
+import { guidesPublished, sections } from "../nav.ts";
+import { STRINGS } from "../site.ts";
+import "../styles/global.css";
+
+const second = guidesPublished ? sections[0] : sections.find((s) => s.id === "packages");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>404 · {STRINGS.siteName}</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+    {counter && <script is:inline data-goatcounter={counter.endpoint} async src={COUNTER_SCRIPT} />}
+  </head>
+  <body class="page-plain">
+    <main id="content" class="wrap home notfound">
+      <section>
+        <h1>{STRINGS.notFound.title}</h1>
+        <p>{STRINGS.notFound.body}</p>
+        <p class="cta">
+          <a class="btn primary" href="/">{STRINGS.home}</a>
+          {second && <a class="btn" href={`/${second.id}/`}>{second.label}</a>}
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

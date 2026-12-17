@@ -1,0 +1,36 @@
+---
+// A page of a section: its banner, its sidebar and the links to the pages before and after it.
+import Pager from "../components/Pager.astro";
+import Sidebar from "../components/Sidebar.astro";
+import type { Section } from "../nav.ts";
+import { STRINGS } from "../site.ts";
+import Base from "./Base.astro";
+
+interface Props {
+  title: string;
+  description?: string | undefined;
+  section: Section;
+  current: string;
+  /** The current page of the components area, which marks the area's index as the one open. */
+  inArea?: boolean;
+  edit?: string | undefined;
+}
+
+const { title, description, section, current, inArea = false, edit } = Astro.props;
+---
+
+<Base title={title} description={description} bodyClass="page-docs" section={section.id}>
+  <div class="banner" role="status"><div class="wrap">{section.banner}</div></div>
+  <div class="wrap docs">
+    <Sidebar section={section} current={current} inArea={inArea}>
+      <slot name="sidebar" />
+    </Sidebar>
+    <main id="content" class="doc">
+      <article>
+        <slot />
+      </article>
+      <Pager section={section} current={current} />
+      {edit && <p class="edit"><a href={edit}>{STRINGS.edit}</a></p>}
+    </main>
+  </div>
+</Base>

@@ -2,20 +2,24 @@
   "name": "shelveslabs-site",
   "version": "0.0.0",
   "private": true,
-  "description": "The Shelves Labs website: the family's home page, the plugin developer guides and the QuickLayer pages.",
+  "description": "The Shelves Labs website: the family's home page, the packages, the plugin developer guides and the QuickLayer pages.",
   "type": "module",
   "packageManager": "pnpm@12.21.0",
   "engines": {
     "node": ">=26"
   },
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "check:links": "node scripts/check-links.mjs",
-    "test": "node --test test/*.test.mjs",
-    "check": "npm run lint && npm run build && npm run check:links && npm run test",
-    "preview": "npm run build && node scripts/preview.mjs",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check",
+    "lint": "biome lint",
     "format": "biome format --write",
-    "lint": "biome check"
+    "format:check": "biome format",
+    "test": "vitest run",
+    "check": "pnpm run format:check && pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run build && pnpm run check:links && pnpm run check:pages",
+    "check:links": "node scripts/check-links.ts",
+    "check:pages": "node scripts/check-pages.ts"
   },
   "author": "Jonathan Santos",
   "license": "MIT",
@@ -24,12 +28,24 @@
     "url": "git+https://github.com/shelveslabs/shelveslabs.github.io.git"
   },
   "homepage": "https://shelveslabs.github.io/",
-  "devDependencies": {
-    "@biomejs/biome": "~2.6.7",
+  "dependencies": {
+    "@astrojs/markdown-satteri": "0.5.0",
+    "@astrojs/mdx": "8.2.0",
+    "@astrojs/react": "7.1.10",
     "@shelveslabs/ui": "1.0.0-beta.1",
-    "esbuild": "0.28.2",
+    "astro": "7.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "typescript": "npm:@typescript/typescript6@6.0.2"
+    "satteri": "0.11.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@biomejs/biome": "2.6.10",
+    "@types/hast": "3.0.5",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vitest": "5.1.2"
   }
 }

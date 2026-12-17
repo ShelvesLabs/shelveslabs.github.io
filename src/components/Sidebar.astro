@@ -1,0 +1,52 @@
+---
+import { pageLinks } from "../docs.ts";
+import { AREA } from "../gallery/area.ts";
+import type { Section } from "../nav.ts";
+import { STRINGS } from "../site.ts";
+
+interface Props {
+  section: Section;
+  current: string;
+  inArea: boolean;
+}
+
+const { section, current, inArea } = Astro.props;
+const links = await pageLinks();
+const linkOf = (key: string) => {
+  const link = links.get(key);
+  if (!link) throw new Error(`no page ${key}`);
+  return link;
+};
+
+function currentMark(key: string) {
+  if (key === current) return "page";
+  return inArea && key === AREA.key ? "true" : undefined;
+}
+
+// A page listed right under the page whose folder holds it is drawn as its child.
+const isChild = (keys: string[], i: number) =>
+  i > 0 && keys[i]?.startsWith(`${keys[i - 1]}/`) === true;
+---
+
+<aside class="sidebar">
+  <details class="side-menu" open>
+    <summary>{STRINGS.menu}</summary>
+    <nav aria-label={STRINGS.menu}>
+      {
+        section.groups.map((group) => (
+          <div class="side-group">
+            <p class="side-title">{group.title}</p>
+            <ul>
+              {group.pages.map((key, i) => (
+                <li class={isChild(group.pages, i) ? "sub" : undefined}>
+                  <a href={linkOf(key).route} aria-current={currentMark(key)}>{linkOf(key).label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+      <slot />
+    </nav>
+  </details>
+</aside>

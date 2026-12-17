@@ -1,0 +1,11 @@
+---
+interface Props {
+  href: string;
+  primary?: boolean;
+}
+
+const { href, primary = false } = Astro.props;
+---
+
+<!-- biome-ignore lint/a11y/useAnchorContent: the text comes from the slot -->
+<a class:list={["btn", { primary }]} href={href}><slot /></a>

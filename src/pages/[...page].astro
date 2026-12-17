@@ -1,0 +1,41 @@
+---
+import { render } from "astro:content";
+import { contentComponents } from "../components/content/index.ts";
+import { type Page, publishedPages } from "../docs.ts";
+import Base from "../layouts/Base.astro";
+import Docs from "../layouts/Docs.astro";
+import { sectionOf } from "../nav.ts";
+import { SITE } from "../site.ts";
+
+export async function getStaticPaths() {
+  const pages = await publishedPages();
+  return pages.map((page) => ({
+    params: { page: page.route === "/" ? undefined : page.route.slice(1, -1) },
+    props: { page },
+  }));
+}
+
+interface Props {
+  page: Page;
+}
+
+const { page } = Astro.props;
+const { Content } = await render(page.entry);
+const section = sectionOf(page.key);
+const { description } = page.entry.data;
+const edit = page.entry.filePath && `${SITE.edit}${page.entry.filePath}`;
+---
+
+{
+  section ? (
+    <Docs title={page.title} description={description} section={section} current={page.key} edit={edit}>
+      <Content components={contentComponents} />
+    </Docs>
+  ) : (
+    <Base title={page.key === "index" ? undefined : page.title} description={description} bodyClass="page-home">
+      <main id="content" class="wrap home">
+        <Content components={contentComponents} />
+      </main>
+    </Base>
+  )
+}

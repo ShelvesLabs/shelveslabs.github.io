@@ -1,0 +1,50 @@
+---
+// Every page's head, top bar and footer.
+import { COUNTER_SCRIPT, counter } from "../analytics.ts";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { SITE, STRINGS } from "../site.ts";
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  bodyClass: string;
+  section?: string;
+}
+
+const { title, description = STRINGS.tagline, bodyClass, section } = Astro.props;
+const fullTitle = title ? `${title} · ${STRINGS.siteName}` : STRINGS.siteName;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={STRINGS.siteName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/favicon-192.png" />
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+    <meta property="og:image" content={`${SITE.url}assets/img/shelves-labs.png`} />
+    {counter && <script is:inline data-goatcounter={counter.endpoint} async src={COUNTER_SCRIPT} />}
+    <script>
+      import "../scripts/site.ts";
+    </script>
+  </head>
+  <body class={bodyClass} data-copy-label={STRINGS.copy} data-copied-label={STRINGS.copied}>
+    <a class="skip" href="#content">{STRINGS.skip}</a>
+    <SiteHeader section={section} />
+    <slot />
+    <SiteFooter />
+  </body>
+</html>

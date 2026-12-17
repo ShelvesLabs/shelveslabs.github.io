@@ -11,3 +11,4 @@ minimumReleaseAgeExclude:
 # Dependencies allowed to run install scripts.
 allowBuilds:
   esbuild: true
+  sharp: true

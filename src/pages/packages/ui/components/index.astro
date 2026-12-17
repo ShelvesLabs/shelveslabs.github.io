@@ -1,0 +1,37 @@
+---
+// The area's index: each family with a card per entry.
+import Card from "../../../../components/content/Card.astro";
+import Cards from "../../../../components/content/Cards.astro";
+import AreaList from "../../../../gallery/AreaList.astro";
+import { AREA, AREA_STRINGS as t, entryRoute } from "../../../../gallery/area.ts";
+import { firstSentence } from "../../../../gallery/entry-page.ts";
+import { families } from "../../../../gallery/library.ts";
+import Docs from "../../../../layouts/Docs.astro";
+import { renderInline, renderMarkdown } from "../../../../markdown/index.ts";
+import { sectionOf } from "../../../../nav.ts";
+
+const section = sectionOf(AREA.key);
+if (!section) throw new Error("the components area needs its section published");
+const capitalized = (text: string) => `${text[0]?.toUpperCase()}${text.slice(1)}`;
+---
+
+<Docs title={t.title} description={t.description} section={section} current={AREA.key} inArea>
+  <AreaList slot="sidebar" />
+  <Fragment set:html={renderMarkdown(`# ${t.title}\n\n${t.intro}`)} />
+  {
+    families.map((family) => (
+      <Fragment>
+        <Fragment
+          set:html={renderMarkdown(`## ${capitalized(family.title)} {#${family.id}}\n\n${family.summary}`)}
+        />
+        <Cards>
+          {family.entries.map((entry) => (
+            <Card href={entryRoute(entry.name)} title={entry.name}>
+              <Fragment set:html={renderInline(firstSentence(entry.summary))} />
+            </Card>
+          ))}
+        </Cards>
+      </Fragment>
+    ))
+  }
+</Docs>

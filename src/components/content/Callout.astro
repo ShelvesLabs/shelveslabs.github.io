@@ -1,0 +1,21 @@
+---
+const LABELS = {
+  note: "Note",
+  tip: "Tip",
+  important: "Important",
+  warning: "Warning",
+  caution: "Caution",
+};
+
+interface Props {
+  type: keyof typeof LABELS;
+}
+
+const { type } = Astro.props;
+if (!Object.hasOwn(LABELS, type)) throw new Error(`unknown callout ${type}`);
+---
+
+<div class={`callout callout-${type}`} role="note">
+  <p class="callout-title">{LABELS[type]}</p>
+  <slot />
+</div>

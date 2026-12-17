@@ -1,0 +1,62 @@
+---
+// The area's list in the sidebar, grouped by family, with the field that filters it as you type.
+import { AREA_STRINGS as t, entryRoute, slugOf } from "./area.ts";
+import { families } from "./library.ts";
+
+interface Props {
+  current?: string;
+}
+
+const { current } = Astro.props;
+const capitalized = (text: string) => `${text[0]?.toUpperCase()}${text.slice(1)}`;
+type Entry = (typeof families)[number]["entries"][number];
+const termsOf = (entry: Entry) =>
+  [entry.name, ...(entry.with ?? []), ...(entry.parts ?? []).map((part) => part.name)]
+    .join(" ")
+    .toLowerCase();
+const linkOf = (entry: Entry) => ({
+  id: `cmp-${slugOf(entry.name)}`,
+  href: entryRoute(entry.name),
+  "data-terms": termsOf(entry),
+  "aria-current": entry.name === current ? ("page" as const) : undefined,
+});
+---
+
+<div class="side-group cmp-search">
+  <p class="side-title" id="cmp-title">{t.list}</p>
+  <input
+    type="search"
+    id="cmp-filter"
+    class="cmp-filter"
+    placeholder={t.filter}
+    aria-label={t.filter}
+    autocomplete="off"
+    spellcheck="false"
+    hidden
+  />
+  <div id="cmp-list" class="cmp-list">
+    {
+      families.map((family) => (
+        <div class="cmp-group" data-family={`${family.id} ${family.title}`.toLowerCase()}>
+          <p class="cmp-family" id={`cmp-family-${family.id}`}>
+            {capitalized(family.title)}
+          </p>
+          <ul aria-labelledby={`cmp-family-${family.id}`}>
+            {family.entries.map((entry) => (
+              <li>
+                <a {...linkOf(entry)}>{entry.name}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+  <p class="cmp-none" role="status" hidden>{t.none}</p>
+</div>
+
+<script>
+  import { wireFilter } from "./filter.ts";
+
+  for (const box of document.querySelectorAll<HTMLElement>(".cmp-search")) wireFilter(box);
+</script>
