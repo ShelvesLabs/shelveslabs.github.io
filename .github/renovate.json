@@ -1,4 +1,25 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>shelveslabs/.github"]
+  "extends": ["github>shelveslabs/.github"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The versions the package pages name, in src/versions.json, follow the registry.",
+      "managerFilePatterns": ["/^src/versions\\.json$/"],
+      "matchStrings": ["\"(?<depName>@[a-z0-9-]+/[a-z0-9.-]+)\":\\s*\"(?<currentValue>[^\"]+)\""],
+      "datasourceTemplate": "npm"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "The packages the site documents come in as soon as they are published, pre-releases on next included, one pull request each, merged once CI passes; Pages then publishes the checked build.",
+      "matchPackageNames": ["@shelveslabs/*", "@deck-shelves/*"],
+      "schedule": ["at any time"],
+      "minimumReleaseAge": "0 days",
+      "groupName": null,
+      "rangeStrategy": "pin",
+      "respectLatest": false,
+      "automerge": true
+    }
+  ]
 }
