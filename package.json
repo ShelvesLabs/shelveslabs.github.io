@@ -19,7 +19,8 @@
     "test": "vitest run",
     "check": "pnpm run format:check && pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run build && pnpm run check:links && pnpm run check:pages",
     "check:links": "node scripts/check-links.ts",
-    "check:pages": "node scripts/check-pages.ts"
+    "check:pages": "node scripts/check-pages.ts",
+    "check:published": "node scripts/check-published.ts"
   },
   "author": "Jonathan Santos",
   "license": "MIT",

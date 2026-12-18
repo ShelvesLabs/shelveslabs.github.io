@@ -13,7 +13,7 @@ Design tokens, CSS scoped to a plugin's root, React components that join Steam's
 pnpm add @shelveslabs/ui@next
 ```
 
-The version is 1.0.0-beta.1. React 18 or newer is an optional peer dependency, provided by the host.
+The version is 1.0.0-beta.3. React 18 or newer is an optional peer dependency, provided by the host.
 
 ## First use
 
