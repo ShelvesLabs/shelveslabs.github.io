@@ -1,0 +1,13 @@
+---
+// A plugin's badge: a technical result, not a rating.
+const KINDS = ["verified", "community", "unverified"] as const;
+
+interface Props {
+  kind: (typeof KINDS)[number];
+}
+
+const { kind } = Astro.props;
+if (!KINDS.includes(kind)) throw new Error(`unknown badge ${kind}`);
+---
+
+<span class={`badge badge-${kind}`}>{kind}</span>

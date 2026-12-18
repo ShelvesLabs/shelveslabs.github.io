@@ -1,0 +1,43 @@
+---
+import { COUNTER_NAME, counter } from "../analytics.ts";
+import { FOOTER_LINKS, guidesPublished, routeOf } from "../nav.ts";
+import { SITE, STRINGS } from "../site.ts";
+
+const t = STRINGS.footer;
+
+---
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="foot-logo" href="/">
+          <img src="/assets/img/shelves-labs-96.png" alt="" width="34" height="34" />
+          <span>{STRINGS.siteName}</span>
+        </a>
+        <p>{t.blurb}</p>
+      </div>
+      <nav class="foot-col">
+        <h4>{t.guides}</h4>
+        {FOOTER_LINKS.map((link) => <a href={routeOf(link.page)}>{link.label}</a>)}
+      </nav>
+      <nav class="foot-col">
+        <h4>{t.project}</h4>
+        <a href={SITE.links.github}>{t.org}</a>
+        {guidesPublished && <a href={SITE.links.spec}>{STRINGS.spec}</a>}
+        {guidesPublished && <a href={SITE.links.catalog}>{STRINGS.catalog}</a>}
+        <a href={SITE.links.license}>{t.license}</a>
+      </nav>
+    </div>
+    <hr class="foot-rule" />
+    <p class="foot-bottom">{t.copy}</p>
+    {
+      counter && (
+        <p class="foot-bottom analytics-note">
+          {STRINGS.analytics.text} ({COUNTER_NAME}){counter.stats && " · "}
+          {counter.stats && <a href={counter.stats}>{STRINGS.analytics.stats}</a>}.
+        </p>
+      )
+    }
+  </div>
+</footer>

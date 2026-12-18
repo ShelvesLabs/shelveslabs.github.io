@@ -1,0 +1,40 @@
+---
+import { pageLinks } from "../docs.ts";
+import { navOrder, type Section } from "../nav.ts";
+import { STRINGS } from "../site.ts";
+
+interface Props {
+  section: Section;
+  current: string;
+}
+
+const { section, current } = Astro.props;
+const order = navOrder(section);
+const at = order.indexOf(current);
+const links = await pageLinks();
+const previous = at > 0 ? links.get(order[at - 1] ?? "") : undefined;
+const next = at === -1 ? undefined : links.get(order[at + 1] ?? "");
+---
+
+{
+  at !== -1 && (
+    <nav class="pager" aria-label={`${STRINGS.previous} / ${STRINGS.next}`}>
+      {previous ? (
+        <a class="prev" href={previous.route}>
+          <small>{STRINGS.previous}</small>
+          <span>{previous.label}</span>
+        </a>
+      ) : (
+        <span />
+      )}
+      {next ? (
+        <a class="next" href={next.route}>
+          <small>{STRINGS.next}</small>
+          <span>{next.label}</span>
+        </a>
+      ) : (
+        <span />
+      )}
+    </nav>
+  )
+}

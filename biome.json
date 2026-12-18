@@ -6,17 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": [
-      "**",
-      "!**/_site",
-      "!**/node_modules",
-      "!**/.ui-gallery",
-      "!**/coverage",
-      "!**/pnpm-lock.yaml",
-      "!**/*.md",
-      "!content/**/*.md",
-      "!**/*.html"
-    ]
+    "includes": ["**", "!**/dist", "!**/.ui-gallery", "!**/pnpm-lock.yaml", "!**/*.md", "!**/*.mdx"]
   },
   "formatter": {
     "enabled": true,
@@ -28,8 +18,19 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "suspicious": { "noRedundantUseStrict": "off", "noControlCharactersInRegex": "off" },
-      "complexity": { "useArrowFunction": "off", "noAdjacentSpacesInRegex": "off" }
+      "preset": "recommended",
+      "complexity": {
+        "noExcessiveCognitiveComplexity": {
+          "level": "error",
+          "options": {
+            "maxAllowedComplexity": 5
+          }
+        }
+      },
+      "suspicious": {
+        "noExplicitAny": "error",
+        "noImportCycles": "error"
+      }
     }
   },
   "assist": {
@@ -57,5 +58,8 @@
     "linter": {
       "enabled": false
     }
+  },
+  "html": {
+    "experimentalFullSupportEnabled": true
   }
 }

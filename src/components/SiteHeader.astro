@@ -1,0 +1,30 @@
+---
+import { guidesPublished, sections } from "../nav.ts";
+import { SITE, STRINGS } from "../site.ts";
+
+interface Props {
+  section?: string | undefined;
+}
+
+const { section } = Astro.props;
+const currentOf = (id: string) => (id === section ? "true" : undefined);
+---
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/">
+      <img src="/assets/img/shelves-labs-96.png" alt="" width="30" height="30" />
+      <span>{STRINGS.siteName}</span>
+    </a>
+    <nav class="topnav" aria-label={STRINGS.siteName}>
+      {
+        sections.map((s) => (
+          <a href={`/${s.id}/`} aria-current={currentOf(s.id)}>{s.label}</a>
+        ))
+      }
+      {guidesPublished && <a href={SITE.links.spec}>{STRINGS.spec}</a>}
+      {guidesPublished && <a href={SITE.links.catalog}>{STRINGS.catalog}</a>}
+      <a href={SITE.links.github}>{STRINGS.github}</a>
+    </nav>
+  </div>
+</header>

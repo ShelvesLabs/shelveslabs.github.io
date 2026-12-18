@@ -1,0 +1,12 @@
+---
+interface Props {
+  title: string;
+  href?: string;
+}
+
+const { title, href } = Astro.props;
+const Tag = href ? "a" : "div";
+const text = (await Astro.slots.render("default")).trim();
+---
+
+<Tag class={href ? "card card-link" : "card"} href={href}><h3>{title}</h3><p set:html={text} /></Tag>
