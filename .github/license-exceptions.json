@@ -1,0 +1,19 @@
+{
+  "exceptions": [
+    {
+      "package": "@img/sharp-libvips-linux-x64",
+      "version": "1.3.5",
+      "reason": "Image processing that Astro runs during the build; nothing of it ships in the site."
+    },
+    {
+      "package": "lightningcss",
+      "version": "1.33.0",
+      "reason": "CSS processing that Astro runs during the build; nothing of it ships in the site."
+    },
+    {
+      "package": "lightningcss-linux-x64-gnu",
+      "version": "1.33.0",
+      "reason": "The Linux binary of lightningcss, used only during the build."
+    }
+  ]
+}
