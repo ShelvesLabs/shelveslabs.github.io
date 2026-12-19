@@ -113,6 +113,16 @@ describe("entryMarkdown", () => {
     expect(md).not.toContain("<!--samples-->");
   });
 
+  it("links the other entries of its family at the end, and none without a family", () => {
+    const tag = { ...entry, name: "SampleTag", summary: "A tag. It labels." };
+    const family = { id: "samples", title: "samples", summary: "", entries: [entry, tag] };
+    const md = entryMarkdown(entry, reader.describe, family);
+    expect(md).toMatch(
+      /## In the same family \{#related\}\n\n- \[`SampleTag`\]\(\/packages\/ui\/components\/sample-tag\/\): A tag\.$/,
+    );
+    expect(entryMarkdown(entry, reader.describe)).not.toContain("#related");
+  });
+
   it("takes the first sentence of a summary for its card", () => {
     expect(firstSentence(entry.summary)).toBe("A sample.");
     expect(firstSentence("Sets `a.b`. Then more.")).toBe("Sets `a.b`.");

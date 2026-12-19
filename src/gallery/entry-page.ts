@@ -1,8 +1,8 @@
 // The Markdown of one gallery entry's page, written from the gallery and the published
 // declarations. The samples are drawn by an island where `SAMPLES` stands.
-import { AREA_STRINGS as t, slugOf, UI_PACKAGE } from "./area.ts";
+import { AREA_STRINGS as t, entryRoute, slugOf, UI_PACKAGE } from "./area.ts";
 import type { Described, Member, NamedType } from "./declarations.ts";
-import type { GalleryEntry } from "./types.ts";
+import type { GalleryEntry, GalleryFamily } from "./types.ts";
 
 export const SAMPLES = "<!--samples-->";
 
@@ -84,13 +84,28 @@ function withPart(others: Described[]): string {
   return joined([`## ${t.with} {#with}`, ...blocks]);
 }
 
+/** The other entries of the entry's family, each with its link and the first sentence of its summary. */
+function relatedPart(entry: GalleryEntry, family: GalleryFamily | undefined): string {
+  const others = family?.entries.filter((other) => other.name !== entry.name) ?? [];
+  if (!others.length) return "";
+  const items = others.map(
+    (other) =>
+      `- [${code(other.name)}](${entryRoute(other.name)}): ${firstSentence(other.summary)}`,
+  );
+  return joined([`## ${t.related} {#related}`, items.join("\n")]);
+}
+
 const samplesPart = (entry: GalleryEntry) =>
   entry.panels.length ? `## ${t.samples} {#samples}\n\n${SAMPLES}` : "";
 
-/** The page of one entry; `describe` reads a name from the published declarations. */
+/**
+ * The page of one entry; `describe` reads a name from the published declarations, and the family,
+ * when given, links the entry's neighbours at the end.
+ */
 export function entryMarkdown(
   entry: GalleryEntry,
   describe: (name: string, entry: string) => Described,
+  family?: GalleryFamily,
 ): string {
   const main = describe(entry.name, entry.entry);
   const others = [
@@ -106,6 +121,7 @@ export function entryMarkdown(
     apiPart(main, "##"),
     usagePart(entry, main),
     withPart(others),
+    relatedPart(entry, family),
   ]);
 }
 

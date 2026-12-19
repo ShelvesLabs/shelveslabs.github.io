@@ -30,6 +30,7 @@ export const AREA_STRINGS = {
   usage: "Usage",
   example: "Example",
   with: "Used with",
+  related: "In the same family",
   columns: ["Name", "Type", "Optional", "Default", "Description"],
   yes: "Yes",
 };
