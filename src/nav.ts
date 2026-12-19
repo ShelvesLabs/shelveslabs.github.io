@@ -68,6 +68,7 @@ const SECTIONS: Section[] = [
           "packages/index",
           "packages/ui",
           "packages/ui/components/index",
+          "packages/ui/studio/index",
           "packages/deck-shelves-api",
           "packages/data",
           "packages/deck-shelves-core",

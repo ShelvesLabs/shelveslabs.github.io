@@ -1,0 +1,105 @@
+import { describe, expect, it } from "vitest";
+import { EXAMPLES, quickSettings, renameDialog } from "../examples/examples.ts";
+import {
+  duplicateNode,
+  indentNode,
+  insertNode,
+  locate,
+  moveNode,
+  outdentNode,
+  removeNode,
+} from "./edit.ts";
+import { checkProject, loadProject, parseProject, serializeProject } from "./load.ts";
+import { pathCode, resolve } from "./paths.ts";
+import { emptyNode, findNode, PROJECT_VERSION, walk } from "./project.ts";
+
+const UI = "1.0.0-beta.3";
+const ids = (nodes: readonly { id: string }[]) => nodes.map((n) => n.id);
+const firstScreen = (p: ReturnType<typeof renameDialog>) => p.screens[0]?.nodes ?? [];
+
+describe("examples", () => {
+  it("pass the project check", () => {
+    for (const example of EXAMPLES) expect(checkProject(example.make(UI)), example.id).toEqual([]);
+  });
+});
+
+describe("saving and opening", () => {
+  it("opens a saved project as it was, one revision later", () => {
+    const project = quickSettings(UI);
+    const { text, project: saved } = serializeProject(project, new Date("2026-12-21T12:00:00Z"));
+    const opened = parseProject(text);
+    expect(opened).toEqual({ ok: true, project: saved, notes: [] });
+    expect(saved.revision).toBe(project.revision + 1);
+    expect(saved.savedAt).toBe("2026-12-21T12:00:00.000Z");
+    expect({ ...saved, revision: 0, savedAt: undefined }).toEqual({
+      ...project,
+      savedAt: undefined,
+    });
+  });
+
+  it("says why a file does not open", () => {
+    expect(parseProject("{")).toMatchObject({ ok: false });
+    expect(loadProject({ format: "something else" })).toMatchObject({ ok: false });
+    const result = loadProject({ ...quickSettings(UI), version: PROJECT_VERSION + 1 });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.errors[0]).toMatch(/newer Studio/);
+  });
+
+  it("catches links to state, screens and components that do not exist", () => {
+    const project = quickSettings(UI);
+    const { showShelves: _gone, ...state } = project.state;
+    const extra = emptyNode("ShNotAThing", "x1");
+    const screens = project.screens.map((s) =>
+      s.id === "about" ? { ...s, nodes: [...s.nodes, extra] } : s,
+    );
+    const errors = checkProject({ ...project, state, screens });
+    expect(errors.some((e) => e.includes('state "showShelves"'))).toBe(true);
+    expect(errors.some((e) => e.includes("not a component this Studio knows"))).toBe(true);
+    const noAbout = { ...project, screens: project.screens.filter((s) => s.id !== "about") };
+    expect(checkProject(noAbout).some((e) => e.includes('screen "about"'))).toBe(true);
+  });
+});
+
+describe("editing", () => {
+  it("inserts, moves, nests, takes out, copies and removes", () => {
+    let p = renameDialog(UI);
+    p = insertNode(p, { screen: "main", slot: "children", index: 99 }, emptyNode("ShRow", "a"));
+    p = insertNode(p, { screen: "main", slot: "children", index: 99 }, emptyNode("ShSection", "b"));
+    expect(ids(firstScreen(p))).toEqual(["modal", "reopen", "a", "b"]);
+    p = moveNode(p, "b", -1);
+    expect(ids(firstScreen(p))).toEqual(["modal", "reopen", "b", "a"]);
+    p = indentNode(p, "a", () => "children");
+    expect(locate(p, "a")).toEqual({ screen: "main", parent: "b", slot: "children", index: 0 });
+    p = outdentNode(p, "a");
+    expect(ids(firstScreen(p))).toEqual(["modal", "reopen", "b", "a"]);
+    const copy = duplicateNode(p, "modal");
+    const all = [...walk(firstScreen(copy.project))].map((n) => n.id);
+    expect(new Set(all).size).toBe(all.length);
+    p = removeNode(copy.project, "b");
+    expect(findNode(p, "b")).toBeUndefined();
+  });
+
+  it("leaves the project it got as it was", () => {
+    const before = quickSettings(UI);
+    const frozen = JSON.stringify(before);
+    removeNode(before, "tog-shelves");
+    moveNode(before, "sec-games", -1);
+    expect(JSON.stringify(before)).toBe(frozen);
+  });
+});
+
+describe("paths", () => {
+  it("reads test data and repeat items, and writes them as code", () => {
+    const scope = {
+      data: { plugin: { name: "X" }, games: [{ title: "A" }] },
+      items: { game: { title: "B" } },
+    };
+    expect(resolve("plugin.name", scope)).toBe("X");
+    expect(resolve("games.0.title", scope)).toBe("A");
+    expect(resolve("game.title", scope)).toBe("B");
+    expect(resolve("nothing.here", scope)).toBeUndefined();
+    expect(pathCode("plugin.name", [])).toBe("data.plugin.name");
+    expect(pathCode("game.title", ["game"])).toBe("game.title");
+    expect(pathCode("games.0.title", [])).toBe("data.games[0].title");
+  });
+});

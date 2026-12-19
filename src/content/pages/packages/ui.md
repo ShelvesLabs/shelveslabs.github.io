@@ -38,6 +38,10 @@ export function Panel() {
 
 With the host's `FocusTarget` in `host.ui.focus`, every row, button and tab joins the gamepad navigation; without it they are plain elements reached by Tab. If your bundler cannot import CSS, pass `css={libraryCss}` from `@shelveslabs/ui/css-text` to `ShProvider`.
 
+## Build a screen without code
+
+The [UI Studio](/packages/ui/studio/) puts these components together on a panel, a page or a dialog at the Steam Deck's size, with test data and local interactions, and exports the screen as a React and TypeScript app that builds without it.
+
 ## What it holds
 
 - Rows, buttons, fields, dropdowns, menus, dialogs, tabs, pages, tiles, shelves, media cards and feedback with toasts.
