@@ -1,17 +1,69 @@
 ---
-nav: Deck Shelves 3.5 beta
-description: "What changes for people who use Deck Shelves 3.5: the Rewind, alerts, the side column, a section in Quick Settings, compatibility marks, play history and QuickLayer's fields."
+nav: Overview
+description: "Deck Shelves puts your own shelves on the Steam Home screen: sources and filters, smart shelves, rules for when a shelf shows, profiles and backups, play history, alerts and the Rewind, and what changes in 3.5."
 ---
 
-# Deck Shelves 3.5 beta
+# Deck Shelves
 
-Deck Shelves 3.5 is a new line of the plugin that puts your own shelves on the Steam Home screen. This page tells what changes for the people who use it, and the [screenshots](/deck-shelves/screenshots/) show every screen with what it does.
+Deck Shelves adds your own shelves to the Steam Home screen, below or instead of Recently Played. A shelf can show a collection, a library tab, the result of a filter, your wishlist or a store list, and everything is arranged from the Quick Access menu in Gaming Mode.
+
+The [screenshots](/deck-shelves/screenshots/) show every screen with what it does.
 
 <Callout type="note">
 Deck Shelves 3.5.0-beta.1 is a pre-release, on its page in the [releases](https://github.com/santojon/Deck-Shelves/releases/tag/v3.5.0-beta.1). It needs a Steam client build that runs its interface as ES modules; on an earlier build, keep 3.4.2.
 </Callout>
 
-## What you will notice
+## What it does
+
+- **Shelves from many sources**: a collection, a library tab, a filter, built-in lists (pinned games, play history, queues, dynamic collections), a smart mode, or, with online features on, your wishlist or a Steam store list. One shelf can combine several sources: games in any of them, games in all of them, or one source after the other, each with its own sort.
+- **Templates**: 15 standard and 4 online presets, and setup packs that add a whole starting set at once and can be undone. Nothing is saved until you press Save.
+- **Filters and sorts**: conditions in groups that match all or any, nested and negated, over install and favorite state, name, compatibility, playtime and last played, store tags, Steam features, genres, reviews, dates, achievements, friends, Family Sharing, Remote Play, discount and price. Sorts by name, recent play, playtime, release date, size, review score, discount, price and more, with tiebreakers. Filters can be saved and used on any shelf.
+- **Smart shelves** that fill themselves from your library and only show when they have something to show, such as Daily Pick, Not Started, Quick Play, Interrupted, Rediscover, Hidden Gems or Co-op Ready. **Surprise Me** picks one to five of them each day.
+- **Rules for when a shelf shows**: at certain hours, days or seasons; on low battery, while charging, offline or docked; while a game runs; or under a busy CPU, low memory or a low frame rate. A rule can also pin a shelf to the top or collapse it to its title.
+- **The look you choose**: cards at Steam's own size, a featured first card or every card featured, background art per shelf or for all, and switches for the status line, names, badges, compatibility marks and titles. Steam's Recently Played row and the Home tabs can be hidden. Themes made for the Home apply to the shelves too.
+- **Three interface levels**: Light keeps the panels to the essentials, Normal is the default, and Advanced adds the finer options, diagnostics, snapshots and logs.
+- **Getting around the Home**: Quick Search (L1 + R1 on a card) finds any game on your shelves as you type and ignores accents; Side Nav (L1 twice) lists your shelves to jump to one; Y on a card highlights it. Every shortcut can be changed or turned off, on the controller and on the keyboard, and mouse and touch work too.
+- **Profiles and backups**: a profile saves your settings, and your shelves if you choose, under a name, and can switch itself on a trigger such as docking. Each Steam account on the device keeps its own shelves and profiles. Snapshots are saved before every profile switch, import and account change, and one file can carry everything.
+- **Sharing a shelf** as a short code that someone else imports.
+- **Your play on the device**: a play history, statistics, suggestions picked on the device, alerts when a game enters a shelf, and once a year the Rewind, the story of your year of play.
+- **Online features, off until you turn them on**: wishlist and store shelves with price and discount, a discount badge, a filter that hides games you own, and what your friends play.
+- **More on the Home**: a showcase that moves through your shelves while the Home sits idle, and an experimental screensaver with your games' art.
+- **In the client's own places**: a side column beside the Quick Access menu, a section in the client's Quick Settings tab when native integrations are on, and an experimental tab of its own.
+- **For other plugins**: a plugin API to add sources, filters, sorts, search providers and more.
+- **In 19 languages.**
+
+## How it works
+
+<Cards>
+  <Card href="/deck-shelves/shelves/" title="Shelves and the editor">Where a shelf's games come from, the editor's tabs, decoration cards and the rules for when a shelf shows.</Card>
+  <Card href="/deck-shelves/filters/" title="Filters, sorts and smart shelves">How a shelf resolves, the conditions and sorts, saved filters and the smart shelves.</Card>
+  <Card href="/deck-shelves/profiles-and-backup/" title="Profiles, backups and your play">Profiles and their triggers, snapshots and backup files, sharing, accounts, the play history, alerts and the Rewind.</Card>
+</Cards>
+
+## Settings
+
+The panel holds the switches you reach most: on or off, native integrations, the interface level, profiles, behavior, navigation and search, online features, experimental features, your shelves and the global look. The gear in the panel's title row opens Settings, a full page with one tab per area and a search box that finds any setting.
+
+| Tab | What it holds | Shown |
+|---|---|---|
+| Shelves | Add a shelf, and every shelf and smart shelf with its source and buttons | Always |
+| Profiles | Saved sets of settings and their triggers | Always |
+| Alerts | The shelves and filters you follow | Normal and Advanced |
+| Integrations | What other plugins add to Deck Shelves, each with its own switch | Advanced, or Normal when a plugin adds something |
+| Shortcuts | The card and navigation combinations, for the controller and the keyboard | Normal and Advanced |
+| Data & Backup | What the data takes, full backups, the play history and its privacy, and the files of each part | Always |
+| Suggestions | Shelf ideas from your library and how you use it, and the discoveries picked on this device | Normal and Advanced |
+| Statistics | The last two weeks against the week before, your library's counts, and the Rewind | Normal and Advanced |
+| Advanced tools | System information, the resets, the snapshots and the caches | Advanced |
+| Developer | Tools for plugin authors and bug reports | Advanced, with developer mode on |
+
+Next to Settings in the page's header, **About** opens the guide to shelves, filters, smart shelves, sorting and the online features.
+
+## What changes in 3.5
+
+Deck Shelves 3.5 is a new line of the plugin. This part tells what changes for the people who use it.
+
+### What you will notice
 
 - **Deck Shelves Rewind.** Once a year Deck Shelves tells the story of your year of play, built on your device from its play history. From the day it comes out until 6 January, a card at the top of the Home, right below the search field, leads to it. **Create a shelf** turns the year's games into a shelf of their own.
 - **Alerts.** An alert follows a shelf or a saved filter and tells you when a game enters it, such as a wishlist game going on sale or a new install that fits a shelf.
@@ -21,10 +73,20 @@ Deck Shelves 3.5.0-beta.1 is a pre-release, on its page in the [releases](https:
 - **Play history and statistics.** Deck Shelves keeps your play and shelf history on the device, in files of its own, and backups and restore points carry it. The Statistics tab compares the last two weeks with the week before, and a plugin can ask Deck Shelves about a period of that history through the new API. The history can be turned off in Settings → Data & Backup.
 - **QuickLayer's fields.** With [QuickLayer](/quicklayer/) installed, shelves can filter and sort games by the play it records.
 
-## What stays
+### What stays
 
 Your shelves, profiles, filters and settings carry over from 3.4.2, and the screens you know keep their place. The 3.5 line may fix small oversights of 3.4.2 on the way; the release notes say where.
 
-## For plugin authors
+### For plugin authors
 
 Deck Shelves 3.5 runs the API 5 contract. A plugin written for API 4 needs a small change to keep working; see [Migrating the API from 4 to 5](/packages/migrating-api-4-to-5/). The packages behind the line are listed in [Packages](/packages/).
+
+## Limitations
+
+- **Steam updates can break things.** Deck Shelves works inside Steam's own interface and depends on parts Valve can change at any time. After a Steam update, the look or the navigation may misbehave until a plugin update follows.
+- **Experimental features** (the first shelf as Recents, the screensaver, the tab of its own, sync across devices) are off by default.
+- **Steam only reports what it has.** Conditions read the data the Steam client holds. Genres, categories and franchise need online features, and on a large library the first run covers part of the games.
+
+## Privacy
+
+Online features are off by default. With them on, Deck Shelves reads Steam's store and, for your wishlist, Steam's Web API: the wishlist is read with your Steam session, and the fallback sends your account's Steam ID, and for a private wishlist your session's token, to that API. Artwork the Steam client has not cached loads from Steam's image servers, as it does in Steam itself. The update check, on by default, asks GitHub's releases API and can be turned off. The play history, the Rewind and the discoveries are built and kept on the device. There is no analytics, and the settings keep a salted key of your account ID rather than the ID.

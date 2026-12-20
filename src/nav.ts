@@ -86,7 +86,18 @@ const SECTIONS: Section[] = [
     label: "Deck Shelves",
     banner:
       "Beta notes: Deck Shelves 3.5.0-beta.1 is a pre-release and needs a Steam client build that runs ES modules.",
-    groups: [{ title: "Deck Shelves", pages: ["deck-shelves/index", "deck-shelves/screenshots"] }],
+    groups: [
+      {
+        title: "Deck Shelves",
+        pages: [
+          "deck-shelves/index",
+          "deck-shelves/screenshots",
+          "deck-shelves/shelves",
+          "deck-shelves/filters",
+          "deck-shelves/profiles-and-backup",
+        ],
+      },
+    ],
   },
   {
     id: "quicklayer",
