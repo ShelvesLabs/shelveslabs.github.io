@@ -51,6 +51,13 @@ The [UI Studio](/packages/ui/studio/) puts these components together on a panel,
 
 Every component, hook and helper has a page in [Components](/packages/ui/components/), with live samples of each state at the Steam Deck's size, the props read from the published types and uses to copy.
 
+## In this area
+
+- [UX catalog](/packages/ui/catalog/): the pieces by the surface they are drawn on, by whether they follow the client's own component, and by the entry to import them from.
+- [Components](/packages/ui/components/): every piece, family by family, with live samples.
+- [UI Studio](/packages/ui/studio/): screens built from the real components, exported as code.
+- Guides: [Looks, density and theming](/packages/ui/guides/looks-and-theming/), [Focus and the gamepad](/packages/ui/guides/focus-and-the-gamepad/), [The client's pieces first](/packages/ui/guides/client-pieces-first/), [Surfaces](/packages/ui/guides/surfaces/), [Settings from the manifest](/packages/ui/guides/declared-settings/) and [Without bundling React](/packages/ui/guides/without-react/).
+
 ## Links
 
 - [A side tab for a plugin](/packages/side-tab-for-a-plugin/): a column beside the Quick Access panel, with tabs, a list and its detail, conversations and cards.

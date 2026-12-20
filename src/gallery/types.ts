@@ -24,6 +24,8 @@ export interface GalleryEntry {
   with?: string[];
   parts?: { name: string; entry: string }[];
   entry: string;
+  /** The client's component it follows; absent for a piece of the library's own design. */
+  client?: string;
   summary: string;
   panels: GalleryPanel[];
   examples: { title: string; code: string }[];

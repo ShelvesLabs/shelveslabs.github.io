@@ -1,6 +1,7 @@
 import { publishedPages } from "../docs.ts";
 import { families } from "../gallery/library.ts";
 import { AREA, entryRoute } from "../gallery/area.ts";
+import { CATALOG } from "../gallery/catalog.ts";
 import { SITE } from "../site.ts";
 import { STUDIO } from "../studio/route.ts";
 
@@ -10,6 +11,7 @@ export async function GET() {
   const routes = [
     ...pages.map((page) => page.route),
     AREA.route,
+    CATALOG.route,
     STUDIO.route,
     ...families.flatMap((family) => family.entries.map((entry) => entryRoute(entry.name))),
   ].sort();

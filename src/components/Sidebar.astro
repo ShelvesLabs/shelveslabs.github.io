@@ -1,7 +1,7 @@
 ---
 import { pageLinks } from "../docs.ts";
 import { AREA } from "../gallery/area.ts";
-import type { Section } from "../nav.ts";
+import { folderOfSection, type Section } from "../nav.ts";
 import { STRINGS } from "../site.ts";
 
 interface Props {
@@ -23,9 +23,11 @@ function currentMark(key: string) {
   return inArea && key === AREA.key ? "true" : undefined;
 }
 
-// A page listed right under the page whose folder holds it is drawn as its child.
+// A page listed right under the page whose folder holds it is drawn as its child, unless that page
+// is the section's own home, whose folder holds the whole section.
+const home = folderOfSection(section);
 const isChild = (keys: string[], i: number) =>
-  i > 0 && keys[i]?.startsWith(`${keys[i - 1]}/`) === true;
+  i > 0 && keys[i - 1] !== home && keys[i]?.startsWith(`${keys[i - 1]}/`) === true;
 ---
 
 <aside class="sidebar">
