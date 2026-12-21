@@ -11,6 +11,16 @@
     },
     {
       "customType": "regex",
+      "description": "The plugin releases the Deck Shelves and QuickLayer pages name, in src/releases.json, follow each repository's GitHub releases.",
+      "managerFilePatterns": ["/^src/releases\\.json$/"],
+      "matchStrings": [
+        "\"(?<depName>[A-Za-z0-9-]+/[A-Za-z0-9._-]+)\":\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
       "description": "The build tools an export of the UI Studio pins, in src/studio/export/versions.json, follow the registry.",
       "managerFilePatterns": ["/^src/studio/export/versions\\.json$/"],
       "matchStrings": [
@@ -28,6 +38,15 @@
       "groupName": null,
       "rangeStrategy": "pin",
       "respectLatest": false,
+      "automerge": true
+    },
+    {
+      "description": "The plugin releases come in the same way: as soon as they are out, one pull request each, merged once CI passes. A pre-release is followed only while the site already shows one, as on the registry.",
+      "matchDatasources": ["github-releases"],
+      "matchPackageNames": ["santojon/Deck-Shelves", "santojon/QuickLayer"],
+      "schedule": ["at any time"],
+      "minimumReleaseAge": "0 days",
+      "groupName": null,
       "automerge": true
     }
   ]

@@ -1,0 +1,16 @@
+---
+// A plugin's release note, from src/releases.json, so that it follows each new release.
+import { renderInline } from "../../markdown/index.ts";
+import { type Plugin, releaseNoteOf } from "../../releases.ts";
+import Callout from "./Callout.astro";
+
+interface Props {
+  plugin: Plugin;
+}
+
+const { plugin } = Astro.props;
+---
+
+<Callout type="note">
+  <p><Fragment set:html={renderInline(releaseNoteOf(plugin))} /></p>
+</Callout>

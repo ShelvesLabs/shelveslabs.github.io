@@ -1,6 +1,6 @@
 name: Published versions
 
-# Fails when a package the site documents has a release the site does not show yet, so a
+# Fails when a package or a plugin the site documents has a release the site does not show yet, so a
 # release Renovate did not bring in shows up here instead of as an out-of-date page. It changes
 # nothing: the update itself comes from Renovate, and Pages publishes only a build that passes.
 
@@ -25,3 +25,5 @@ jobs:
           node-version-file: .nvmrc
 
       - run: node scripts/check-published.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

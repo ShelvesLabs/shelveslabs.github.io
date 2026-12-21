@@ -1,6 +1,8 @@
 // The sections, their sidebars and the footer links. A page under a section's folder is listed in
 // its sidebar; a section left out of `PUBLISHED` keeps its pages in the content but is not built.
 
+import { bannerOf } from "./releases.ts";
+
 export interface NavGroup {
   title: string;
   pages: string[];
@@ -112,8 +114,7 @@ const SECTIONS: Section[] = [
   {
     id: "deck-shelves",
     label: "Deck Shelves",
-    banner:
-      "Beta notes: Deck Shelves 3.5.0-beta.1 is a pre-release and needs a Steam client build that runs ES modules.",
+    banner: bannerOf("deck-shelves"),
     groups: [
       {
         title: "Deck Shelves",
@@ -130,7 +131,7 @@ const SECTIONS: Section[] = [
   {
     id: "quicklayer",
     label: "QuickLayer",
-    banner: "QuickLayer 0.1.0 is out: these pages describe how it works.",
+    banner: bannerOf("quicklayer"),
     groups: [
       {
         title: "QuickLayer",
@@ -151,7 +152,7 @@ const PUBLISHED = new Set(["packages", "ui", "deck-shelves", "quicklayer"]);
 export const FOOTER_LINKS = [
   { page: "packages/index", label: "Packages" },
   { page: "packages/ui", label: "UI library" },
-  { page: "deck-shelves/index", label: "Deck Shelves 3.5 beta" },
+  { page: "deck-shelves/index", label: "Deck Shelves" },
   { page: "quicklayer/index", label: "QuickLayer" },
 ];
 

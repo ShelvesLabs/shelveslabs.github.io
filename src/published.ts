@@ -65,3 +65,26 @@ export function gapsOf(pins: Pin[], tagsOf: (name: string) => Tags | undefined):
     return published && compare(pinned, published) < 0 ? [{ name, pinned, published }] : [];
   });
 }
+
+/** A GitHub release as the releases API lists it. */
+export interface Release {
+  tag_name: string;
+  draft: boolean;
+  prerelease: boolean;
+}
+
+/**
+ * The newest release and the newest pre-release of a repository, as tags like the registry's: the
+ * `v` of the tag left out, drafts ignored.
+ */
+export function tagsFromReleases(releases: Release[]): Tags {
+  const newest = (list: Release[]) =>
+    list
+      .map((release) => release.tag_name.replace(/^v/, ""))
+      .sort(compare)
+      .at(-1);
+  const shown = releases.filter((release) => !release.draft);
+  const latest = newest(shown.filter((release) => !release.prerelease));
+  const next = newest(shown.filter((release) => release.prerelease));
+  return { ...(latest ? { latest } : {}), ...(next ? { next } : {}) };
+}

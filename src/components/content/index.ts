@@ -6,6 +6,17 @@ import Callout from "./Callout.astro";
 import Card from "./Card.astro";
 import Cards from "./Cards.astro";
 import Hero from "./Hero.astro";
+import ReleaseNote from "./ReleaseNote.astro";
 import Status from "./Status.astro";
 
-export const contentComponents = { Badge, Button, Buttons, Callout, Card, Cards, Hero, Status };
+export const contentComponents = {
+  Badge,
+  Button,
+  Buttons,
+  Callout,
+  Card,
+  Cards,
+  Hero,
+  ReleaseNote,
+  Status,
+};
