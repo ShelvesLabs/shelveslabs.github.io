@@ -1,10 +1,11 @@
 // Every built page has one title, its canonical address and the counter, the sitemap lists the
-// pages, and the samples island loads only on the components pages.
+// pages, and the samples island loads only on the components pages and the Studio's editor.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { counter } from "../src/analytics.ts";
 import { AREA } from "../src/gallery/area.ts";
 import { SITE } from "../src/site.ts";
+import { STUDIO } from "../src/studio/route.ts";
 import { builtPages, DIST, type Page } from "./built-site.ts";
 
 // The not-found page has no address of its own.
@@ -20,7 +21,8 @@ function counterProblem(page: Page): string | undefined {
 
 function islandProblem(page: Page): string | undefined {
   const island = page.html.includes("<astro-island");
-  return island && !page.path.startsWith(AREA.route) ? "loads the samples island" : undefined;
+  const allowed = page.path.startsWith(AREA.route) || page.path.startsWith(STUDIO.app);
+  return island && !allowed ? "loads an island" : undefined;
 }
 
 function canonicalProblem(page: Page): string | undefined {
@@ -47,8 +49,9 @@ function sitemapProblems(pages: Page[]): string[] {
     .map((page) => `${page.path}: not in the sitemap`);
 }
 
-// The samples' frame is drawn inside the components pages, not visited on its own.
-const pages = builtPages().filter((page) => page.path !== AREA.samples);
+// The samples' frame and the Studio's editor are drawn inside other pages, not visited on their own.
+const framed = new Set([AREA.samples, STUDIO.app]);
+const pages = builtPages().filter((page) => !framed.has(page.path));
 const problems = [...pages.flatMap(pageProblems), ...sitemapProblems(pages)];
 
 for (const problem of problems) console.error(problem);

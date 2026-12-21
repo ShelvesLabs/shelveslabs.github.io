@@ -1,7 +1,9 @@
 // The published pages with their titles and addresses, read once per build.
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import { AREA } from "./gallery/area.ts";
+import { CATALOG } from "./gallery/catalog.ts";
 import { checkNav, isHeld, routeOf } from "./nav.ts";
+import { STUDIO } from "./studio/route.ts";
 
 export interface PageLink {
   route: string;
@@ -35,7 +37,7 @@ async function pageOf(entry: CollectionEntry<"pages">): Promise<Page> {
 async function load(): Promise<Page[]> {
   const entries = await getCollection("pages", (entry) => !isHeld(entry.id));
   const pages = await Promise.all(entries.map(pageOf));
-  checkNav(new Set([...pages.map((page) => page.key), AREA.key]));
+  checkNav(new Set([...pages.map((page) => page.key), AREA.key, CATALOG.key, STUDIO.key]));
   return pages;
 }
 
@@ -50,5 +52,8 @@ export function publishedPages(): Promise<Page[]> {
 export async function pageLinks(): Promise<Map<string, PageLink>> {
   const pages = await publishedPages();
   const links = new Map<string, PageLink>(pages.map((page) => [page.key, page]));
-  return links.set(AREA.key, { route: AREA.route, label: AREA.label });
+  return links
+    .set(AREA.key, { route: AREA.route, label: AREA.label })
+    .set(CATALOG.key, { route: CATALOG.route, label: CATALOG.label })
+    .set(STUDIO.key, { route: STUDIO.route, label: STUDIO.label });
 }

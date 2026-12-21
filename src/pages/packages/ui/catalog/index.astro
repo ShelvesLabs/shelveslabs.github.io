@@ -1,0 +1,15 @@
+---
+// The UX catalog: the gallery by surface, by origin and by package entry.
+import { CATALOG, CATALOG_STRINGS as t, catalogMarkdown } from "../../../../gallery/catalog.ts";
+import { families } from "../../../../gallery/library.ts";
+import Docs from "../../../../layouts/Docs.astro";
+import { renderMarkdown } from "../../../../markdown/index.ts";
+import { sectionOf } from "../../../../nav.ts";
+
+const section = sectionOf(CATALOG.key);
+if (!section) throw new Error("the UX catalog needs its section published");
+---
+
+<Docs title={t.title} description={t.description} section={section} current={CATALOG.key}>
+  <Fragment set:html={renderMarkdown(catalogMarkdown(families))} />
+</Docs>

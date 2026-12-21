@@ -13,7 +13,7 @@ Design tokens, CSS scoped to a plugin's root, React components that join Steam's
 pnpm add @shelveslabs/ui@next
 ```
 
-The version is 1.0.0-beta.1. React 18 or newer is an optional peer dependency, provided by the host.
+The version is 1.0.0-beta.3. React 18 or newer is an optional peer dependency, provided by the host.
 
 ## First use
 
@@ -38,6 +38,10 @@ export function Panel() {
 
 With the host's `FocusTarget` in `host.ui.focus`, every row, button and tab joins the gamepad navigation; without it they are plain elements reached by Tab. If your bundler cannot import CSS, pass `css={libraryCss}` from `@shelveslabs/ui/css-text` to `ShProvider`.
 
+## Build a screen without code
+
+The [UI Studio](/packages/ui/studio/) puts these components together on a panel, a page or a dialog at the Steam Deck's size, with test data and local interactions, and exports the screen as a React and TypeScript app that builds without it.
+
 ## What it holds
 
 - Rows, buttons, fields, dropdowns, menus, dialogs, tabs, pages, tiles, shelves, media cards and feedback with toasts.
@@ -46,6 +50,13 @@ With the host's `FocusTarget` in `host.ui.focus`, every row, button and tab join
 - Two looks, `client` and `own`, and two densities, `native` and `compact`, set by tokens a theme can override.
 
 Every component, hook and helper has a page in [Components](/packages/ui/components/), with live samples of each state at the Steam Deck's size, the props read from the published types and uses to copy.
+
+## In this area
+
+- [UX catalog](/packages/ui/catalog/): the pieces by the surface they are drawn on, by whether they follow the client's own component, and by the entry to import them from.
+- [Components](/packages/ui/components/): every piece, family by family, with live samples.
+- [UI Studio](/packages/ui/studio/): screens built from the real components, exported as code.
+- Guides: [Looks, density and theming](/packages/ui/guides/looks-and-theming/), [Focus and the gamepad](/packages/ui/guides/focus-and-the-gamepad/), [The client's pieces first](/packages/ui/guides/client-pieces-first/), [Surfaces](/packages/ui/guides/surfaces/), [Settings from the manifest](/packages/ui/guides/declared-settings/) and [Without bundling React](/packages/ui/guides/without-react/).
 
 ## Links
 

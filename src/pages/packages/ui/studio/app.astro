@@ -1,0 +1,25 @@
+---
+// The Studio itself: the library's stylesheets, the Studio's, and nothing of the site's.
+import "@shelveslabs/ui/tokens.css";
+import "@shelveslabs/ui/base.css";
+import "../../../../studio/editor/studio.css";
+import { Studio } from "../../../../studio/editor/Studio.tsx";
+import { STUDIO, STUDIO_STRINGS as t } from "../../../../studio/route.ts";
+import { SITE } from "../../../../site.ts";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="dark" />
+    <title>{t.title}</title>
+    <link rel="canonical" href={new URL(STUDIO.route, SITE.url).href} />
+  </head>
+  <body>
+    <Studio client:only="react" />
+    <noscript>{t.noscript}</noscript>
+  </body>
+</html>

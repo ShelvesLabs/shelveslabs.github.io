@@ -1,11 +1,31 @@
 ---
 nav: Screenshots
-description: "QuickLayer's screens and what they do: the Quick Access panel, the statistics, a game's sessions, the history and its sections in the client's own tabs."
+description: "QuickLayer's screens and what they do: the cards beside the Quick Access menu in their three layouts, the panel, the statistics, a game's sessions, the history and its sections in the client's own tabs."
 ---
 
 # QuickLayer screenshots
 
 QuickLayer's screens, with what each does.
+
+## The cards {#cards}
+
+### Stacked beside the menu {#cards-stack}
+
+![The cards stacked against the Quick Access menu](/assets/img/quicklayer/cards-stack.png)
+
+The default layout: the cards sit against the Quick Access menu, each with its art or an icon for its kind and the reason it is there. The Stack, List and Grid choice sits at the end of the panel's CARDS title.
+
+### As a list {#cards-list}
+
+![The cards as a centered list](/assets/img/quicklayer/cards-list.png)
+
+A centered list on a transparent background, with thin lines between the items and room for the whole reason.
+
+### As a grid {#cards-grid}
+
+![The cards as a grid of blocks](/assets/img/quicklayer/cards-grid.png)
+
+Up to 2, 3, 4 or 6 blocks, with the picture big and the text below or beside it. Grid size sets how many.
 
 ## The panel {#panel}
 
@@ -29,7 +49,7 @@ Each game lists its sessions with their source, device, account and battery use.
 
 ![The panel's History section](/assets/img/quicklayer/history-section.png)
 
-How long sessions are kept on the device, the history's size, the shortest launch that counts as play, and a switch to pause capture.
+How long sessions are kept on the device, the history's size, the shortest launch that counts as play, and the **Capture** switch, which stops and resumes remembering new sessions.
 
 ## A section in Performance {#performance}
 

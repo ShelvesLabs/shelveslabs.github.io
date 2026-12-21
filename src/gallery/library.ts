@@ -34,7 +34,7 @@ export const choices: Choice[] = [
 // lists the members of a union.
 const pages = new Map(
   families.flatMap((family) =>
-    family.entries.map((entry) => [entry.name, entryMarkdown(entry, reader.describe)]),
+    family.entries.map((entry) => [entry.name, entryMarkdown(entry, reader.describe, family)]),
   ),
 );
 

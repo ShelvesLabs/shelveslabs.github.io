@@ -1,5 +1,5 @@
 ---
-import { guidesPublished, sections } from "../nav.ts";
+import { guidesPublished, homeOf, sections } from "../nav.ts";
 import { SITE, STRINGS } from "../site.ts";
 
 interface Props {
@@ -19,7 +19,7 @@ const currentOf = (id: string) => (id === section ? "true" : undefined);
     <nav class="topnav" aria-label={STRINGS.siteName}>
       {
         sections.map((s) => (
-          <a href={`/${s.id}/`} aria-current={currentOf(s.id)}>{s.label}</a>
+          <a href={homeOf(s)} aria-current={currentOf(s.id)}>{s.label}</a>
         ))
       }
       {guidesPublished && <a href={SITE.links.spec}>{STRINGS.spec}</a>}

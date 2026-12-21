@@ -1,0 +1,25 @@
+---
+// The Studio's page: a short word on what it is, and the editor in a frame at the page's width.
+import Base from "../../../../layouts/Base.astro";
+import { renderInline } from "../../../../markdown/index.ts";
+import { STUDIO, STUDIO_STRINGS as t } from "../../../../studio/route.ts";
+---
+
+<Base title={t.title} description={t.description} bodyClass="page-studio" section="ui">
+  <main id="content" class="studio-page">
+    <div class="studio-head">
+      <h1>{t.title}</h1>
+      <p><Fragment set:html={renderInline(t.intro)} /></p>
+      <p><a href={STUDIO.app}>{t.open}</a></p>
+    </div>
+    <iframe class="studio-frame" title={t.frame} src={STUDIO.app}></iframe>
+  </main>
+</Base>
+
+<style>
+  .studio-page { padding: 16px 16px 24px; }
+  .studio-head { max-width: var(--maxw); margin: 0 auto 12px; }
+  .studio-head h1 { margin: 0 0 6px; }
+  .studio-head p { margin: 0 0 6px; max-width: 75ch; }
+  .studio-frame { display: block; width: 100%; height: max(640px, calc(100vh - 120px)); border: 1px solid #222a35; border-radius: 8px; background: #0c0f14; }
+</style>

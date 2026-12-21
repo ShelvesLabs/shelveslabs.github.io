@@ -1,6 +1,8 @@
 // The sections, their sidebars and the footer links. A page under a section's folder is listed in
 // its sidebar; a section left out of `PUBLISHED` keeps its pages in the content but is not built.
 
+import { bannerOf } from "./releases.ts";
+
 export interface NavGroup {
   title: string;
   pages: string[];
@@ -8,6 +10,8 @@ export interface NavGroup {
 
 export interface Section {
   id: string;
+  /** The folder its pages sit under, when it is not the id: a section can own a subfolder. */
+  folder?: string;
   label: string;
   banner: string;
   groups: NavGroup[];
@@ -66,8 +70,6 @@ const SECTIONS: Section[] = [
         title: "Packages",
         pages: [
           "packages/index",
-          "packages/ui",
-          "packages/ui/components/index",
           "packages/deck-shelves-api",
           "packages/data",
           "packages/deck-shelves-core",
@@ -81,16 +83,55 @@ const SECTIONS: Section[] = [
     ],
   },
   {
+    id: "ui",
+    folder: "packages/ui",
+    label: "UI library",
+    banner:
+      "Pre-release: @shelveslabs/ui is in beta and installs from the next tag; the guides follow the published version.",
+    groups: [
+      {
+        title: "UI library",
+        pages: [
+          "packages/ui",
+          "packages/ui/catalog/index",
+          "packages/ui/components/index",
+          "packages/ui/studio/index",
+        ],
+      },
+      {
+        title: "Guides",
+        pages: [
+          "packages/ui/guides/looks-and-theming",
+          "packages/ui/guides/focus-and-the-gamepad",
+          "packages/ui/guides/client-pieces-first",
+          "packages/ui/guides/surfaces",
+          "packages/ui/guides/declared-settings",
+          "packages/ui/guides/without-react",
+        ],
+      },
+    ],
+  },
+  {
     id: "deck-shelves",
     label: "Deck Shelves",
-    banner:
-      "Beta notes: Deck Shelves 3.5.0-beta.1 is a pre-release and needs a Steam client build that runs ES modules.",
-    groups: [{ title: "Deck Shelves", pages: ["deck-shelves/index", "deck-shelves/screenshots"] }],
+    banner: bannerOf("deck-shelves"),
+    groups: [
+      {
+        title: "Deck Shelves",
+        pages: [
+          "deck-shelves/index",
+          "deck-shelves/screenshots",
+          "deck-shelves/shelves",
+          "deck-shelves/filters",
+          "deck-shelves/profiles-and-backup",
+        ],
+      },
+    ],
   },
   {
     id: "quicklayer",
     label: "QuickLayer",
-    banner: "QuickLayer 0.1.0 is out: these pages describe how it works.",
+    banner: bannerOf("quicklayer"),
     groups: [
       {
         title: "QuickLayer",
@@ -106,11 +147,12 @@ const SECTIONS: Section[] = [
   },
 ];
 
-const PUBLISHED = new Set(["packages", "deck-shelves", "quicklayer"]);
+const PUBLISHED = new Set(["packages", "ui", "deck-shelves", "quicklayer"]);
 
 export const FOOTER_LINKS = [
   { page: "packages/index", label: "Packages" },
-  { page: "deck-shelves/index", label: "Deck Shelves 3.5 beta" },
+  { page: "packages/ui", label: "UI library" },
+  { page: "deck-shelves/index", label: "Deck Shelves" },
   { page: "quicklayer/index", label: "QuickLayer" },
 ];
 
@@ -119,18 +161,30 @@ export const sections = SECTIONS.filter((section) => PUBLISHED.has(section.id));
 /** The spec and the catalog are built elsewhere and belong with the developer guides. */
 export const guidesPublished = PUBLISHED.has("developers");
 
-const folderOf = (key: string) => (key.includes("/") ? key.split("/")[0] : undefined);
+/** The folder a section's pages sit under. */
+export const folderOfSection = (section: Section) => section.folder ?? section.id;
 
-/** The published section a page belongs to, by its first folder. */
+/** The section a page sits in, by the longest section folder that holds it, published or not. */
+function ownerOf(key: string): Section | undefined {
+  const holds = (section: Section) => {
+    const folder = folderOfSection(section);
+    return key === folder || key.startsWith(`${folder}/`);
+  };
+  return SECTIONS.filter(holds).sort(
+    (a, b) => folderOfSection(b).length - folderOfSection(a).length,
+  )[0];
+}
+
+/** The published section a page belongs to. */
 export function sectionOf(key: string): Section | undefined {
-  const folder = folderOf(key);
-  return sections.find((section) => section.id === folder);
+  const owner = ownerOf(key);
+  return owner && PUBLISHED.has(owner.id) ? owner : undefined;
 }
 
 /** Whether a page sits in a section that is not published. */
 export function isHeld(key: string): boolean {
-  const folder = folderOf(key);
-  return SECTIONS.some((section) => section.id === folder && !PUBLISHED.has(section.id));
+  const owner = ownerOf(key);
+  return owner !== undefined && !PUBLISHED.has(owner.id);
 }
 
 /** `developers/concepts` -> `/developers/concepts/`; an index page is its folder. */
@@ -143,6 +197,9 @@ export function navOrder(section: Section): string[] {
   return section.groups.flatMap((group) => group.pages);
 }
 
+/** The address of a section's first page, which the top bar links to. */
+export const homeOf = (section: Section) => routeOf(navOrder(section)[0] ?? "index");
+
 /** Fails when a published section lists a missing page, or leaves out one under its folder. */
 export function checkNav(keys: ReadonlySet<string>): void {
   for (const section of sections) {
@@ -150,7 +207,7 @@ export function checkNav(keys: ReadonlySet<string>): void {
     const missing = [...listed].filter((key) => !keys.has(key));
     if (missing.length)
       throw new Error(`the ${section.id} sidebar lists missing pages: ${missing}`);
-    const unlisted = [...keys].filter((key) => folderOf(key) === section.id && !listed.has(key));
+    const unlisted = [...keys].filter((key) => sectionOf(key) === section && !listed.has(key));
     if (unlisted.length) throw new Error(`pages missing in the ${section.id} sidebar: ${unlisted}`);
   }
 }
