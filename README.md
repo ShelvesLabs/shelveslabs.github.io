@@ -1,6 +1,6 @@
 # shelveslabs.github.io
 
-The Shelves Labs website (<https://shelveslabs.github.io/>): the family's home page, the packages, the developer guides for writing ShelvesHub plugins and the QuickLayer pages. Built with Astro and served by GitHub Pages. The spec (`/shps/`) and the factory catalog (`/catalog/`) are built from their own repositories; this site links to them.
+The Shelves Labs website (<https://shelveslabs.github.io/>): the family's home page, the packages, the developer guides for writing ShelvesHub plugins and the QuickLayer pages. Served by GitHub Pages. The spec (`/shps/`) and the factory catalog (`/catalog/`) are built from their own repositories; this site links to them.
 
 ## Development
 
