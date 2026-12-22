@@ -1,38 +1,13 @@
 // The editor's state: the project with its undo history, what is selected and how the canvas
 // draws. The project is the only thing saved; the rest belongs to this session in the browser.
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { quickSettings } from "../examples/examples.ts";
-import { loadProject } from "../model/load.ts";
 import type { StudioProject } from "../model/project.ts";
 import { applyActions, initialState, type StateValues } from "../render/render.ts";
-import { UI_VERSION } from "./versions.ts";
+import { keep, restore } from "./kept.ts";
 
-const STORAGE_KEY = "shelveslabs-ui-studio/project";
 const HISTORY_LIMIT = 100;
 
 export type Mode = "edit" | "interact";
-
-function restore(): StudioProject {
-  try {
-    const text = localStorage.getItem(STORAGE_KEY);
-    if (text) {
-      const loaded = loadProject(JSON.parse(text));
-      if (loaded.ok) return loaded.project;
-    }
-  } catch {
-    // A broken copy in the browser is left for the example.
-  }
-  return quickSettings(UI_VERSION);
-}
-
-/** The browser's copy; a frame that keeps no storage just goes without it. */
-function keep(project: StudioProject) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(project));
-  } catch {
-    // Nothing to keep the copy in.
-  }
-}
 
 /** The preview's current values, for the keys the project still has with the same type. */
 function keepValues(current: StateValues, fresh: StateValues): StateValues {
@@ -42,12 +17,33 @@ function keepValues(current: StateValues, fresh: StateValues): StateValues {
   return { ...fresh, ...Object.fromEntries(kept) };
 }
 
+interface History {
+  past: StudioProject[];
+  now: StudioProject;
+  future: StudioProject[];
+}
+
+/** `project` as it was, still counted as saved the last time it was: undo does not undo a save. */
+const withSave = (project: StudioProject, { revision, savedAt }: StudioProject): StudioProject => ({
+  ...project,
+  revision,
+  savedAt,
+});
+
+function back(h: History): History {
+  const before = h.past.at(-1);
+  if (!before) return h;
+  return { past: h.past.slice(0, -1), now: withSave(before, h.now), future: [h.now, ...h.future] };
+}
+
+function forward(h: History): History {
+  const [after, ...rest] = h.future;
+  return after ? { past: [...h.past, h.now], now: withSave(after, h.now), future: rest } : h;
+}
+
 export function useStudio() {
-  const [history, setHistory] = useState(() => ({
-    past: [] as StudioProject[],
-    now: restore(),
-    future: [] as StudioProject[],
-  }));
+  const [restored] = useState(restore);
+  const [history, setHistory] = useState<History>({ past: [], now: restored.project, future: [] });
   const project = history.now;
   const [selected, setSelected] = useState<string>();
   const [screen, setScreen] = useState(project.start);
@@ -87,22 +83,12 @@ export function useStudio() {
     setValues(initialState(next));
   }, []);
 
-  const undo = useCallback(
-    () =>
-      setHistory((h) => {
-        const before = h.past.at(-1);
-        return before
-          ? { past: h.past.slice(0, -1), now: before, future: [h.now, ...h.future] }
-          : h;
-      }),
-    [],
-  );
-  const redo = useCallback(
-    () =>
-      setHistory((h) => {
-        const [after, ...rest] = h.future;
-        return after ? { past: [...h.past, h.now], now: after, future: rest } : h;
-      }),
+  const undo = useCallback(() => setHistory(back), []);
+  const redo = useCallback(() => setHistory(forward), []);
+
+  /** The project as just saved to a file; not a change, so undo has nothing to take back. */
+  const markSaved = useCallback(
+    (saved: StudioProject) => setHistory((h) => ({ ...h, now: withSave(h.now, saved) })),
     [],
   );
 
@@ -117,8 +103,10 @@ export function useStudio() {
   return useMemo(
     () => ({
       project,
+      restored,
       change,
       replace,
+      markSaved,
       undo,
       redo,
       canUndo: history.past.length > 0,
@@ -136,7 +124,22 @@ export function useStudio() {
       resetValues: () => setValues(initialState(project)),
       run,
     }),
-    [project, change, replace, undo, redo, history, selected, screen, mode, showFocus, values, run],
+    [
+      project,
+      restored,
+      change,
+      replace,
+      markSaved,
+      undo,
+      redo,
+      history,
+      selected,
+      screen,
+      mode,
+      showFocus,
+      values,
+      run,
+    ],
   );
 }
 

@@ -3,11 +3,19 @@
 import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import { EXAMPLES } from "../examples/examples.ts";
 import type { StudioProject } from "../model/project.ts";
-import { addComponent, commandFor, type Message, openProject, saveProject } from "./actions.ts";
+import {
+  addComponent,
+  commandFor,
+  type Message,
+  openProject,
+  restoredMessage,
+  saveProject,
+} from "./actions.ts";
 import { Canvas } from "./Canvas.tsx";
 import { DataPanel } from "./DataPanel.tsx";
-import { ExportDialog } from "./ExportDialog.tsx";
+import { download, ExportDialog } from "./ExportDialog.tsx";
 import { Inspector } from "./Inspector.tsx";
+import { dropAside } from "./kept.ts";
 import { Palette } from "./Palette.tsx";
 import { ScreensPanel } from "./ScreensPanel.tsx";
 import { Segments } from "./Segments.tsx";
@@ -158,9 +166,19 @@ function NewProjectNotice({
 
 function Notice({ message, onDismiss }: { message?: Message; onDismiss: () => void }) {
   if (!message) return null;
+  const { file } = message;
   return (
     <p className={`st-message${message.tone === "ok" ? "" : " st-warn"}`} role="status">
       {message.text}{" "}
+      {file && (
+        <button
+          type="button"
+          className="st-link"
+          onClick={() => download(file.name, file.text, "application/json")}
+        >
+          Download it
+        </button>
+      )}{" "}
       <button type="button" className="st-link" onClick={onDismiss}>
         Dismiss
       </button>
@@ -270,7 +288,7 @@ export function Studio() {
   const studio = useStudio();
   const [tab, setTab] = useState<Tab>("inspector");
   const [exporting, setExporting] = useState(false);
-  const [message, setMessage] = useState<Message>();
+  const [message, setMessage] = useState(() => restoredMessage(studio.restored));
   const [starting, setStarting] = useState<string>();
   useKeys(studio);
   return (
@@ -282,7 +300,13 @@ export function Studio() {
         onExport={() => setExporting(true)}
       />
       <NewProjectNotice studio={studio} id={starting} onDone={() => setStarting(undefined)} />
-      <Notice message={message} onDismiss={() => setMessage(undefined)} />
+      <Notice
+        message={message}
+        onDismiss={() => {
+          if (message?.file) dropAside();
+          setMessage(undefined);
+        }}
+      />
       <div className="st-main">
         <aside className="st-left">
           <Palette

@@ -28,7 +28,7 @@ describe("saving and opening", () => {
     const project = quickSettings(UI);
     const { text, project: saved } = serializeProject(project, new Date("2026-12-21T12:00:00Z"));
     const opened = parseProject(text);
-    expect(opened).toEqual({ ok: true, project: saved, notes: [] });
+    expect(opened).toEqual({ ok: true, project: saved, notes: [], problems: [] });
     expect(saved.revision).toBe(project.revision + 1);
     expect(saved.savedAt).toBe("2026-12-21T12:00:00.000Z");
     expect({ ...saved, revision: 0, savedAt: undefined }).toEqual({
@@ -43,6 +43,25 @@ describe("saving and opening", () => {
     const result = loadProject({ ...quickSettings(UI), version: PROJECT_VERSION + 1 });
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.errors[0]).toMatch(/newer Studio/);
+    const { events: _none, ...broken } = emptyNode("ShRow", "x1");
+    const screens = [{ id: "main", name: "Main", surface: "qam", nodes: [broken] }];
+    expect(loadProject({ ...quickSettings(UI), screens })).toEqual({
+      ok: false,
+      errors: ["ShRow (x1) has no events."],
+    });
+  });
+
+  it("opens a project with a broken link, and names the link", () => {
+    const project = { ...quickSettings(UI), state: {} };
+    const opened = parseProject(JSON.stringify(project));
+    expect(opened).toMatchObject({ ok: true, project });
+    if (opened.ok) expect(opened.problems.join()).toContain('state "showShelves"');
+  });
+
+  it("moves an older project to the library version in use, and says so", () => {
+    const opened = loadProject(quickSettings("1.0.0-beta.3"), UI);
+    expect(opened).toMatchObject({ ok: true, project: { ui: UI } });
+    if (opened.ok) expect(opened.notes.join()).toContain("1.0.0-beta.3 and is now on 1.0.0");
   });
 
   it("catches links to state, screens and components that do not exist", () => {

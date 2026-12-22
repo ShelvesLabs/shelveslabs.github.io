@@ -7,6 +7,7 @@ import { duplicateNode, insertNode, locate, type Place, removeNode } from "../mo
 import { parseProject, serializeProject } from "../model/load.ts";
 import { findNode, type StudioProject } from "../model/project.ts";
 import { download } from "./ExportDialog.tsx";
+import type { Restored } from "./kept.ts";
 import type { Studio } from "./store.ts";
 import { UI_VERSION } from "./versions.ts";
 
@@ -52,25 +53,40 @@ export function deleteSelected(studio: Studio) {
 export interface Message {
   text: string;
   tone: "ok" | "warn";
+  /** A file the message offers. */
+  file?: { name: string; text: string };
+}
+
+/** What to say about the project the browser kept, when there is something to say. */
+export function restoredMessage({ aside, notes }: Restored): Message | undefined {
+  if (aside) {
+    return {
+      text: `The project this browser kept did not open: ${aside.reason} It is still here as a file.`,
+      tone: "warn",
+      file: { name: "not-opened.studio.json", text: aside.text },
+    };
+  }
+  return notes.length
+    ? { text: `Your project is open. ${notes.join(" ")}`, tone: "ok" }
+    : undefined;
 }
 
 export function saveProject(studio: Studio): Message {
   const { text, project } = serializeProject(studio.project);
   const file = `${slug(project.name)}.studio.json`;
-  studio.change(() => project);
+  studio.markSaved(project);
   download(file, text, "application/json");
   return { text: `Saved revision ${project.revision} as ${file}.`, tone: "ok" };
 }
 
 export async function openProject(studio: Studio, file: File): Promise<Message> {
-  const loaded = parseProject(await file.text());
+  const loaded = parseProject(await file.text(), UI_VERSION);
   if (!loaded.ok)
     return { text: `${file.name} did not open: ${loaded.errors.join(" ")}`, tone: "warn" };
   studio.replace(loaded.project);
   const opened = `Opened ${file.name}, revision ${loaded.project.revision}.`;
-  if (loaded.project.ui === UI_VERSION) return { text: opened, tone: "ok" };
-  const other = `It was made with @shelveslabs/ui ${loaded.project.ui}; this Studio draws with ${UI_VERSION}.`;
-  return { text: `${opened} ${other}`, tone: "warn" };
+  const text = [opened, ...loaded.notes, ...loaded.problems].join(" ");
+  return { text, tone: loaded.problems.length ? "warn" : "ok" };
 }
 
 const typing = (target: EventTarget | null) =>

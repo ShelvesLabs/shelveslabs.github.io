@@ -1,5 +1,6 @@
 // Opening a saved project: the text is checked before the Studio takes it, and an older format
-// is brought up to the current one. A project that does not pass says why, in plain words.
+// is brought up to the current one. A file that is not a project says why, in plain words; one
+// with a broken link, such as a prop that reads a removed state, opens all the same and says so.
 import { catalogEntry } from "../catalog/catalog.ts";
 import type { CatalogEntry } from "../catalog/spec.ts";
 import {
@@ -13,7 +14,14 @@ import {
 } from "./project.ts";
 
 export type Loaded =
-  | { ok: true; project: StudioProject; notes: string[] }
+  | {
+      ok: true;
+      project: StudioProject;
+      /** What opening changed. */
+      notes: string[];
+      /** Links to fix, as `checkProject` gives them. */
+      problems: string[];
+    }
   | { ok: false; errors: string[] };
 
 type Raw = Record<string, unknown>;
@@ -26,12 +34,15 @@ const MIGRATIONS: Record<number, (raw: Raw) => Raw> = {};
 
 const failed = (...errors: string[]): Loaded => ({ ok: false, errors });
 
-export function parseProject(text: string): Loaded {
+/** The project in a file's text, on the library version `ui` when given. */
+export function parseProject(text: string, ui?: string): Loaded {
+  let raw: unknown;
   try {
-    return loadProject(JSON.parse(text));
+    raw = JSON.parse(text);
   } catch (error) {
     return failed(`The file is not JSON: ${(error as Error).message}`);
   }
+  return loadProject(raw, ui);
 }
 
 /** The project brought up to the current format, or why it cannot be. */
@@ -58,18 +69,59 @@ function versionOf(raw: unknown): number | string {
     : version;
 }
 
-export function loadProject(raw: unknown): Loaded {
+export function loadProject(raw: unknown, ui?: string): Loaded {
   const version = versionOf(raw);
   if (typeof version === "string") return failed(version);
   const migrated = migrate(raw as Raw, version);
   if (typeof migrated === "string") return failed(migrated);
-  const project = migrated.raw as unknown as StudioProject;
-  const errors = checkProject(project);
-  return errors.length ? failed(...errors) : { ok: true, project, notes: migrated.notes };
+  const errors = shapeErrors(migrated.raw);
+  if (errors.length) return failed(...errors);
+  const saved = migrated.raw as unknown as StudioProject;
+  const { project, note } = onLibrary(saved, ui);
+  const notes = [...migrated.notes, ...(note ? [note] : [])];
+  return { ok: true, project, notes, problems: checkProject(project) };
+}
+
+/** The project on the library version the Studio draws and checks with, and what that changed. */
+function onLibrary(project: StudioProject, ui = project.ui) {
+  if (project.ui === ui) return { project };
+  const note = `It was made with @shelveslabs/ui ${project.ui} and is now on ${ui}, which the export installs.`;
+  return { project: { ...project, ui }, note };
+}
+
+/** What keeps a file from opening: a part of the project that is missing or of another kind. */
+function shapeErrors(raw: Raw): string[] {
+  const own = fieldErrors(raw);
+  if (!Array.isArray(raw.screens) || raw.screens.length === 0) {
+    return [...own, "The project has no screens."];
+  }
+  return [...own, ...raw.screens.flatMap(screenErrors)];
+}
+
+function screenErrors(screen: unknown): string[] {
+  if (!isRecord(screen) || typeof screen.id !== "string" || !Array.isArray(screen.nodes)) {
+    return ["A screen has no id or no list of components."];
+  }
+  return screen.nodes.flatMap(nodeShapeErrors);
+}
+
+const NODE_PARTS = ["props", "events", "slots"];
+
+function nodeShapeErrors(node: unknown): string[] {
+  if (!isRecord(node) || typeof node.id !== "string" || typeof node.type !== "string") {
+    return ["A component has no id or no type."];
+  }
+  const missing = NODE_PARTS.filter((part) => !isRecord(node[part]));
+  if (missing.length) return [`${node.type} (${node.id}) has no ${missing.join(", no ")}.`];
+  return Object.values(node.slots as Raw).flatMap((slot) =>
+    Array.isArray(slot)
+      ? slot.flatMap(nodeShapeErrors)
+      : [`${node.type} (${node.id}) has a slot that is not a list.`],
+  );
 }
 
 /** The checks of the project's own fields. */
-function shapeErrors(project: StudioProject): string[] {
+function fieldErrors(project: Raw): string[] {
   return [
     typeof project.name === "string" ? "" : "The project has no name.",
     typeof project.ui === "string" ? "" : "The project does not say which @shelveslabs/ui it uses.",
@@ -90,8 +142,8 @@ function nameErrors(project: StudioProject): string[] {
       "Screen id",
       project.screens.map((s) => s.id),
     ),
-    ...bad("State key", Object.keys(project.state ?? {})),
-    ...bad("Test data key", Object.keys(project.testData ?? {})),
+    ...bad("State key", Object.keys(project.state)),
+    ...bad("Test data key", Object.keys(project.testData)),
   ];
 }
 
@@ -121,7 +173,7 @@ function actionErrors(where: string, actions: readonly Action[], known: Known): 
 }
 
 function propErrors(node: StudioNode, entry: CatalogEntry, where: string, known: Known): string[] {
-  return Object.entries(node.props ?? {}).flatMap(([prop, value]) => [
+  return Object.entries(node.props).flatMap(([prop, value]) => [
     ...(prop in entry.props ? [] : [`${where} has prop "${prop}", which it does not take here.`]),
     ...("state" in value && !(value.state in known.state)
       ? [`${where}.${prop} reads state "${value.state}", which does not exist.`]
@@ -130,7 +182,7 @@ function propErrors(node: StudioNode, entry: CatalogEntry, where: string, known:
 }
 
 function eventErrors(node: StudioNode, entry: CatalogEntry, where: string, known: Known): string[] {
-  const events = Object.entries(node.events ?? {}).flatMap(([event, actions]) => [
+  const events = Object.entries(node.events).flatMap(([event, actions]) => [
     ...(event in entry.props
       ? []
       : [`${where} has event "${event}", which it does not take here.`]),
@@ -143,7 +195,7 @@ function eventErrors(node: StudioNode, entry: CatalogEntry, where: string, known
 }
 
 function slotErrors(node: StudioNode, entry: CatalogEntry, where: string): string[] {
-  return Object.keys(node.slots ?? {})
+  return Object.keys(node.slots)
     .filter((slot) => !entry.slots.some((s) => s.name === slot))
     .map((slot) => `${where} has slot "${slot}", which it does not take.`);
 }
@@ -171,18 +223,14 @@ function nodeErrors(node: StudioNode, known: Known): string[] {
 
 /** What is wrong with a project, in the words the Studio shows; empty when it is fine. */
 export function checkProject(project: StudioProject): string[] {
-  if (!Array.isArray(project.screens) || project.screens.length === 0) {
-    return [...shapeErrors(project), "The project has no screens."];
-  }
   const screenIds = project.screens.map((s) => s.id);
   const known: Known = {
     screens: new Set(screenIds),
-    state: project.state ?? {},
-    testData: project.testData ?? {},
+    state: project.state,
+    testData: project.testData,
   };
-  const nodes = project.screens.flatMap((screen) => [...walk(screen.nodes ?? [])]);
+  const nodes = project.screens.flatMap((screen) => [...walk(screen.nodes)]);
   return [
-    ...shapeErrors(project),
     ...nameErrors(project),
     ...duplicates("screens", screenIds),
     ...(known.screens.has(project.start)
