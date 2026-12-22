@@ -4,7 +4,14 @@ import { ShIcon } from "@shelveslabs/ui";
 import { createElement, Fragment, type ReactNode } from "react";
 import { catalogEntry } from "../catalog/catalog.ts";
 import { type CatalogEntry, VALUE_TYPE } from "../catalog/spec.ts";
-import { asType, EMPTY_VALUE, resolve, type Scope, type ValueType } from "../model/paths.ts";
+import {
+  asType,
+  EMPTY_VALUE,
+  isRecord,
+  resolve,
+  type Scope,
+  type ValueType,
+} from "../model/paths.ts";
 import type {
   Action,
   Condition,
@@ -160,6 +167,7 @@ function valueProp(name: string, spec: Spec, node: StudioNode, scope: Scope, sta
 }
 
 function propValue(name: string, spec: Spec, node: StudioNode, scope: Scope, ctx: RenderContext) {
+  if (spec.needs && !node.events[spec.needs]) return undefined;
   if (spec.kind === "event" || spec.kind === "value-event")
     return eventProp(name, spec, node, scope, ctx);
   if (spec.kind === "action") return buttonProp(name, node, scope, ctx);
@@ -218,6 +226,15 @@ export function drawNodes(
   return nodes.map((node) =>
     node.repeat ? drawRepeat(node, node.repeat, scope, ctx) : drawOne(node, scope, ctx, node.id),
   );
+}
+
+/** The test data with nothing in its lists, to see what the screens show then. */
+export function withEmptyLists(data: StudioProject["testData"]): StudioProject["testData"] {
+  const emptied = (value: Literal): Literal => {
+    if (Array.isArray(value)) return [];
+    return isRecord(value) ? withEmptyLists(value) : value;
+  };
+  return Object.fromEntries(Object.entries(data).map(([key, value]) => [key, emptied(value)]));
 }
 
 export function drawScreen(screenId: string, ctx: RenderContext): ReactNode {

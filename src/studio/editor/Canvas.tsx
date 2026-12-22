@@ -2,6 +2,7 @@
 // mode a click selects the piece under it; in interact mode the pieces work, with the state.
 import { ShErrorGuard, ShProvider } from "@shelveslabs/ui";
 import {
+  type CSSProperties,
   type MouseEvent,
   type ReactNode,
   type RefObject,
@@ -11,7 +12,7 @@ import {
 } from "react";
 import { SURFACE_FRAME } from "../export/generate.ts";
 import type { Screen } from "../model/project.ts";
-import { drawScreen } from "../render/render.ts";
+import { drawScreen, withEmptyLists } from "../render/render.ts";
 import type { Studio } from "./store.ts";
 
 /** Marks a drawn node for the editor. It adds no element, so the library's own layout stays. */
@@ -105,8 +106,8 @@ function EmptyNote({ screen, hidden }: { screen: Screen; hidden: boolean }) {
   if (hidden) {
     return (
       <p className="st-empty">
-        The selected component does not show now: its condition, or its list, leaves it out. Change
-        the state's value on the Data tab to see it.
+        The selected component draws nothing now: it is empty, or its condition or its list leaves
+        it out. The Data tab changes the state and the test data.
       </p>
     );
   }
@@ -151,8 +152,10 @@ function useSelection(frame: RefObject<HTMLDivElement | null>, studio: Studio): 
 
 /** The screen's nodes drawn by the library, each marked for the editor to find. */
 function drawn(studio: Studio): ReactNode {
+  const { project } = studio;
+  const testData = studio.emptyLists ? withEmptyLists(project.testData) : project.testData;
   return drawScreen(studio.screen, {
-    project: studio.project,
+    project: { ...project, testData },
     state: studio.values,
     run: studio.mode === "edit" ? () => undefined : studio.run,
     wrap: (node, element, key) => (
@@ -188,7 +191,12 @@ function ScreenCanvas({ studio, screen }: { studio: Studio; screen: Screen }) {
         style={{ width }}
         onClickCapture={editing ? (event) => selectUnder(event, studio) : undefined}
       >
-        <ShProvider pluginId="ui-studio" surface={library} {...project.display}>
+        <ShProvider
+          pluginId="ui-studio"
+          surface={library}
+          style={project.tokens as CSSProperties}
+          {...project.display}
+        >
           <ShErrorGuard title="This screen did not draw">{drawn(studio)}</ShErrorGuard>
         </ShProvider>
         <EmptyNote screen={screen} hidden={editing && hides(studio, boxes)} />
@@ -203,5 +211,6 @@ export const SURFACE_LABELS = {
   sidecar: "Side panel",
   page: "Page",
   screen: "Screen",
+  wide: "Wide screen",
   modal: "Dialog on the screen",
 } as const;

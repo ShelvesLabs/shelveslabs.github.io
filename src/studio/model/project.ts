@@ -78,8 +78,11 @@ export interface StudioNode {
   readonly repeat?: Repeat;
 }
 
-/** Where a screen is drawn, at the Steam Deck's sizes, as the library's gallery shows them. */
-export type ScreenSurface = "qam" | "sidecar" | "page" | "screen" | "modal";
+/**
+ * Where a screen is drawn, at the Steam Deck's sizes as the library's gallery shows them; `wide` is
+ * a page on an external display.
+ */
+export type ScreenSurface = "qam" | "sidecar" | "page" | "screen" | "wide" | "modal";
 
 export interface Screen {
   readonly id: string;
@@ -110,6 +113,8 @@ export interface StudioProject {
    * export, which takes them as a prop that a real source replaces.
    */
   readonly testData: { readonly [key: string]: Literal };
+  /** The library's color tokens the project sets, such as `--sh-accent`. */
+  readonly tokens?: Readonly<Record<string, string>>;
   /** How the canvas and the export draw: the library's density and look. */
   readonly display: {
     readonly density: "native" | "compact";

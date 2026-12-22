@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { IDENTIFIER, type ScreenSurface, type StudioProject } from "../model/project.ts";
 import { SURFACE_LABELS } from "./Canvas.tsx";
+import { ColorsPanel } from "./ColorsPanel.tsx";
 import { ConfirmButton } from "./ConfirmButton.tsx";
 import type { Studio } from "./store.ts";
 
@@ -153,6 +154,7 @@ export function ScreensPanel({ studio }: { studio: Studio }) {
           .
         </p>
       </section>
+      <ColorsPanel studio={studio} />
     </div>
   );
 }

@@ -2,6 +2,7 @@
 // the Studio: one file per screen, the state and the test data in files of their own, and a
 // package.json with every dependency pinned. The code is meant to be read and changed by hand.
 import { catalogEntry } from "../catalog/catalog.ts";
+import { tokenFits } from "../catalog/tokens.ts";
 import { type CatalogEntry, VALUE_TYPE } from "../catalog/spec.ts";
 import {
   EMPTY_VALUE,
@@ -38,6 +39,7 @@ export const SURFACE_FRAME = {
   sidecar: { library: "sidecar", width: 506 },
   page: { library: "page", width: 566 },
   screen: { library: "page", width: 854 },
+  wide: { library: "page", width: 1100 },
   modal: { library: "modal", width: 854 },
 } as const;
 
@@ -104,6 +106,7 @@ const SURFACE_WORDS = {
   sidecar: "the side panel",
   page: "a page",
   screen: "the whole screen",
+  wide: "the whole screen of an external display",
   modal: "a dialog",
 } as const;
 
@@ -340,6 +343,7 @@ function valueAttribute(name: string, spec: Spec, node: StudioNode, ctx: Ctx): s
 }
 
 function attributeFor(name: string, spec: Spec, node: StudioNode, ctx: Ctx): string | undefined {
+  if (spec.needs && !node.events[spec.needs]) return undefined;
   if (spec.kind === "event" || spec.kind === "value-event")
     return eventAttribute(name, spec, node, ctx);
   if (spec.kind === "action") return buttonAttribute(name, node, ctx);
@@ -363,7 +367,11 @@ function slotCode(entry: CatalogEntry, node: StudioNode, ctx: Ctx) {
   const props = filled
     .filter((slot) => slot.name !== "children")
     .map((slot) => `${slot.name}={\n  <>\n${indent(code(slot.name), "    ")}\n  </>\n}`);
-  return { children: main ? code(main.name) : undefined, props };
+  const empty = entry.slots.filter((slot) => slot.required && !filled.includes(slot));
+  return {
+    children: main ? code(main.name) : undefined,
+    props: [...props, ...empty.map((slot) => `${slot.name}={null}`)],
+  };
 }
 
 /** `<Name a b` on one line when it fits, or one attribute per line. */
@@ -515,6 +523,12 @@ export const testData: ScreenData = ${JSON.stringify(project.testData, null, 2)}
   };
 }
 
+const FRAME_LINES = Object.entries(SURFACE_FRAME)
+  .map(
+    ([surface, { library, width }]) => `  ${surface}: { library: "${library}", width: ${width} },`,
+  )
+  .join("\n");
+
 function appFile(project: StudioProject, studio: string): ExportFile {
   const screens = project.screens;
   const components = screenComponents(screens);
@@ -543,11 +557,7 @@ ${surfaces}
 
 /** The library surface and the Steam Deck width of each kind of screen, for this preview. */
 const FRAME = {
-  qam: { library: "qam", width: 300 },
-  sidecar: { library: "sidecar", width: 506 },
-  page: { library: "page", width: 566 },
-  screen: { library: "page", width: 854 },
-  modal: { library: "modal", width: 854 },
+${FRAME_LINES}
 } as const;
 
 /**
@@ -580,7 +590,19 @@ body { margin: 0; padding: 24px; background: #0c0f14; font-family: "Motiva Sans"
 .preview-frame[data-surface="modal"] { padding: 24px; background: rgba(0, 0, 0, 0.7); }
 `;
 
+/** The project's colors, as the library's guide sets a token for one plugin. */
+function themeFile(project: StudioProject): ExportFile[] {
+  const tokens = Object.entries(project.tokens ?? {}).filter(([name, value]) =>
+    tokenFits(name, value),
+  );
+  if (!tokens.length) return [];
+  const lines = tokens.map(([name, value]) => `  ${name}: ${value};`).join("\n");
+  const content = `/* The colors of this plugin. A theme or a host can still set its own over them. */\n:where([data-sh-plugin="${slug(project.name)}"]) {\n${lines}\n}\n`;
+  return [{ path: "src/theme.css", content }];
+}
+
 export function exportProject(project: StudioProject, versions: ExportVersions): ExportFile[] {
+  const theme = themeFile(project);
   const name = slug(project.name);
   const studio = versions.studio;
   const packageJson = {
@@ -640,14 +662,14 @@ npm run build    # type check and build
 | \`src/state.ts\` | The values the screens change, their first values, and the props every screen gets |
 | \`src/test-data.ts\` | **Test data, made up in the Studio.** Replace it with your own source |
 | \`src/App.tsx\` | Shows one screen at a time at its size on the Steam Deck, with the shared state |
-| \`src/main.tsx\`, \`src/preview.css\` | This preview page; a plugin's host does this part itself |
+${theme.length ? "| `src/theme.css` | The library's color tokens the project sets |\n" : ""}| \`src/main.tsx\`, \`src/preview.css\` | This preview page; a plugin's host does this part itself |
 
 The screens take their data as a prop (\`<App data={...} />\`), so real data replaces the test data
 without changing them. Nothing here talks to Steam, a host or a backend.
 `;
   const main = `${HEADER(project, studio)}import "@shelveslabs/ui/tokens.css";
 import "@shelveslabs/ui/base.css";
-import "./preview.css";
+${theme.length ? 'import "./theme.css";\n' : ""}import "./preview.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
@@ -676,6 +698,7 @@ if (root) {
     { path: "README.md", content: readme },
     { path: "src/main.tsx", content: main },
     { path: "src/preview.css", content: PREVIEW_CSS },
+    ...theme,
     appFile(project, studio),
     stateFile(project, studio),
     testDataFile(project, studio),

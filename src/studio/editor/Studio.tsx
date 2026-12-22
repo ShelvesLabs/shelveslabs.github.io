@@ -228,6 +228,14 @@ function PreviewBar({ studio }: { studio: StudioState }) {
         />{" "}
         Focus on selection
       </label>
+      <label className="st-check">
+        <input
+          type="checkbox"
+          checked={studio.emptyLists}
+          onChange={(e) => studio.setEmptyLists(e.target.checked)}
+        />{" "}
+        Empty lists
+      </label>
     </div>
   );
 }

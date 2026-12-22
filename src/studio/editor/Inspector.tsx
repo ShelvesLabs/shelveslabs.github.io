@@ -91,7 +91,7 @@ function NodeInspector({
   node: StudioNode;
   studio: Studio;
 }) {
-  const specs = Object.entries(entry.props);
+  const specs = Object.entries(entry.props).filter(([, s]) => !s.needs || node.events[s.needs]);
   const values = specs.filter(([, s]) => !isEvent(s) && s.kind !== "action");
   const buttons = specs.filter(([, s]) => s.kind === "action");
   const events = specs.filter(([, s]) => isEvent(s));

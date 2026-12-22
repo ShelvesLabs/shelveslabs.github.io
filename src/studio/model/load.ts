@@ -2,6 +2,7 @@
 // is brought up to the current one. A file that is not a project says why, in plain words; one
 // with a broken link, such as a prop that reads a removed state, opens all the same and says so.
 import { catalogEntry } from "../catalog/catalog.ts";
+import { tokenFits } from "../catalog/tokens.ts";
 import { type CatalogEntry, VALUE_TYPE } from "../catalog/spec.ts";
 import { type Items, valuesAt, walkWithItems } from "./paths.ts";
 import {
@@ -35,7 +36,7 @@ const isRecord = (value: unknown): value is Raw =>
 
 /**
  * Each format version's step to the next one. Version 2 only adds: taking a value from the test
- * data into a state, and comparing with a state or the test data in a condition.
+ * data into a state, comparing with a state or the test data in a condition, and color tokens.
  */
 const MIGRATIONS: Record<number, (raw: Raw) => Raw> = {
   1: (raw) => ({ ...raw, version: 2 }),
@@ -298,6 +299,11 @@ function nodeErrors(node: StudioNode, items: Items, around: Items, known: Known)
   ];
 }
 
+const tokenErrors = ({ tokens = {} }: StudioProject): string[] =>
+  Object.entries(tokens)
+    .filter(([token, value]) => !tokenFits(token, value))
+    .map(([token, value]) => `The color "${value}" for "${token}" is not one this Studio sets.`);
+
 /** What is wrong with a project, in the words the Studio shows; empty when it is fine. */
 export function checkProject(project: StudioProject): string[] {
   const screenIds = project.screens.map((s) => s.id);
@@ -311,6 +317,7 @@ export function checkProject(project: StudioProject): string[] {
   return [
     ...nameErrors(project),
     ...duplicates("screens", screenIds),
+    ...tokenErrors(project),
     ...(known.screens.has(project.start)
       ? []
       : [`The first screen "${project.start}" does not exist.`]),

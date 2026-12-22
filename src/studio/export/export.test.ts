@@ -5,6 +5,9 @@ import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { crc32, zipFiles } from "../editor/zip.ts";
 import { EXAMPLES, quickSettings, renameDialog } from "../examples/examples.ts";
+import { CATALOG } from "../catalog/catalog.ts";
+import { createNode } from "../model/create.ts";
+import { insertNode } from "../model/edit.ts";
 import { checkProject } from "../model/load.ts";
 import { blankProject, emptyNode, type StudioNode, type StudioProject } from "../model/project.ts";
 import { exportProject, screenComponents, slug } from "./generate.ts";
@@ -101,7 +104,11 @@ describe("export", () => {
   it("type checks without the Studio", { timeout: 120_000 }, () => {
     const root = join(process.cwd(), "node_modules", ".cache", "ui-studio-export");
     rmSync(root, { recursive: true, force: true });
-    const projects = [...EXAMPLES.map((example) => example.make(UI_VERSION)), unevenData()];
+    const projects = [
+      ...EXAMPLES.map((example) => example.make(UI_VERSION)),
+      unevenData(),
+      everyPiece(),
+    ];
     for (const project of projects) {
       const dir = join(root, slug(project.name));
       writeExport(dir, exportProject(project, versions));
@@ -114,6 +121,27 @@ describe("export", () => {
 const row = (id: string, node: Partial<StudioNode>): StudioNode => ({
   ...emptyNode("ShValueRow", id),
   ...node,
+});
+
+/** Every piece of the catalog as it starts, and the events that bring other props with them. */
+function everyPiece(): StudioProject {
+  const blank = blankProject(UI_VERSION, "Every piece");
+  const start: StudioProject = { ...blank, tokens: { "--sh-accent": "#8f6bff" } };
+  return CATALOG.reduce((project, entry) => {
+    const made = createNode(entry, project);
+    const back: StudioNode["events"] =
+      "onBack" in entry.props ? { onBack: [{ do: "go", screen: "main" }] } : {};
+    const node = { ...made.node, events: { ...made.node.events, ...back } };
+    return insertNode(made.project, { screen: "main", slot: "children", index: 999 }, node);
+  }, start);
+}
+
+it("writes the project's colors in a stylesheet of their own", () => {
+  const theme = file(exportProject(everyPiece(), versions), "src/theme.css");
+  expect(theme).toContain(':where([data-sh-plugin="every-piece"]) {\n  --sh-accent: #8f6bff;\n}');
+  const odd = { ...everyPiece(), tokens: { "--sh-accent": "red;}" } };
+  expect(file(exportProject(odd, versions), "src/theme.css")).toBe("");
+  expect(checkProject(odd).join()).toContain("is not one this Studio sets");
 });
 
 /** Test data as people type it: fields some items lack, null, numbers as text and inner lists. */

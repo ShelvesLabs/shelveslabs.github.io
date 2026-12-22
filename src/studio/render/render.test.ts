@@ -1,9 +1,12 @@
 // The library draws on the server too, so the drawing is checked here without a browser.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ShProvider } from "@shelveslabs/ui";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CATALOG } from "../catalog/catalog.ts";
+import { COLOR_TOKENS } from "../catalog/tokens.ts";
 import { quickSettings, renameDialog } from "../examples/examples.ts";
 import { createNode } from "../model/create.ts";
 import { blankProject, type StudioProject } from "../model/project.ts";
@@ -28,6 +31,13 @@ describe("drawing", () => {
       const screens = project.screens.map((s) => ({ ...s, nodes: [node] }));
       expect(html({ ...project, screens }), entry.name).toContain('data-sh-plugin="t"');
     }
+  });
+
+  it("offers only color tokens the library's styles read", () => {
+    const styles = ["tokens.css", "base.css"]
+      .map((name) => readFileSync(join("node_modules/@shelveslabs/ui/css", name), "utf8"))
+      .join();
+    for (const token of Object.keys(COLOR_TOKENS)) expect(styles).toContain(`var(${token}`);
   });
 
   it("wires a controlled piece to a state value of its own", () => {

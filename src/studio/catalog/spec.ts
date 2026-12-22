@@ -55,6 +55,8 @@ interface PropSpecBase {
   label: string;
   /** Required by the component: the Studio never leaves it empty. */
   required?: boolean;
+  /** The event this prop goes with: without it, the component does not take the prop. */
+  needs?: string;
 }
 
 export type PropSpec<T> = PropSpecBase & KindFor<T>;
@@ -65,6 +67,8 @@ export type PropSpecs<P> = { [K in keyof P & string]?: PropSpec<NonNullable<P[K]
 export interface SlotSpec<P> {
   name: keyof P & string;
   label: string;
+  /** Required by the component: the export passes `null` while nothing is in it. */
+  required?: boolean;
 }
 
 export type Category = "Structure" | "Rows" | "Controls" | "Feedback";
@@ -120,7 +124,7 @@ export interface CatalogEntry {
       gives?: ValueType;
     }
   >;
-  slots: readonly { name: string; label: string }[];
+  slots: readonly { name: string; label: string; required?: boolean }[];
   seed: {
     props?: Record<string, PropValue>;
     events?: Record<string, readonly Action[]>;
