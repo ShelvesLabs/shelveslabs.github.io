@@ -7,9 +7,9 @@ import { CATALOG } from "../catalog/catalog.ts";
 import { quickSettings, renameDialog } from "../examples/examples.ts";
 import { createNode } from "../model/create.ts";
 import { blankProject, type StudioProject } from "../model/project.ts";
-import { applyActions, drawScreen, initialState } from "./render.ts";
+import { applyActions, drawScreen, initialState, withData } from "./render.ts";
 
-const UI = "1.0.0-beta.3";
+const UI = "1.0.0";
 
 function html(project: StudioProject, screen = "main", wrap = false): string {
   const drawn = drawScreen(screen, {
@@ -48,6 +48,29 @@ describe("drawing", () => {
     expect(html({ ...empty, testData: { ...empty.testData, games: [] } })).toContain(
       "No games yet",
     );
+  });
+
+  it("shows the item a list's row picked, and the items a search keeps", () => {
+    const project = quickSettings(UI);
+    const main = { project, run: () => undefined };
+    const drawn = (screen: string, state: object) =>
+      renderToStaticMarkup(
+        createElement(
+          ShProvider,
+          { pluginId: "t" },
+          drawScreen(screen, { ...main, state: { ...initialState(project), ...state } }),
+        ),
+      );
+    expect(drawn("details", { game: "g2" })).toContain("Harbor Tales");
+    expect(drawn("details", { game: "g2" })).not.toContain("Northern Lights");
+    expect(drawn("main", { query: "HARBOR" })).not.toContain("Northern Lights");
+  });
+
+  it("takes a value from the item into a state, as the state's own type", () => {
+    const project = quickSettings(UI);
+    const scope = { data: {}, items: { game: { id: 7 } } };
+    const take = { do: "set-from-data", state: "game", data: "game.id" } as const;
+    expect(withData([take], scope, project)).toEqual([{ do: "set", state: "game", value: "7" }]);
   });
 
   it("draws the same markup with or without the editor's marks", () => {

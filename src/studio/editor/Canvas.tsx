@@ -100,10 +100,21 @@ function selectNone(event: MouseEvent, studio: Studio) {
   if (event.target === event.currentTarget) studio.select();
 }
 
-function EmptyNote({ screen }: { screen: Screen }) {
+/** Why there is nothing to see: an empty screen, or a selection whose condition does not hold. */
+function EmptyNote({ screen, hidden }: { screen: Screen; hidden: boolean }) {
+  if (hidden) {
+    return (
+      <p className="st-empty">
+        The selected component does not show now: its condition, or its list, leaves it out. Change
+        the state's value on the Data tab to see it.
+      </p>
+    );
+  }
   if (screen.nodes.length) return null;
   return <p className="st-empty">Add a component from the list on the left.</p>;
 }
+
+const hides = (studio: Studio, boxes: Box[]) => Boolean(studio.selected) && !boxes.length;
 
 function Outlines({ boxes }: { boxes: Box[] }) {
   return boxes.map((box, i) => (
@@ -180,7 +191,7 @@ function ScreenCanvas({ studio, screen }: { studio: Studio; screen: Screen }) {
         <ShProvider pluginId="ui-studio" surface={library} {...project.display}>
           <ShErrorGuard title="This screen did not draw">{drawn(studio)}</ShErrorGuard>
         </ShProvider>
-        <EmptyNote screen={screen} />
+        <EmptyNote screen={screen} hidden={editing && hides(studio, boxes)} />
         <Outlines boxes={editing ? boxes : []} />
       </div>
     </div>

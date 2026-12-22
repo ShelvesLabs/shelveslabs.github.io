@@ -7,6 +7,7 @@ import {
   newId,
   type PropValue,
   type Screen,
+  type Source,
   type StudioNode,
   type StudioProject,
   walk,
@@ -227,9 +228,14 @@ const inValue = (value: PropValue, to: Rename): PropValue =>
 const inAction = (action: Action, to: Rename): Action =>
   "state" in action ? { ...action, state: to(action.state) } : action;
 
-function inCondition(when: Condition, to: Rename): Condition {
-  return "state" in when.source ? { ...when, source: { state: to(when.source.state) } } : when;
-}
+const inSource = (source: Source, to: Rename): Source =>
+  "state" in source ? { state: to(source.state) } : source;
+
+const inCondition = (when: Condition, to: Rename): Condition => ({
+  ...when,
+  source: inSource(when.source, to),
+  ...(when.against && { against: inSource(when.against, to) }),
+});
 
 const mapValues = <T, U>(record: Readonly<Record<string, T>>, fn: (value: T) => U) =>
   Object.fromEntries(Object.entries(record).map(([key, value]) => [key, fn(value)]));
@@ -252,7 +258,10 @@ function renameStateIn(node: StudioNode, from: string, to: string): StudioNode {
 }
 
 /** A state key not used yet, from a base such as `toggle`. */
-export function freeStateKey(project: StudioProject, base: string): string {
-  if (!(base in project.state)) return base;
-  for (let n = 2; ; n++) if (!(`${base}${n}` in project.state)) return `${base}${n}`;
+export const freeStateKey = (project: StudioProject, base: string) => freeName(base, project.state);
+
+/** `base`, or `base2`, `base3` and so on when it is taken. */
+export function freeName(base: string, taken: object): string {
+  if (!(base in taken)) return base;
+  for (let n = 2; ; n++) if (!(`${base}${n}` in taken)) return `${base}${n}`;
 }

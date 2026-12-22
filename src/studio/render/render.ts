@@ -3,14 +3,15 @@
 import { ShIcon } from "@shelveslabs/ui";
 import { createElement, Fragment, type ReactNode } from "react";
 import { catalogEntry } from "../catalog/catalog.ts";
-import type { CatalogEntry } from "../catalog/spec.ts";
-import { resolve, type Scope } from "../model/paths.ts";
+import { type CatalogEntry, VALUE_TYPE } from "../catalog/spec.ts";
+import { asType, EMPTY_VALUE, resolve, type Scope, type ValueType } from "../model/paths.ts";
 import type {
   Action,
   Condition,
   Literal,
   PropValue,
   Repeat,
+  Source,
   StudioNode,
   StudioProject,
 } from "../model/project.ts";
@@ -41,12 +42,28 @@ function applyOne(
   value: unknown,
 ): { state: StateValues; screen?: string } {
   if (action.do === "go") return { state, screen: action.screen };
+  // Taken from the test data before the actions run, where the item is known.
+  if (action.do === "set-from-data") return { state };
   const next = {
     set: () => (action.do === "set" ? action.value : undefined),
     "set-from-event": () => value,
     toggle: () => !state[action.state],
   }[action.do]();
   return { state: { ...state, [action.state]: next as string | number | boolean } };
+}
+
+/** The actions with each value they take from the test data read, as the state's own type. */
+export function withData(
+  actions: readonly Action[],
+  scope: Scope,
+  project: StudioProject,
+): readonly Action[] {
+  return actions.map((action) => {
+    if (action.do !== "set-from-data") return action;
+    const type = typeof project.state[action.state]?.initial as ValueType;
+    const value = asType(resolve(action.data, scope), type) ?? EMPTY_VALUE[type];
+    return { do: "set", state: action.state, value };
+  });
 }
 
 /** The state after `actions` ran; `go` actions answer the screen to show. */
@@ -64,10 +81,16 @@ export function applyActions(
   );
 }
 
-export function readValue(value: PropValue, scope: Scope, state: StateValues): unknown {
+function readSource(source: Source, scope: Scope, state: StateValues): Literal | undefined {
+  return "state" in source ? state[source.state] : resolve(source.data, scope);
+}
+
+function readValue(value: PropValue, scope: Scope, state: StateValues, type?: ValueType): unknown {
   if ("lit" in value) return value.lit;
-  if ("data" in value) return resolve(value.data, scope);
-  if ("state" in value) return state[value.state];
+  if ("data" in value || "state" in value) {
+    const read = readSource(value, scope, state);
+    return type ? asType(read, type) : read;
+  }
   return createElement(ShIcon, { name: value.icon as Parameters<typeof ShIcon>[0]["name"] });
 }
 
@@ -75,18 +98,22 @@ const isEmptyList = (value: unknown) => Array.isArray(value) && value.length ===
 const isEmpty = (value: unknown) =>
   value === undefined || value === null || value === "" || isEmptyList(value);
 
+const textOf = (value: unknown) => String(value ?? "");
+
 const TESTS: Record<Condition["test"], (value: unknown, expected: unknown) => boolean> = {
   truthy: (value) => Boolean(value) && !isEmptyList(value),
   falsy: (value) => !value || isEmptyList(value),
   empty: (value) => isEmpty(value),
   "not-empty": (value) => !isEmpty(value),
-  equals: (value, expected) => value === expected,
+  equals: (value, expected) => textOf(value) === textOf(expected),
+  contains: (value, expected) =>
+    textOf(value).toLowerCase().includes(textOf(expected).toLowerCase()),
 };
 
 export function holds(condition: Condition, scope: Scope, state: StateValues): boolean {
-  const { source } = condition;
-  const value = "state" in source ? state[source.state] : resolve(source.data, scope);
-  return TESTS[condition.test](value, condition.value);
+  const { against, value } = condition;
+  const expected = against ? readSource(against, scope, state) : value;
+  return TESTS[condition.test](readSource(condition.source, scope, state), expected);
 }
 
 /** What a required prop gets while the project leaves it empty, so the piece still draws. */
@@ -100,29 +127,42 @@ const FALLBACK: Partial<Record<string, unknown>> = {
 type Spec = CatalogEntry["props"][string];
 
 /** An event prop: it runs the node's actions, or nothing when a required one has none. */
-function eventProp(name: string, spec: Spec, node: StudioNode, ctx: RenderContext): unknown {
+function eventProp(
+  name: string,
+  spec: Spec,
+  node: StudioNode,
+  scope: Scope,
+  ctx: RenderContext,
+): unknown {
   const actions = node.events[name];
   if (!actions) return spec.required ? noop : undefined;
   const withValue = spec.kind === "value-event";
-  return (value?: unknown) => ctx.run(actions, withValue ? value : undefined);
+  return (value?: unknown) =>
+    ctx.run(withData(actions, scope, ctx.project), withValue ? value : undefined);
 }
 
 /** A button prop, such as an empty state's action. */
-function buttonProp(name: string, node: StudioNode, ctx: RenderContext): unknown {
+function buttonProp(name: string, node: StudioNode, scope: Scope, ctx: RenderContext): unknown {
   const button = node.actions?.[name];
-  return button && { label: button.label, onActivate: () => ctx.run(button.run) };
+  return (
+    button && {
+      label: button.label,
+      onActivate: () => ctx.run(withData(button.run, scope, ctx.project)),
+    }
+  );
 }
 
 /** A prop read from the project, the test data or the state. */
 function valueProp(name: string, spec: Spec, node: StudioNode, scope: Scope, state: StateValues) {
   const source = node.props[name];
-  const value = source ? readValue(source, scope, state) : undefined;
+  const value = source ? readValue(source, scope, state, VALUE_TYPE[spec.kind]) : undefined;
   return value === undefined && spec.required ? FALLBACK[spec.kind] : value;
 }
 
 function propValue(name: string, spec: Spec, node: StudioNode, scope: Scope, ctx: RenderContext) {
-  if (spec.kind === "event" || spec.kind === "value-event") return eventProp(name, spec, node, ctx);
-  if (spec.kind === "action") return buttonProp(name, node, ctx);
+  if (spec.kind === "event" || spec.kind === "value-event")
+    return eventProp(name, spec, node, scope, ctx);
+  if (spec.kind === "action") return buttonProp(name, node, scope, ctx);
   return valueProp(name, spec, node, scope, ctx.state);
 }
 

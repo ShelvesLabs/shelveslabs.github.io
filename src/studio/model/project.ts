@@ -4,7 +4,7 @@
 /** The format name written in every saved project. */
 export const PROJECT_FORMAT = "shelveslabs-ui-studio/project";
 /** The version of the format this Studio writes. Older versions are migrated on open. */
-export const PROJECT_VERSION = 1;
+export const PROJECT_VERSION = 2;
 
 /** A plain value a prop can hold: text, a number, a switch, or a list or record of them. */
 export type Literal =
@@ -32,6 +32,7 @@ export type PropValue =
 export type Action =
   | { readonly do: "set"; readonly state: string; readonly value: Literal }
   | { readonly do: "set-from-event"; readonly state: string }
+  | { readonly do: "set-from-data"; readonly state: string; readonly data: string }
   | { readonly do: "toggle"; readonly state: string }
   | { readonly do: "go"; readonly screen: string };
 
@@ -41,18 +42,22 @@ export interface ActionProp {
   readonly run: readonly Action[];
 }
 
+/** A state key or a data path. */
+export type Source = { readonly state: string } | { readonly data: string };
+
 /** When a node is drawn. Without one, always. */
 export interface Condition {
-  /** A state key or a data path. */
-  readonly source: { readonly state: string } | { readonly data: string };
-  readonly test: "truthy" | "falsy" | "empty" | "not-empty" | "equals";
-  /** For `equals`. */
+  readonly source: Source;
+  /** `equals` and `contains` compare as text, `contains` without regard to case. */
+  readonly test: "truthy" | "falsy" | "empty" | "not-empty" | "equals" | "contains";
+  /** What `equals` and `contains` compare with, when it is written in the project. */
   readonly value?: Literal;
+  /** What they compare with when it is read, such as the id of the item the user picked. */
+  readonly against?: Source;
 }
 
-/** Draws the node once for each item of a list in the test data. */
+/** Draws the node once for each item of a list, of the test data or of the item around it. */
 export interface Repeat {
-  /** A data path to a list. */
   readonly data: string;
   /** The name the item takes in paths under the node (`game` in `game.title`). */
   readonly as: string;
@@ -154,3 +159,15 @@ export function findNode(project: StudioProject, id: string | undefined): Studio
 
 /** A key that is a valid name in TypeScript code: for state keys and repeat names. */
 export const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
+
+/** Names the exported screens use themselves, and the words TypeScript keeps. */
+const TAKEN = new Set(
+  (
+    "data state set go value index await break case catch class const continue debugger default delete do else " +
+    "enum export extends false finally for function if implements import in instanceof interface let new null " +
+    "package private protected public return static super switch this throw true try typeof var void while with yield"
+  ).split(" "),
+);
+
+/** Whether a repeated item can take the name in the exported code. */
+export const itemNameFits = (name: string) => IDENTIFIER.test(name) && !TAKEN.has(name);

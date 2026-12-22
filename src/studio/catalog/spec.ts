@@ -3,10 +3,20 @@
 // allow, or a kind that does not fit fails the type check, so the catalog cannot drift from the
 // package without the build saying so.
 import type { JSXElementConstructor, ReactElement, ReactNode } from "react";
+import type { ValueType } from "../model/paths.ts";
 import type { Action, Literal, PropValue } from "../model/project.ts";
 
 type PropsOf<C> =
   C extends JSXElementConstructor<infer P> ? P : C extends (props: infer Q) => unknown ? Q : never;
+
+/** The type of the value an event reports, as the state that takes it must be. */
+type TypeName<V> = unknown extends V
+  ? ValueType
+  : [V] extends [string]
+    ? "string"
+    : [V] extends [number]
+      ? "number"
+      : "boolean";
 
 /** The kinds of editor a prop can have, allowed only where the prop's type takes them. */
 type KindFor<T> =
@@ -17,7 +27,9 @@ type KindFor<T> =
   | (ReactElement extends T ? { kind: "icon" } : never)
   | ([T] extends [readonly object[]] ? { kind: "options"; keys: readonly string[] } : never)
   | ([T] extends [() => void] ? { kind: "event" } : never)
-  | ([T] extends [(value: never) => void] ? { kind: "value-event" } : never)
+  | ([T] extends [(value: never) => void]
+      ? { kind: "value-event"; gives: TypeName<Parameters<T>[0]> }
+      : never)
   | ([T] extends [{ label: ReactNode; onActivate: () => void }] ? { kind: "action" } : never);
 
 export type PropKind =
@@ -30,6 +42,13 @@ export type PropKind =
   | "event"
   | "value-event"
   | "action";
+
+/** The type of the values a prop of each kind takes from the state or the test data. */
+export const VALUE_TYPE: Partial<Record<PropKind, ValueType>> = {
+  text: "string",
+  number: "number",
+  bool: "boolean",
+};
 
 interface PropSpecBase {
   /** The prop's name in the inspector. */
@@ -98,6 +117,7 @@ export interface CatalogEntry {
       min?: number;
       max?: number;
       step?: number;
+      gives?: ValueType;
     }
   >;
   slots: readonly { name: string; label: string }[];

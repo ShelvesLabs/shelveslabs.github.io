@@ -19,6 +19,7 @@ export const quickSettings = (ui: string): StudioProject => ({
     shelves: { initial: 4 },
     view: { initial: "list" },
     query: { initial: "" },
+    game: { initial: "g1" },
   },
   testData: {
     plugin: { name: "Example plugin", version: "0.3.0" },
@@ -106,9 +107,19 @@ export const quickSettings = (ui: string): StudioProject => ({
                 id: "row-game",
                 type: "ShNavRow",
                 props: { label: { data: "game.title" }, meta: { data: "game.hours" } },
-                events: { onActivate: [{ do: "go", screen: "about" }] },
+                events: {
+                  onActivate: [
+                    { do: "set-from-data", state: "game", data: "game.id" },
+                    { do: "go", screen: "details" },
+                  ],
+                },
                 slots: {},
                 repeat: { data: "games", as: "game" },
+                when: {
+                  source: { data: "game.title" },
+                  test: "contains",
+                  against: { state: "query" },
+                },
               },
               {
                 id: "empty-games",
@@ -129,6 +140,39 @@ export const quickSettings = (ui: string): StudioProject => ({
           type: "ShNavRow",
           props: { label: { lit: "About" }, icon: { icon: "notes" } },
           events: { onActivate: [{ do: "go", screen: "about" }] },
+          slots: {},
+        },
+      ],
+    },
+    {
+      id: "details",
+      name: "Game details",
+      surface: "page",
+      nodes: [
+        {
+          id: "sec-game",
+          type: "ShSection",
+          props: { title: { data: "game.title" }, variant: { lit: "page" } },
+          events: {},
+          repeat: { data: "games", as: "game" },
+          when: { source: { data: "game.id" }, test: "equals", against: { state: "game" } },
+          slots: {
+            children: [
+              {
+                id: "val-hours",
+                type: "ShValueRow",
+                props: { label: { lit: "Played" }, value: { data: "game.hours" } },
+                events: {},
+                slots: {},
+              },
+            ],
+          },
+        },
+        {
+          id: "btn-list",
+          type: "ShButton",
+          props: { children: { lit: "Back to the list" }, icon: { icon: "back" } },
+          events: { onActivate: [{ do: "go", screen: "main" }] },
           slots: {},
         },
       ],
@@ -265,7 +309,7 @@ export const renameDialog = (ui: string): StudioProject => ({
 export const EXAMPLES = [
   {
     id: "quick-settings",
-    label: "Quick settings (two screens, a list from test data)",
+    label: "Quick settings (a list with a search and the details of each item)",
     make: quickSettings,
   },
   { id: "rename-dialog", label: "Rename dialog (a modal with a field)", make: renameDialog },

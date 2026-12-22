@@ -1,6 +1,6 @@
 // Data paths: `games`, `profile.name`, `games.0.title`, or `game.title` under a repeated node
 // that names its item `game`.
-import { IDENTIFIER, type Literal } from "./project.ts";
+import { IDENTIFIER, type Literal, type Repeat, type StudioNode } from "./project.ts";
 
 export function segments(path: string): string[] {
   return path.split(".").filter((part) => part.length > 0);
@@ -59,9 +59,63 @@ export function listPaths(data: { readonly [key: string]: Literal }, depth = 3):
   return Object.entries(data).flatMap(([key, value]) => visit(value, key, 1));
 }
 
-/** The keys of the first item of a list, for paths under a repeat (`game.title`). */
-export function itemKeys(list: Literal | undefined): string[] {
-  if (!Array.isArray(list)) return [];
-  const first = (list as readonly Literal[])[0];
-  return isRecord(first) ? Object.keys(first) : [];
+/** The paths an item gives under its name: `game`, `game.title`, `game.stats.hours`. */
+export function itemPaths(as: string, values: readonly Literal[]): string[] {
+  return [...new Set([as, ...values.flatMap((value) => listPaths({ [as]: value }))])];
+}
+
+/** The items a node can read by name, each with every value it takes in the test data. */
+export type Items = Readonly<Record<string, readonly Literal[]>>;
+
+/** Every value `path` has over the items it can start from; `undefined` where an item lacks it. */
+export function valuesAt(
+  path: string,
+  data: Scope["data"],
+  items: Items,
+): readonly (Literal | undefined)[] {
+  const head = segments(path)[0] ?? "";
+  const starts = items[head];
+  if (!starts) return [resolve(path, { data, items: {} })];
+  return starts.map((item) => resolve(path, { data, items: { [head]: item } }));
+}
+
+/** The items in scope under a repeat over the list at `path`, named `as`. */
+export function itemsUnder(items: Items, repeat: Repeat, data: Scope["data"]): Items {
+  const lists = valuesAt(repeat.data, data, items);
+  const inner = lists.flatMap((list) => (Array.isArray(list) ? (list as Literal[]) : []));
+  return { ...items, [repeat.as]: inner };
+}
+
+/** Every node with the items it can read, its own repeat's included, depth first. */
+export function* walkWithItems(
+  nodes: readonly StudioNode[],
+  data: Scope["data"],
+  around: Items = {},
+): Generator<{ node: StudioNode; items: Items; around: Items }> {
+  for (const node of nodes) {
+    const items = node.repeat ? itemsUnder(around, node.repeat, data) : around;
+    yield { node, items, around };
+    for (const slot of Object.values(node.slots)) yield* walkWithItems(slot, data, items);
+  }
+}
+
+export type ValueType = "string" | "number" | "boolean";
+
+const CONVERT: Record<ValueType, (value: Literal) => Literal> = {
+  string: String,
+  number: (value) => Number(value) || 0,
+  boolean: Boolean,
+};
+
+/** What a value of each type starts as, and what stands in for a missing one. */
+export const EMPTY_VALUE: Record<ValueType, string | number | boolean> = {
+  string: "",
+  number: 0,
+  boolean: false,
+};
+
+/** The value as `type`, as the export converts it; a missing one stays missing. */
+export function asType(value: Literal | undefined, type: ValueType): Literal | undefined {
+  if (value === undefined || value === null) return undefined;
+  return typeof value === type ? value : CONVERT[type](value);
 }

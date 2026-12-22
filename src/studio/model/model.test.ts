@@ -12,7 +12,7 @@ import {
 import { placeForNew } from "./create.ts";
 import { checkProject, loadProject, parseProject, serializeProject } from "./load.ts";
 import { pathCode, resolve } from "./paths.ts";
-import { emptyNode, findNode, PROJECT_VERSION, walk } from "./project.ts";
+import { emptyNode, findNode, PROJECT_VERSION, type StudioProject, walk } from "./project.ts";
 
 const UI = "1.0.0";
 const ids = (nodes: readonly { id: string }[]) => nodes.map((n) => n.id);
@@ -77,6 +77,32 @@ describe("saving and opening", () => {
     expect(errors.some((e) => e.includes("not a component this Studio knows"))).toBe(true);
     const noAbout = { ...project, screens: project.screens.filter((s) => s.id !== "about") };
     expect(checkProject(noAbout).some((e) => e.includes('screen "about"'))).toBe(true);
+  });
+});
+
+describe("the links of a project", () => {
+  const project = quickSettings(UI);
+  const errorsOf = (change: Partial<StudioProject>) =>
+    checkProject({ ...project, ...change }).join("\n");
+
+  it("catches a path the test data does not have, and a list that is not one", () => {
+    expect(errorsOf({ testData: { ...project.testData, plugin: {} } })).toContain(
+      'ShValueRow (val-name).value reads "plugin.name", which the test data does not have.',
+    );
+    expect(errorsOf({ testData: { ...project.testData, games: "none" } })).toContain(
+      'repeats over "games", which is not a list',
+    );
+  });
+
+  it("catches a state of another type than its readers and its events take", () => {
+    const errors = errorsOf({ state: { ...project.state, showShelves: { initial: "yes" } } });
+    expect(errors).toContain('checked reads state "showShelves", which is not a boolean.');
+    expect(errors).toContain('onChange gives state "showShelves" a boolean');
+  });
+
+  it("opens a project of format 1 as it was", () => {
+    const opened = loadProject({ ...renameDialog(UI), version: 1 });
+    expect(opened).toMatchObject({ ok: true, project: renameDialog(UI), problems: [] });
   });
 });
 

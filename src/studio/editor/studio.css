@@ -89,7 +89,10 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .st-field-body .st-sources { align-self: flex-start; }
 .st-prop-name { color: #56606c; font-size: 11px; }
 .st-action { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px; border: 1px solid #222a35; border-radius: 5px; }
+.st-action > select:first-child { grid-column: 1 / -1; }
 .st-action .st-link { justify-self: start; }
+.st-field-body > .st-link { align-self: flex-start; }
+.st-condition { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .st-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
 .st-table { width: 100%; border-collapse: collapse; }
 .st-table th, .st-table td { padding: 4px 4px; border-bottom: 1px solid #1c232e; text-align: left; vertical-align: middle; }

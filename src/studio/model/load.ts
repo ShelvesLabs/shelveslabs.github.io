@@ -2,12 +2,16 @@
 // is brought up to the current one. A file that is not a project says why, in plain words; one
 // with a broken link, such as a prop that reads a removed state, opens all the same and says so.
 import { catalogEntry } from "../catalog/catalog.ts";
-import type { CatalogEntry } from "../catalog/spec.ts";
+import { type CatalogEntry, VALUE_TYPE } from "../catalog/spec.ts";
+import { type Items, valuesAt, walkWithItems } from "./paths.ts";
 import {
   type Action,
   IDENTIFIER,
+  itemNameFits,
   PROJECT_FORMAT,
   PROJECT_VERSION,
+  type Source,
+  type PropValue,
   type StudioNode,
   type StudioProject,
   walk,
@@ -29,8 +33,13 @@ type Raw = Record<string, unknown>;
 const isRecord = (value: unknown): value is Raw =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-/** Each format version's step to the next one. None yet: version 1 is the first. */
-const MIGRATIONS: Record<number, (raw: Raw) => Raw> = {};
+/**
+ * Each format version's step to the next one. Version 2 only adds: taking a value from the test
+ * data into a state, and comparing with a state or the test data in a condition.
+ */
+const MIGRATIONS: Record<number, (raw: Raw) => Raw> = {
+  1: (raw) => ({ ...raw, version: 2 }),
+};
 
 const failed = (...errors: string[]): Loaded => ({ ok: false, errors });
 
@@ -155,41 +164,90 @@ function duplicates(kind: string, ids: string[]): string[] {
 
 interface Known {
   screens: Set<string>;
-  state: Record<string, unknown>;
-  testData: Record<string, unknown>;
+  state: StudioProject["state"];
+  testData: StudioProject["testData"];
 }
 
-function actionError(where: string, action: Action, known: Known): string | undefined {
+/** A path that no item, nor the test data, has. A list with no items has nothing to miss. */
+function pathError(where: string, path: string, items: Items, known: Known): string | undefined {
+  const values = valuesAt(path, known.testData, items);
+  if (values.length === 0 || values.some((value) => value !== undefined)) return undefined;
+  return `${where} reads "${path}", which the test data does not have.`;
+}
+
+const typeOfState = (key: string, known: Known) => typeof known.state[key]?.initial;
+
+/** A source that does not exist, or a state of another type than the one expected. */
+function sourceError(where: string, source: Source, items: Items, known: Known, type?: string) {
+  if ("data" in source) return pathError(where, source.data, items, known);
+  if (!(source.state in known.state))
+    return `${where} reads state "${source.state}", which does not exist.`;
+  if (!type || typeOfState(source.state, known) === type) return undefined;
+  return `${where} reads state "${source.state}", which is not a ${type}.`;
+}
+
+/** The type a state must have for the action to change it; any for a value read from the data. */
+function neededType(action: Action, gives?: string): string | undefined {
+  if (action.do === "set") return typeof action.value;
+  if (action.do === "toggle") return "boolean";
+  return action.do === "set-from-event" ? gives : undefined;
+}
+
+function changeError(
+  where: string,
+  action: Action & { state: string },
+  known: Known,
+  gives?: string,
+) {
+  if (!(action.state in known.state))
+    return `${where} changes state "${action.state}", which does not exist.`;
+  const type = neededType(action, gives);
+  if (!type || typeOfState(action.state, known) === type) return undefined;
+  return `${where} gives state "${action.state}" a ${type}, which it does not hold.`;
+}
+
+/** Where a check is: the words for it, and what it can read. */
+interface Spot {
+  where: string;
+  items: Items;
+  known: Known;
+}
+
+function actionError({ where, items, known }: Spot, action: Action, gives?: string) {
   if (action.do === "go") {
     if (known.screens.has(action.screen)) return undefined;
     return `${where} goes to screen "${action.screen}", which does not exist.`;
   }
-  if (action.state in known.state) return undefined;
-  return `${where} changes state "${action.state}", which does not exist.`;
+  const change = changeError(where, action, known, gives);
+  if (change || action.do !== "set-from-data") return change;
+  return pathError(where, action.data, items, known);
 }
 
-function actionErrors(where: string, actions: readonly Action[], known: Known): string[] {
-  return actions.flatMap((action) => actionError(where, action, known) ?? []);
+const actionErrors = (spot: Spot, actions: readonly Action[], gives?: string): string[] =>
+  actions.flatMap((action) => actionError(spot, action, gives) ?? []);
+
+const inside = (spot: Spot, name: string): Spot => ({ ...spot, where: `${spot.where}.${name}` });
+
+function propError(prop: string, value: PropValue, entry: CatalogEntry, spot: Spot) {
+  const spec = entry.props[prop];
+  if (!spec) return `${spot.where} has prop "${prop}", which it does not take here.`;
+  if ("lit" in value || "icon" in value) return undefined;
+  const { where, items, known } = inside(spot, prop);
+  return sourceError(where, value, items, known, VALUE_TYPE[spec.kind]);
 }
 
-function propErrors(node: StudioNode, entry: CatalogEntry, where: string, known: Known): string[] {
-  return Object.entries(node.props).flatMap(([prop, value]) => [
-    ...(prop in entry.props ? [] : [`${where} has prop "${prop}", which it does not take here.`]),
-    ...("state" in value && !(value.state in known.state)
-      ? [`${where}.${prop} reads state "${value.state}", which does not exist.`]
-      : []),
-  ]);
-}
+const propErrors = (node: StudioNode, entry: CatalogEntry, spot: Spot): string[] =>
+  Object.entries(node.props).flatMap(([prop, value]) => propError(prop, value, entry, spot) ?? []);
 
-function eventErrors(node: StudioNode, entry: CatalogEntry, where: string, known: Known): string[] {
+function eventErrors(node: StudioNode, entry: CatalogEntry, spot: Spot): string[] {
   const events = Object.entries(node.events).flatMap(([event, actions]) => [
     ...(event in entry.props
       ? []
-      : [`${where} has event "${event}", which it does not take here.`]),
-    ...actionErrors(`${where}.${event}`, actions, known),
+      : [`${spot.where} has event "${event}", which it does not take here.`]),
+    ...actionErrors(inside(spot, event), actions, entry.props[event]?.gives),
   ]);
   const buttons = Object.entries(node.actions ?? {}).flatMap(([prop, button]) =>
-    actionErrors(`${where}.${prop}`, button.run, known),
+    actionErrors(inside(spot, prop), button.run),
   );
   return [...events, ...buttons];
 }
@@ -200,24 +258,43 @@ function slotErrors(node: StudioNode, entry: CatalogEntry, where: string): strin
     .map((slot) => `${where} has slot "${slot}", which it does not take.`);
 }
 
-function repeatErrors(node: StudioNode, where: string, known: Known): string[] {
-  const as = node.repeat?.as;
-  if (as === undefined) return [];
-  if (!IDENTIFIER.test(as)) return [`${where} repeats as "${as}", which is not a valid name.`];
-  return as in known.testData
-    ? [`${where} repeats as "${as}", which is also a test data key.`]
-    : [];
+function conditionErrors({ when }: StudioNode, { where, items, known }: Spot): string[] {
+  const sources = when ? [when.source, ...(when.against ? [when.against] : [])] : [];
+  return sources.flatMap(
+    (source) => sourceError(`${where}'s condition`, source, items, known) ?? [],
+  );
 }
 
-function nodeErrors(node: StudioNode, known: Known): string[] {
+function repeatErrors(
+  { repeat }: StudioNode,
+  where: string,
+  around: Items,
+  known: Known,
+): string[] {
+  if (!repeat) return [];
+  const { as, data } = repeat;
+  const taken = as in known.testData;
+  const lists = valuesAt(data, known.testData, around);
+  return [
+    itemNameFits(as) ? "" : `${where} repeats as "${as}", which is not a name it can take.`,
+    taken ? `${where} repeats as "${as}", which is also a test data key.` : "",
+    lists.length === 0 || lists.some((list) => Array.isArray(list))
+      ? ""
+      : `${where} repeats over "${data}", which is not a list in the test data.`,
+  ].filter(Boolean);
+}
+
+function nodeErrors(node: StudioNode, items: Items, around: Items, known: Known): string[] {
   const where = `${node.type} (${node.id})`;
   const entry = catalogEntry(node.type);
   if (!entry) return [`${where} is not a component this Studio knows.`];
+  const spot = { where, items, known };
   return [
-    ...propErrors(node, entry, where, known),
-    ...eventErrors(node, entry, where, known),
+    ...propErrors(node, entry, spot),
+    ...eventErrors(node, entry, spot),
     ...slotErrors(node, entry, where),
-    ...repeatErrors(node, where, known),
+    ...conditionErrors(node, spot),
+    ...repeatErrors(node, where, around, known),
   ];
 }
 
@@ -229,7 +306,8 @@ export function checkProject(project: StudioProject): string[] {
     state: project.state,
     testData: project.testData,
   };
-  const nodes = project.screens.flatMap((screen) => [...walk(screen.nodes)]);
+  const top = project.screens.flatMap((screen) => screen.nodes);
+  const nodes = [...walk(top)];
   return [
     ...nameErrors(project),
     ...duplicates("screens", screenIds),
@@ -240,7 +318,9 @@ export function checkProject(project: StudioProject): string[] {
       "nodes",
       nodes.map((n) => n.id),
     ),
-    ...nodes.flatMap((node) => nodeErrors(node, known)),
+    ...[...walkWithItems(top, project.testData)].flatMap(({ node, items, around }) =>
+      nodeErrors(node, items, around, known),
+    ),
   ];
 }
 
@@ -257,18 +337,22 @@ export function serializeProject(
   return { text: `${JSON.stringify(saved, null, 2)}\n`, project: saved };
 }
 
-/** Whether a node reads or changes a state key. */
-function readsState(node: StudioNode, key: string): boolean {
-  const inProps = Object.values(node.props).some((v) => "state" in v && v.state === key);
-  const inEvents = Object.values(node.events)
-    .flat()
-    .some((a) => a.do !== "go" && a.state === key);
-  const source = node.when?.source;
-  const inCondition = source !== undefined && "state" in source && source.state === key;
-  return inProps || inEvents || inCondition;
+/** Every state key a node reads or changes. */
+function stateKeysIn(node: StudioNode): string[] {
+  const runs = [
+    ...Object.values(node.events),
+    ...Object.values(node.actions ?? {}).map((b) => b.run),
+  ];
+  const sources = [
+    ...Object.values(node.props),
+    node.when?.source,
+    node.when?.against,
+    ...runs.flat(),
+  ];
+  return sources.flatMap((source) => (source && "state" in source ? [source.state] : []));
 }
 
-/** Nodes that read a state key: so that the Studio can warn before a key is removed. */
+/** Nodes that read or change a state key: so that the Studio can warn before a key is removed. */
 export function nodesReadingState(nodes: readonly StudioNode[], key: string): StudioNode[] {
-  return [...walk(nodes)].filter((node) => readsState(node, key));
+  return [...walk(nodes)].filter((node) => stateKeysIn(node).includes(key));
 }

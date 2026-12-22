@@ -189,7 +189,7 @@ export const CATALOG: readonly CatalogEntry[] = [
     props: {
       ...rowProps,
       checked: { label: "On", kind: "bool", required: true },
-      onChange: { label: "On change", kind: "value-event", required: true },
+      onChange: { label: "On change", kind: "value-event", gives: "boolean", required: true },
     },
     slots: [{ name: "children", label: "Shown while on" }],
     seed: { props: { label: lit("Setting") } },
@@ -204,7 +204,7 @@ export const CATALOG: readonly CatalogEntry[] = [
     props: {
       ...rowProps,
       checked: { label: "Ticked", kind: "bool", required: true },
-      onChange: { label: "On change", kind: "value-event", required: true },
+      onChange: { label: "On change", kind: "value-event", gives: "boolean", required: true },
     },
     seed: { props: { label: lit("Option") } },
     controlled: { value: "checked", event: "onChange", initial: false, base: "ticked" },
@@ -227,7 +227,7 @@ export const CATALOG: readonly CatalogEntry[] = [
       layout: { label: "Layout", kind: "enum", values: ["inline"] },
       line: { label: "Line under", kind: "enum", values: LINES },
       disabled: { label: "Disabled", kind: "bool" },
-      onChange: { label: "On change", kind: "value-event", required: true },
+      onChange: { label: "On change", kind: "value-event", gives: "number", required: true },
     },
     seed: { props: { label: lit("Level"), min: lit(0), max: lit(100), step: lit(5) } },
     controlled: { value: "value", event: "onChange", initial: 50, base: "level" },
@@ -243,7 +243,7 @@ export const CATALOG: readonly CatalogEntry[] = [
       menuTitle: { label: "List title", kind: "text", required: true },
       options: { label: "Options", kind: "options", keys: ["value", "label"], required: true },
       value: { label: "Value", kind: "text", required: true },
-      onChange: { label: "On change", kind: "value-event", required: true },
+      onChange: { label: "On change", kind: "value-event", gives: "string", required: true },
     },
     seed: {
       props: {
@@ -296,7 +296,7 @@ export const CATALOG: readonly CatalogEntry[] = [
       options: { label: "Options", kind: "options", keys: ["value", "label"], required: true },
       value: { label: "Value", kind: "text", required: true },
       disabled: { label: "Disabled", kind: "bool" },
-      onChange: { label: "On change", kind: "value-event", required: true },
+      onChange: { label: "On change", kind: "value-event", gives: "string", required: true },
     },
     seed: {
       props: {
@@ -320,7 +320,7 @@ export const CATALOG: readonly CatalogEntry[] = [
       tabs: { label: "Tabs", kind: "options", keys: ["id", "label"], required: true },
       active: { label: "Active tab", kind: "text", required: true },
       bumperMarks: { label: "L1 and R1 marks", kind: "bool" },
-      onChange: { label: "On change", kind: "value-event", required: true },
+      onChange: { label: "On change", kind: "value-event", gives: "string", required: true },
     },
     seed: {
       props: {
@@ -360,8 +360,8 @@ export const CATALOG: readonly CatalogEntry[] = [
       type: { label: "Type", kind: "enum", values: ["text", "url"] },
       inline: { label: "Box alone", kind: "bool" },
       disabled: { label: "Disabled", kind: "bool" },
-      onChange: { label: "On change", kind: "value-event", required: true },
-      onSubmit: { label: "On submit", kind: "value-event" },
+      onChange: { label: "On change", kind: "value-event", gives: "string", required: true },
+      onSubmit: { label: "On submit", kind: "value-event", gives: "string" },
     },
     seed: { props: { label: lit("Name") } },
     controlled: { value: "value", event: "onChange", initial: "", base: "text" },
@@ -378,8 +378,8 @@ export const CATALOG: readonly CatalogEntry[] = [
       value: { label: "Value", kind: "text", required: true },
       placeholder: { label: "Placeholder", kind: "text" },
       clearLabel: { label: "Clear button name", kind: "text" },
-      onChange: { label: "On change", kind: "value-event", required: true },
-      onSubmit: { label: "On submit", kind: "value-event" },
+      onChange: { label: "On change", kind: "value-event", gives: "string", required: true },
+      onSubmit: { label: "On submit", kind: "value-event", gives: "string" },
     },
     seed: { props: { label: lit("Search"), placeholder: lit("Search"), clearLabel: lit("Clear") } },
     controlled: { value: "value", event: "onChange", initial: "", base: "query" },
