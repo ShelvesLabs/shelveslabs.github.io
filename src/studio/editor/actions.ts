@@ -1,38 +1,20 @@
 // The editor's commands, shared by its buttons and its keys.
-import { catalogEntry } from "../catalog/catalog.ts";
 import type { CatalogEntry } from "../catalog/spec.ts";
 import { slug } from "../export/generate.ts";
-import { createNode, slotFor } from "../model/create.ts";
-import { duplicateNode, insertNode, locate, type Place, removeNode } from "../model/edit.ts";
+import { createNode, placeForNew } from "../model/create.ts";
+import { duplicateNode, insertNode, removeNode } from "../model/edit.ts";
 import { parseProject, serializeProject } from "../model/load.ts";
-import { findNode, type StudioProject } from "../model/project.ts";
 import { download } from "./ExportDialog.tsx";
 import type { Restored } from "./kept.ts";
 import type { Studio } from "./store.ts";
 import { UI_VERSION } from "./versions.ts";
 
-const END = Number.POSITIVE_INFINITY;
-
-/** Where a new node goes: into the selected node when it holds others, else right after it. */
-export function placeForNew(project: StudioProject, screen: string, selected?: string): Place {
-  const node = selected ? findNode(project, selected) : undefined;
-  if (!node) return { screen, slot: "children", index: END };
-  const slot = slotFor(catalogEntry(node.type));
-  if (slot) return { screen, parent: node.id, slot, index: END };
-  return afterNode(project, screen, node.id);
-}
-
-function afterNode(project: StudioProject, screen: string, id: string): Place {
-  const place = locate(project, id);
-  if (place?.screen === screen) return { ...place, index: place.index + 1 };
-  return { screen, slot: "children", index: END };
-}
-
 export function addComponent(studio: Studio, entry: CatalogEntry) {
   const created = createNode(entry, studio.project);
-  const place = placeForNew(studio.project, studio.screen, studio.selected);
+  const place = placeForNew(studio.project, studio.screen, studio.selection);
   studio.change(() => insertNode(created.project, place, created.node));
-  studio.select(created.node.id);
+  // A slot stays selected, so that the next one goes there too.
+  if (!studio.selection.slot) studio.select(created.node.id);
 }
 
 export function duplicateSelected(studio: Studio) {

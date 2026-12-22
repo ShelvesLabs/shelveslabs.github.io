@@ -310,6 +310,7 @@ export function Studio() {
       <div className="st-main">
         <aside className="st-left">
           <Palette
+            studio={studio}
             onAdd={(entry) => {
               addComponent(studio, entry);
               setTab("inspector");

@@ -1,6 +1,7 @@
 // The editor's state: the project with its undo history, what is selected and how the canvas
 // draws. The project is the only thing saved; the rest belongs to this session in the browser.
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { Selection } from "../model/create.ts";
 import type { StudioProject } from "../model/project.ts";
 import { applyActions, initialState, type StateValues } from "../render/render.ts";
 import { keep, restore } from "./kept.ts";
@@ -45,11 +46,17 @@ export function useStudio() {
   const [restored] = useState(restore);
   const [history, setHistory] = useState<History>({ past: [], now: restored.project, future: [] });
   const project = history.now;
-  const [selected, setSelected] = useState<string>();
-  const [screen, setScreen] = useState(project.start);
+  const [selection, setSelection] = useState<Selection>({});
+  const [screen, showScreen] = useState(project.start);
   const [mode, setMode] = useState<Mode>("edit");
   const [showFocus, setShowFocus] = useState(false);
   const [values, setValues] = useState<StateValues>(() => initialState(project));
+
+  const select = useCallback((node?: string, slot?: string) => setSelection({ node, slot }), []);
+  const setScreen = useCallback((id: string) => {
+    showScreen(id);
+    setSelection({});
+  }, []);
 
   // The copy in the browser, so that a reload keeps the work.
   useEffect(() => {
@@ -64,7 +71,7 @@ export function useStudio() {
 
   useEffect(() => {
     if (!project.screens.some((s) => s.id === screen)) setScreen(project.start);
-  }, [project, screen]);
+  }, [project, screen, setScreen]);
 
   /** A change that undo can take back. */
   const change = useCallback((fn: (p: StudioProject) => StudioProject) => {
@@ -76,12 +83,14 @@ export function useStudio() {
   }, []);
 
   /** A whole new project: opened, made from an example or blank. Undo history starts over. */
-  const replace = useCallback((next: StudioProject) => {
-    setHistory({ past: [], now: next, future: [] });
-    setSelected(undefined);
-    setScreen(next.start);
-    setValues(initialState(next));
-  }, []);
+  const replace = useCallback(
+    (next: StudioProject) => {
+      setHistory({ past: [], now: next, future: [] });
+      setScreen(next.start);
+      setValues(initialState(next));
+    },
+    [setScreen],
+  );
 
   const undo = useCallback(() => setHistory(back), []);
   const redo = useCallback(() => setHistory(forward), []);
@@ -92,13 +101,16 @@ export function useStudio() {
     [],
   );
 
-  const run = useCallback((actions: Parameters<typeof applyActions>[1], value?: unknown) => {
-    setValues((current) => {
-      const result = applyActions(current, actions, value);
-      if (result.screen) setScreen(result.screen);
-      return result.state;
-    });
-  }, []);
+  const run = useCallback(
+    (actions: Parameters<typeof applyActions>[1], value?: unknown) => {
+      setValues((current) => {
+        const result = applyActions(current, actions, value);
+        if (result.screen) setScreen(result.screen);
+        return result.state;
+      });
+    },
+    [setScreen],
+  );
 
   return useMemo(
     () => ({
@@ -111,8 +123,9 @@ export function useStudio() {
       redo,
       canUndo: history.past.length > 0,
       canRedo: history.future.length > 0,
-      selected,
-      select: setSelected,
+      selection,
+      selected: selection.node,
+      select,
       screen,
       setScreen,
       mode,
@@ -133,8 +146,10 @@ export function useStudio() {
       undo,
       redo,
       history,
-      selected,
+      selection,
+      select,
       screen,
+      setScreen,
       mode,
       showFocus,
       values,

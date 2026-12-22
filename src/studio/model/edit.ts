@@ -1,6 +1,16 @@
 // Changes to a project. Each returns a new project and leaves the one it got as it was, so that
 // undo is a list of earlier projects.
-import { findNode, newId, type Screen, type StudioNode, type StudioProject } from "./project.ts";
+import {
+  type Action,
+  type Condition,
+  findNode,
+  newId,
+  type PropValue,
+  type Screen,
+  type StudioNode,
+  type StudioProject,
+  walk,
+} from "./project.ts";
 
 /** Where a node sits: its screen, its parent (absent at the screen's top), the slot and index. */
 export interface Place {
@@ -95,18 +105,42 @@ export function removeNode(project: StudioProject, id: string): StudioProject {
   return setListAt(project, place, (list) => list.filter((n) => n.id !== id));
 }
 
-/** One step earlier (-1) or later (+1) among its siblings. */
-export function moveNode(project: StudioProject, id: string, step: -1 | 1): StudioProject {
+/** The names of the slots a node has, in the order the hierarchy lists them. */
+type SlotsOf = (node: StudioNode) => readonly string[];
+
+/** The parent's slot before or after the one `place` is in, at the end it is reached from. */
+function nextSlot(
+  project: StudioProject,
+  place: Place,
+  step: -1 | 1,
+  slotsOf: SlotsOf,
+): Place | undefined {
+  const parent = findNode(project, place.parent);
+  if (!parent) return undefined;
+  const names = slotsOf(parent);
+  const slot = names[names.indexOf(place.slot) + step];
+  return slot ? { ...place, slot, index: step === 1 ? 0 : Number.POSITIVE_INFINITY } : undefined;
+}
+
+/**
+ * One step earlier (-1) or later (+1) among its siblings; past the first or the last of them, into
+ * the parent's slot before or after.
+ */
+export function moveNode(
+  project: StudioProject,
+  id: string,
+  step: -1 | 1,
+  slotsOf: SlotsOf,
+): StudioProject {
   const place = locate(project, id);
   if (!place) return project;
-  const target = place.index + step;
-  return setListAt(project, place, (list) => {
-    if (target < 0 || target >= list.length) return list;
-    const next = [...list];
-    const [node] = next.splice(place.index, 1);
-    next.splice(target, 0, node as StudioNode);
-    return next;
-  });
+  const siblings = listAt(project, place);
+  const inside = siblings[place.index + step] !== undefined;
+  const target = inside
+    ? { ...place, index: place.index + step }
+    : nextSlot(project, place, step, slotsOf);
+  const node = siblings[place.index];
+  return target && node ? insertNode(removeNode(project, id), target, node) : project;
 }
 
 /** Into the main slot of the sibling before it, at the end, when `accepts` says that sibling takes it. */
@@ -149,6 +183,29 @@ export function cloneWithNewIds(node: StudioNode): StudioNode {
   return { ...node, id: newId("n"), slots };
 }
 
+/** The state keys a node keeps its own value in: it reads them, and its event sets them. */
+function ownKeys(node: StudioNode): string[] {
+  const set = Object.values(node.events)
+    .flat()
+    .flatMap((action) => (action.do === "set-from-event" ? [action.state] : []));
+  return Object.values(node.props).flatMap((value) =>
+    "state" in value && set.includes(value.state) ? [value.state] : [],
+  );
+}
+
+/** The copy with a state value of its own for each one a control in it keeps, first value alike. */
+function withOwnState(project: StudioProject, copy: StudioNode) {
+  const keys = new Set([...walk([copy])].flatMap(ownKeys));
+  return [...keys].reduce(
+    (at, key) => {
+      const own = freeStateKey(at.project, key.replace(/\d+$/, "") || key);
+      const state = { ...at.project.state, [own]: at.project.state[key] ?? { initial: "" } };
+      return { project: { ...at.project, state }, copy: renameStateIn(at.copy, key, own) };
+    },
+    { project, copy },
+  );
+}
+
 /** A copy right after the node; answers the project and the copy's id. */
 export function duplicateNode(
   project: StudioProject,
@@ -157,8 +214,41 @@ export function duplicateNode(
   const place = locate(project, id);
   const node = place && listAt(project, place)[place.index];
   if (!place || !node) return { project };
-  const copy = cloneWithNewIds(node);
-  return { project: insertNode(project, { ...place, index: place.index + 1 }, copy), id: copy.id };
+  const own = withOwnState(project, cloneWithNewIds(node));
+  const next = insertNode(own.project, { ...place, index: place.index + 1 }, own.copy);
+  return { project: next, id: own.copy.id };
+}
+
+type Rename = (key: string) => string;
+
+const inValue = (value: PropValue, to: Rename): PropValue =>
+  "state" in value ? { state: to(value.state) } : value;
+
+const inAction = (action: Action, to: Rename): Action =>
+  "state" in action ? { ...action, state: to(action.state) } : action;
+
+function inCondition(when: Condition, to: Rename): Condition {
+  return "state" in when.source ? { ...when, source: { state: to(when.source.state) } } : when;
+}
+
+const mapValues = <T, U>(record: Readonly<Record<string, T>>, fn: (value: T) => U) =>
+  Object.fromEntries(Object.entries(record).map(([key, value]) => [key, fn(value)]));
+
+/** The node and those inside it with the state key `from` read and set as `to`. */
+function renameStateIn(node: StudioNode, from: string, to: string): StudioNode {
+  const rename: Rename = (key) => (key === from ? to : key);
+  const { when, actions } = node;
+  const run = (list: readonly Action[]) => list.map((action) => inAction(action, rename));
+  return {
+    ...node,
+    props: mapValues(node.props, (value) => inValue(value, rename)),
+    events: mapValues(node.events, run),
+    ...(actions && {
+      actions: mapValues(actions, (button) => ({ ...button, run: run(button.run) })),
+    }),
+    ...(when && { when: inCondition(when, rename) }),
+    slots: mapValues(node.slots, (inner) => inner.map((each) => renameStateIn(each, from, to))),
+  };
 }
 
 /** A state key not used yet, from a base such as `toggle`. */

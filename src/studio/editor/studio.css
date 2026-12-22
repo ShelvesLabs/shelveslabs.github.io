@@ -49,7 +49,10 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .st-node[aria-current="true"] code { color: #fff; }
 .st-node-caption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #9aa7b4; }
 .st-tag { flex: none; padding: 0 5px; border-radius: 8px; background: #2a3445; color: #c9d4df; font-size: 11px; }
-.st-slot { margin: 2px 0; color: #6c7886; font-size: 11px; font-style: italic; }
+.st-slot { display: block; width: 100%; padding: 2px 8px; border: 0; border-radius: 4px; background: none; color: #7d8a98; font: inherit; font-size: 11px; font-style: italic; text-align: left; cursor: pointer; }
+.st-slot:hover { background: #1b2230; }
+.st-slot[aria-current="true"] { background: #1a3a63; color: #fff; }
+.st-tree-empty { margin: 4px 0 0 22px; }
 
 .st-input { box-sizing: border-box; width: 100%; padding: 4px 7px; border: 1px solid #2c3644; border-radius: 5px; background: #0c1017; color: #dce3ea; font: inherit; }
 .st-bar .st-input, .st-preview-bar .st-input { width: auto; }

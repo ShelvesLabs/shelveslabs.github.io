@@ -95,9 +95,14 @@ function selectUnder(event: MouseEvent, studio: Studio) {
   studio.select(nodeIdOf(event.target as Element));
 }
 
+/** A click on the room around the screen selects the screen itself. */
+function selectNone(event: MouseEvent, studio: Studio) {
+  if (event.target === event.currentTarget) studio.select();
+}
+
 function EmptyNote({ screen }: { screen: Screen }) {
   if (screen.nodes.length) return null;
-  return <p className="st-empty">Add a component from the palette on the left.</p>;
+  return <p className="st-empty">Add a component from the list on the left.</p>;
 }
 
 function Outlines({ boxes }: { boxes: Box[] }) {
@@ -160,7 +165,9 @@ function ScreenCanvas({ studio, screen }: { studio: Studio; screen: Screen }) {
   const editing = mode === "edit";
 
   return (
-    <div className="st-canvas-scroll">
+    // biome-ignore lint/a11y/useKeyWithClickEvents: the hierarchy's first line does the same by key.
+    // biome-ignore lint/a11y/noStaticElementInteractions: only the empty room around the screen.
+    <div className="st-canvas-scroll" onClick={(event) => selectNone(event, studio)}>
       <Caption screen={screen} editing={editing} />
       <div
         ref={frame}

@@ -147,7 +147,7 @@ export function* walk(nodes: readonly StudioNode[]): Generator<StudioNode> {
   }
 }
 
-export function findNode(project: StudioProject, id: string): StudioNode | undefined {
+export function findNode(project: StudioProject, id: string | undefined): StudioNode | undefined {
   const all = project.screens.flatMap((screen) => [...walk(screen.nodes)]);
   return all.find((node) => node.id === id);
 }
