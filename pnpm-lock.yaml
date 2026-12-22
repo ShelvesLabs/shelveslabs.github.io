@@ -185,8 +185,8 @@ importers:
         specifier: 7.1.10
         version: 7.1.10(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.4(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
       '@shelveslabs/ui':
-        specifier: 1.0.0-beta.3
-        version: 1.0.0-beta.3(react@19.3.1)
+        specifier: 1.0.0
+        version: 1.0.0(react@19.3.1)
       astro:
         specifier: 7.5.2
         version: 7.5.2(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
@@ -1132,8 +1132,8 @@ packages:
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
 
-  '@shelveslabs/ui@1.0.0-beta.3':
-    resolution: {integrity: sha512-ODpMJP2BPkBnB6TMN0Qz0696ddMTXGs3sAFjnPxKwmXjmksPFL3rEy9HcuKy9tG2YIIxyG/k4rxiJFimz95AVg==}
+  '@shelveslabs/ui@1.0.0':
+    resolution: {integrity: sha512-SoSGBaN+idR+IIxioJEvWwEKE1T7Q/3zuKuNELHYXDsUpLsHWQgFKryNr1Kh67hMRoOYAygTiA23NetS4UwNyw==}
     engines: {node: '>=26'}
     peerDependencies:
       react: '>=18'
@@ -3015,7 +3015,7 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.2': {}
 
-  '@shelveslabs/ui@1.0.0-beta.3(react@19.3.1)':
+  '@shelveslabs/ui@1.0.0(react@19.3.1)':
     optionalDependencies:
       react: 19.3.1
 

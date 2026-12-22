@@ -20,7 +20,7 @@ const { title, description, section, current, inArea = false, edit } = Astro.pro
 ---
 
 <Base title={title} description={description} bodyClass="page-docs" section={section.id}>
-  <div class="banner" role="status"><div class="wrap">{section.banner}</div></div>
+  {section.banner && <div class="banner" role="status"><div class="wrap">{section.banner}</div></div>}
   <div class="wrap docs">
     <Sidebar section={section} current={current} inArea={inArea}>
       <slot name="sidebar" />

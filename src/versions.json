@@ -1,6 +1,6 @@
 {
   "@deck-shelves/api": "5.0.0",
-  "@shelveslabs/data": "0.1.0",
-  "@deck-shelves/core": "0.2.2",
-  "@shelveslabs/quicklayer-core": "0.2.1"
+  "@shelveslabs/data": "0.1.1",
+  "@deck-shelves/core": "0.2.4",
+  "@shelveslabs/quicklayer-core": "0.2.3"
 }

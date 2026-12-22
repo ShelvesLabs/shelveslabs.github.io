@@ -13,7 +13,8 @@ export interface Section {
   /** The folder its pages sit under, when it is not the id: a section can own a subfolder. */
   folder?: string;
   label: string;
-  banner: string;
+  /** A line above every page of the section, when there is something to know first. */
+  banner?: string;
   groups: NavGroup[];
 }
 
@@ -63,8 +64,6 @@ const SECTIONS: Section[] = [
   {
     id: "packages",
     label: "Packages",
-    banner:
-      "Pre-release: the UI library is in beta and installs from the next tag; the other packages are stable.",
     groups: [
       {
         title: "Packages",
@@ -86,8 +85,6 @@ const SECTIONS: Section[] = [
     id: "ui",
     folder: "packages/ui",
     label: "UI library",
-    banner:
-      "Pre-release: @shelveslabs/ui is in beta and installs from the next tag; the guides follow the published version.",
     groups: [
       {
         title: "UI library",

@@ -13,7 +13,7 @@ import { checkProject, loadProject, parseProject, serializeProject } from "./loa
 import { pathCode, resolve } from "./paths.ts";
 import { emptyNode, findNode, PROJECT_VERSION, walk } from "./project.ts";
 
-const UI = "1.0.0-beta.3";
+const UI = "1.0.0";
 const ids = (nodes: readonly { id: string }[]) => nodes.map((n) => n.id);
 const firstScreen = (p: ReturnType<typeof renameDialog>) => p.screens[0]?.nodes ?? [];
 

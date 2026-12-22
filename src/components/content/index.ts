@@ -8,6 +8,7 @@ import Cards from "./Cards.astro";
 import Hero from "./Hero.astro";
 import ReleaseNote from "./ReleaseNote.astro";
 import Status from "./Status.astro";
+import Version from "./Version.astro";
 
 export const contentComponents = {
   Badge,
@@ -19,4 +20,5 @@ export const contentComponents = {
   Hero,
   ReleaseNote,
   Status,
+  Version,
 };
