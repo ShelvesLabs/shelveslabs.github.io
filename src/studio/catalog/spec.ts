@@ -71,7 +71,7 @@ export interface SlotSpec<P> {
   required?: boolean;
 }
 
-export type Category = "Structure" | "Rows" | "Controls" | "Feedback";
+export type Category = "Structure" | "Rows" | "Controls" | "Feedback" | "Lists and media";
 
 export interface ComponentSpec<C> {
   /** The exported name, as the import writes it. */
@@ -80,6 +80,8 @@ export interface ComponentSpec<C> {
   entry: "@shelveslabs/ui";
   component: C;
   category: Category;
+  /** Holds others, as the structure pieces do: what is added while it is selected goes into it. */
+  container?: boolean;
   /** One line on what it is for. */
   summary: string;
   props: PropSpecs<PropsOf<C>>;
@@ -111,6 +113,7 @@ export interface CatalogEntry {
   // biome-ignore lint/suspicious/noExplicitAny: the canvas passes props it has checked against the spec.
   component: JSXElementConstructor<any>;
   category: Category;
+  container?: boolean;
   summary: string;
   props: Record<
     string,

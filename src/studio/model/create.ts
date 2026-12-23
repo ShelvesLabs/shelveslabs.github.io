@@ -32,11 +32,13 @@ export function createNode(
 }
 
 /**
- * The slot a new node goes into while `parent` is selected: a structure piece takes it in, and a
- * row that can hold others does not, so that rows added in turn come one under the other.
+ * The slot a new node goes into while `parent` is selected: a structure piece, a grid or a shelf
+ * takes it in, and a row that can hold others does not, so that rows added in turn come one under
+ * the other.
  */
 function slotFor(parent: CatalogEntry | undefined): string | undefined {
-  return parent?.category === "Structure" ? parent.slots[0]?.name : undefined;
+  const holds = parent?.container || parent?.category === "Structure";
+  return holds ? parent.slots[0]?.name : undefined;
 }
 
 const END = Number.POSITIVE_INFINITY;

@@ -10,6 +10,7 @@ import { createNode } from "../model/create.ts";
 import { insertNode } from "../model/edit.ts";
 import { checkProject } from "../model/load.ts";
 import { blankProject, emptyNode, type StudioNode, type StudioProject } from "../model/project.ts";
+import { covers } from "../render/covers.fixture.ts";
 import { exportProject, screenComponents, slug } from "./generate.ts";
 import { exportVersions, UI_VERSION } from "./versions.ts";
 
@@ -62,6 +63,16 @@ describe("export", () => {
     expect(state).toContain('export type ScreenId = "main" | "details" | "about";');
   });
 
+  it("writes a card per item inside a shelf, and takes the place of the one in focus", () => {
+    const main = file(exportProject(covers(UI_VERSION), versions), "src/screens/MainScreen.tsx");
+    expect(main).toContain(`
+      <ShShelf label="Games" itemHeight={180} onItemFocus={(value) => set("place", value)}>
+        {data.games.map((game) => (
+          <ShMediaCard
+            key={game.id}`);
+    expect(main).toMatch(/<ShTileGrid>\s+\{data\.games\.map/);
+  });
+
   it("writes slots as props and button text as children", () => {
     const main = file(
       exportProject(renameDialog(UI_VERSION), versions),
@@ -106,6 +117,7 @@ describe("export", () => {
     rmSync(root, { recursive: true, force: true });
     const projects = [
       ...EXAMPLES.map((example) => example.make(UI_VERSION)),
+      covers(UI_VERSION),
       unevenData(),
       everyPiece(),
     ];
@@ -129,9 +141,11 @@ function everyPiece(): StudioProject {
   const start: StudioProject = { ...blank, tokens: { "--sh-accent": "#8f6bff" } };
   return CATALOG.reduce((project, entry) => {
     const made = createNode(entry, project);
-    const back: StudioNode["events"] =
-      "onBack" in entry.props ? { onBack: [{ do: "go", screen: "main" }] } : {};
-    const node = { ...made.node, events: { ...made.node.events, ...back } };
+    const needed = Object.values(entry.props).flatMap(({ needs }) => needs ?? []);
+    const more: StudioNode["events"] = Object.fromEntries(
+      needed.map((name) => [name, [{ do: "go", screen: "main" }]]),
+    );
+    const node = { ...made.node, events: { ...made.node.events, ...more } };
     return insertNode(made.project, { screen: "main", slot: "children", index: 999 }, node);
   }, start);
 }

@@ -16,6 +16,7 @@ import {
   ShIndent,
   ShItemCard,
   ShKeyValue,
+  ShMediaCard,
   ShModal,
   ShNavRow,
   ShNumberField,
@@ -28,6 +29,7 @@ import {
   ShSearchField,
   ShSection,
   ShSegmented,
+  ShShelf,
   ShSkeleton,
   ShSliderRow,
   ShSpinner,
@@ -36,6 +38,8 @@ import {
   ShTextBlock,
   ShTextField,
   ShTickRow,
+  ShTile,
+  ShTileGrid,
   ShToggleRow,
   ShValueRow,
 } from "@shelveslabs/ui";
@@ -675,9 +679,104 @@ export const CATALOG: readonly CatalogEntry[] = [
     },
     seed: { props: { kind: lit("verified"), label: lit("Verified") } },
   }),
+
+  // Lists and media
+  defineComponent({
+    name: "ShTileGrid",
+    entry: "@shelveslabs/ui",
+    component: ShTileGrid,
+    category: "Lists and media",
+    container: true,
+    summary: "Tiles or cards in as many columns as the width allows.",
+    props: {
+      label: { label: "Accessible name", kind: "text" },
+      minWidth: { label: "Narrowest column, in px", kind: "number", min: 60, step: 10 },
+    },
+    slots: [{ name: "children", label: "Tiles" }],
+    seed: { props: { label: lit("Choices") } },
+  }),
+  defineComponent({
+    name: "ShTile",
+    entry: "@shelveslabs/ui",
+    component: ShTile,
+    category: "Lists and media",
+    summary: "A choice in a grid: art or an icon, a title and a line under it.",
+    props: {
+      title: { label: "Title", kind: "text", required: true },
+      description: { label: "Description", kind: "text" },
+      art: { label: "Art: a CSS gradient or url(…)", kind: "text" },
+      icon: { label: "Icon", kind: "icon" },
+      iconBg: { label: "Icon background: a CSS color or gradient", kind: "text" },
+      layout: { label: "Layout", kind: "enum", values: ["card", "row"] },
+      selected: { label: "Selected", kind: "bool" },
+      disabled: { label: "Disabled", kind: "bool" },
+      onActivate: { label: "On activate", kind: "event" },
+    },
+    slots: [{ name: "tag", label: "Tag" }],
+    seed: {
+      props: { title: lit("Tile"), art: lit("linear-gradient(135deg, #2f5d8a, #1b2a41)") },
+    },
+  }),
+  defineComponent({
+    name: "ShShelf",
+    entry: "@shelveslabs/ui",
+    component: ShShelf,
+    category: "Lists and media",
+    container: true,
+    summary: "Cards or tiles in one line that scrolls sideways.",
+    props: {
+      label: { label: "Accessible name", kind: "text" },
+      itemHeight: { label: "Height of the cards, in px", kind: "number", min: 60, step: 10 },
+      backdrop: { label: "Art behind: a CSS gradient or url(…)", kind: "text" },
+      onItemFocus: {
+        label: "On item focus (its place, from 0)",
+        kind: "value-event",
+        gives: "number",
+      },
+    },
+    slots: [{ name: "children", label: "Items" }],
+    seed: { props: { label: lit("Shelf"), itemHeight: lit(180) } },
+  }),
+  defineComponent({
+    name: "ShMediaCard",
+    entry: "@shelveslabs/ui",
+    component: ShMediaCard,
+    category: "Lists and media",
+    summary: "Art with its text, as a cover, a square, a wide card or a featured one.",
+    props: {
+      title: { label: "Title", kind: "text", required: true },
+      art: { label: "Address of the art", kind: "text" },
+      fill: { label: "Without art: a CSS color or gradient", kind: "text" },
+      size: { label: "Size", kind: "enum", values: ["cover", "square", "wide", "featured"] },
+      titleBelow: { label: "Title under the art", kind: "bool" },
+      caption: { label: "Line under the art", kind: "text" },
+      description: { label: "Description", kind: "text" },
+      icon: { label: "Icon over the art", kind: "icon" },
+      width: { label: "Width outside a shelf, in px", kind: "number", min: 60, step: 10 },
+      label: { label: "Accessible name", kind: "text" },
+      onActivate: { label: "On activate", kind: "event" },
+      onSecondary: { label: "On X", kind: "event" },
+      secondaryLabel: { label: "Hint for X", kind: "text", needs: "onSecondary" },
+      onOptions: { label: "On Y", kind: "event" },
+      optionsLabel: { label: "Hint for Y", kind: "text", needs: "onOptions" },
+    },
+    slots: [
+      { name: "badges", label: "Badges over the art" },
+      { name: "tags", label: "Tags" },
+    ],
+    seed: {
+      props: { title: lit("Card"), fill: lit("linear-gradient(160deg, #6a4c93, #2b2140)") },
+    },
+  }),
 ];
 
-export const CATEGORIES: readonly Category[] = ["Structure", "Rows", "Controls", "Feedback"];
+export const CATEGORIES: readonly Category[] = [
+  "Structure",
+  "Rows",
+  "Controls",
+  "Feedback",
+  "Lists and media",
+];
 
 const BY_NAME = new Map(CATALOG.map((entry) => [entry.name, entry]));
 

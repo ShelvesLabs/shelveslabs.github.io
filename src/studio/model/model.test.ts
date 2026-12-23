@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXAMPLES, quickSettings, renameDialog } from "../examples/examples.ts";
+import { covers } from "../render/covers.fixture.ts";
 import {
   duplicateNode,
   indentNode,
@@ -170,6 +171,14 @@ describe("where a new component goes", () => {
       slot: "children",
       index: end,
     });
+  });
+
+  it("goes into a shelf or a grid, and after a card", () => {
+    const shelves = covers(UI);
+    const place = (node: string) => placeForNew(shelves, "main", { node });
+    expect(place("shelf")).toMatchObject({ parent: "shelf", slot: "children" });
+    expect(place("grid")).toMatchObject({ parent: "grid", slot: "children" });
+    expect(place("shelf-card")).toMatchObject({ parent: "shelf", index: 1 });
   });
 
   it("goes to the selected slot", () => {
