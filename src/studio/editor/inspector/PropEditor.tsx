@@ -1,11 +1,12 @@
 // One prop of the selected node: where its value comes from (written here, the test data or the
 // state) and the value itself.
 import type { ReactNode } from "react";
-import { ICONS } from "../../catalog/catalog.ts";
+import { catalogEntry, ICONS } from "../../catalog/catalog.ts";
 import { VALUE_TYPE } from "../../catalog/spec.ts";
 import type { Items } from "../../model/paths.ts";
 import { updateNode } from "../../model/edit.ts";
 import type { PropValue, StudioNode, StudioProject } from "../../model/project.ts";
+import { startAmong } from "../../model/state.ts";
 import { Segments } from "../Segments.tsx";
 import type { Studio } from "../store.ts";
 import { Field, LiteralEditor, type Spec } from "./fields.tsx";
@@ -163,13 +164,25 @@ function startOf(
   return starts[source]();
 }
 
+/** The values a list of options offers, and the state that holds the chosen one. */
+function choiceOf(node: StudioNode, name: string, next: PropValue | undefined) {
+  const controlled = catalogEntry(node.type)?.controlled;
+  const chosen = controlled && node.props[controlled.value];
+  const key = catalogEntry(node.type)?.props[name]?.keys?.[0];
+  if (!key || !next || !("lit" in next) || !chosen || !("state" in chosen)) return undefined;
+  const items = Array.isArray(next.lit) ? (next.lit as Record<string, string>[]) : [];
+  return { state: chosen.state, options: items.map((item) => item[key] ?? "") };
+}
+
 function setProp(studio: Studio, node: StudioNode, name: string, next: PropValue | undefined) {
-  studio.change((p) =>
-    updateNode(p, node.id, (n) => {
+  const choice = choiceOf(node, name, next);
+  studio.change((p) => {
+    const changed = updateNode(p, node.id, (n) => {
       const { [name]: _old, ...props } = n.props;
       return { ...n, props: next === undefined ? props : { ...props, [name]: next } };
-    }),
-  );
+    });
+    return choice ? startAmong(changed, choice.state, choice.options) : changed;
+  });
 }
 
 function SourceChoice({

@@ -2,8 +2,9 @@
 // controlled piece such as a toggle, a state value of its own wired to it.
 import { catalogEntry } from "../catalog/catalog.ts";
 import type { CatalogEntry } from "../catalog/spec.ts";
-import { freeStateKey, locate, type Place } from "./edit.ts";
+import { locate, type Place } from "./edit.ts";
 import { findNode, newId, type StudioNode, type StudioProject } from "./project.ts";
+import { freeStateKey } from "./state.ts";
 
 export function createNode(
   entry: CatalogEntry,

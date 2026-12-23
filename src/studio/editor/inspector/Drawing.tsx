@@ -1,5 +1,5 @@
 // When the selected node is drawn, and whether it is drawn once for each item of a list.
-import { freeName, updateNode } from "../../model/edit.ts";
+import { updateNode } from "../../model/edit.ts";
 import {
   type Condition,
   itemNameFits,
@@ -9,6 +9,7 @@ import {
   type StudioNode,
   type StudioProject,
 } from "../../model/project.ts";
+import { freeName } from "../../model/state.ts";
 import type { Studio } from "../store.ts";
 import { Field, LazyText } from "./fields.tsx";
 import { itemsOf, listPathsFor, pathsFor, pathsIn, stateKeysOf } from "./scope.ts";

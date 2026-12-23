@@ -2,8 +2,9 @@
 // data or the state), its events, when it is drawn and whether it repeats over a list.
 import { catalogEntry } from "../catalog/catalog.ts";
 import type { CatalogEntry } from "../catalog/spec.ts";
-import { freeStateKey, updateNode } from "../model/edit.ts";
+import { updateNode } from "../model/edit.ts";
 import { findNode, type StudioNode, type StudioProject, walk } from "../model/project.ts";
+import { freeStateKey } from "../model/state.ts";
 import { ConditionEditor, RepeatEditor } from "./inspector/Drawing.tsx";
 import { ButtonPropEditor, EventEditor } from "./inspector/Events.tsx";
 import type { Spec } from "./inspector/fields.tsx";

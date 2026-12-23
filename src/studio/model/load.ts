@@ -343,23 +343,3 @@ export function serializeProject(
   };
   return { text: `${JSON.stringify(saved, null, 2)}\n`, project: saved };
 }
-
-/** Every state key a node reads or changes. */
-function stateKeysIn(node: StudioNode): string[] {
-  const runs = [
-    ...Object.values(node.events),
-    ...Object.values(node.actions ?? {}).map((b) => b.run),
-  ];
-  const sources = [
-    ...Object.values(node.props),
-    node.when?.source,
-    node.when?.against,
-    ...runs.flat(),
-  ];
-  return sources.flatMap((source) => (source && "state" in source ? [source.state] : []));
-}
-
-/** Nodes that read or change a state key: so that the Studio can warn before a key is removed. */
-export function nodesReadingState(nodes: readonly StudioNode[], key: string): StudioNode[] {
-  return [...walk(nodes)].filter((node) => stateKeysIn(node).includes(key));
-}

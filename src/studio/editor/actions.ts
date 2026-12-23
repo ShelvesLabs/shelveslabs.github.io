@@ -4,6 +4,8 @@ import { slug } from "../export/generate.ts";
 import { createNode, placeForNew } from "../model/create.ts";
 import { duplicateNode, insertNode, removeNode } from "../model/edit.ts";
 import { parseProject, serializeProject } from "../model/load.ts";
+import { findNode } from "../model/project.ts";
+import { dropOwnState } from "../model/state.ts";
 import { download } from "./ExportDialog.tsx";
 import type { Restored } from "./kept.ts";
 import type { Studio } from "./store.ts";
@@ -28,7 +30,10 @@ export function duplicateSelected(studio: Studio) {
 export function deleteSelected(studio: Studio) {
   const id = studio.selected;
   if (!id) return;
-  studio.change((p) => removeNode(p, id));
+  studio.change((p) => {
+    const gone = findNode(p, id);
+    return gone ? dropOwnState(removeNode(p, id), gone) : p;
+  });
   studio.select(undefined);
 }
 

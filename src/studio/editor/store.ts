@@ -1,6 +1,6 @@
 // The editor's state: the project with its undo history, what is selected and how the canvas
 // draws. The project is the only thing saved; the rest belongs to this session in the browser.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Selection } from "../model/create.ts";
 import type { StudioProject } from "../model/project.ts";
 import { applyActions, initialState, type StateValues } from "../render/render.ts";
@@ -10,10 +10,13 @@ const HISTORY_LIMIT = 100;
 
 export type Mode = "edit" | "interact";
 
-/** The preview's current values, for the keys the project still has with the same type. */
-function keepValues(current: StateValues, fresh: StateValues): StateValues {
+/**
+ * The preview's current values, for the keys the project still has with the same type; one whose
+ * first value changed starts from the new one.
+ */
+function keepValues(current: StateValues, before: StateValues, fresh: StateValues): StateValues {
   const kept = Object.entries(current).filter(
-    ([key, value]) => key in fresh && typeof value === typeof fresh[key],
+    ([key, value]) => typeof value === typeof fresh[key] && before[key] === fresh[key],
   );
   return { ...fresh, ...Object.fromEntries(kept) };
 }
@@ -66,8 +69,12 @@ export function useStudio() {
   }, [project]);
 
   // A state value added or removed in the project shows in the preview at once.
+  const before = useRef(initialState(project));
   useEffect(() => {
-    setValues((current) => keepValues(current, initialState(project)));
+    const fresh = initialState(project);
+    const last = before.current;
+    before.current = fresh;
+    setValues((current) => keepValues(current, last, fresh));
   }, [project]);
 
   useEffect(() => {

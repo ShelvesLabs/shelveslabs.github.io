@@ -1,19 +1,22 @@
 // The project's screens: their names, where each is drawn, which comes first; and the display
 // settings every screen shares.
 import { useState } from "react";
-import { IDENTIFIER, type ScreenSurface, type StudioProject } from "../model/project.ts";
+import { pascalCase } from "../export/generate.ts";
+import type { ScreenSurface, StudioProject } from "../model/project.ts";
+import { freeName } from "../model/state.ts";
 import { SURFACE_LABELS } from "./Canvas.tsx";
 import { ColorsPanel } from "./ColorsPanel.tsx";
 import { ConfirmButton } from "./ConfirmButton.tsx";
+import { Field, LazyText } from "./inspector/fields.tsx";
 import type { Studio } from "./store.ts";
 
 const SURFACES = Object.keys(SURFACE_LABELS) as ScreenSurface[];
 
-function freeScreenId(project: StudioProject, base: string): string {
-  const clean = base.replace(/[^A-Za-z0-9_]/g, "").replace(/^[0-9]+/, "") || "screen";
-  const id = clean[0]?.toLowerCase() + clean.slice(1);
-  if (!project.screens.some((s) => s.id === id)) return id;
-  for (let n = 2; ; n++) if (!project.screens.some((s) => s.id === `${id}${n}`)) return `${id}${n}`;
+/** `Delete everything` gives `deleteEverything`, numbered when another screen has it. */
+function freeScreenId(project: StudioProject, name: string): string {
+  const words = pascalCase(name) || "Screen";
+  const taken = Object.fromEntries(project.screens.map((screen) => [screen.id, true]));
+  return freeName((words[0] ?? "").toLowerCase() + words.slice(1), taken);
 }
 
 export function ScreensPanel({ studio }: { studio: Studio }) {
@@ -43,11 +46,10 @@ export function ScreensPanel({ studio }: { studio: Studio }) {
             {project.screens.map((screen) => (
               <tr key={screen.id} aria-current={screen.id === studio.screen || undefined}>
                 <td>
-                  <input
-                    className="st-input"
-                    aria-label="Screen name"
+                  <LazyText
+                    label="Screen name"
                     value={screen.name}
-                    onChange={(e) => update(screen.id, { name: e.target.value })}
+                    onCommit={(name) => update(screen.id, { name })}
                   />
                   <code className="st-prop-name">{screen.id}</code>
                 </td>
@@ -122,7 +124,6 @@ export function ScreensPanel({ studio }: { studio: Studio }) {
             disabled={!name.trim()}
             onClick={() => {
               const id = freeScreenId(project, name);
-              if (!IDENTIFIER.test(id)) return;
               studio.change((p) => ({
                 ...p,
                 screens: [...p.screens, { id, name: name.trim(), surface: "page", nodes: [] }],
@@ -137,14 +138,13 @@ export function ScreensPanel({ studio }: { studio: Studio }) {
       </section>
       <section className="st-data">
         <h3>Project</h3>
-        <label className="st-field">
-          <span className="st-field-label">Name</span>
-          <input
-            className="st-input"
+        <Field label="Name">
+          <LazyText
+            label="Project name"
             value={project.name}
-            onChange={(e) => studio.change((p) => ({ ...p, name: e.target.value }))}
+            onCommit={(next) => studio.change((p) => ({ ...p, name: next }))}
           />
-        </label>
+        </Field>
         <p className="st-hint">
           Made with <code>@shelveslabs/ui</code> {project.ui}, format {project.version}, revision{" "}
           {project.revision}

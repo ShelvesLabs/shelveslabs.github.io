@@ -167,11 +167,13 @@ export const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 
 /** Names the exported screens use themselves, and the words TypeScript keeps. */
 const TAKEN = new Set(
-  (
-    "data state set go value index await break case catch class const continue debugger default delete do else " +
-    "enum export extends false finally for function if implements import in instanceof interface let new null " +
-    "package private protected public return static super switch this throw true try typeof var void while with yield"
-  ).split(" "),
+  [
+    "data state set go value index",
+    "await break case catch class const continue debugger default delete do else enum export",
+    "extends false finally for function if implements import in instanceof interface let new null",
+    "package private protected public return static super switch this throw true try typeof var",
+    "void while with yield",
+  ].flatMap((line) => line.split(" ")),
 );
 
 /** Whether a repeated item can take the name in the exported code. */

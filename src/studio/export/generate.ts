@@ -14,7 +14,7 @@ import {
   type ValueType,
   valuesAt,
 } from "../model/paths.ts";
-import { freeName } from "../model/edit.ts";
+import { freeName } from "../model/state.ts";
 import { testDataFields } from "./data-type.ts";
 import type { ExportVersions } from "./versions.ts";
 import type {
@@ -54,7 +54,7 @@ export function slug(name: string): string {
 }
 
 /** `game details` as `GameDetails`, without accents; empty when no letter comes first. */
-function pascalCase(name: string): string {
+export function pascalCase(name: string): string {
   const words = unaccented(name).match(/[A-Za-z0-9]+/g) ?? [];
   const joined = words.map((word) => word[0]?.toUpperCase() + word.slice(1)).join("");
   return /^[A-Za-z]/.test(joined) ? joined : "";
@@ -83,10 +83,16 @@ function literalCode(value: Literal | undefined): string {
   return JSON.stringify(value ?? null);
 }
 
+/** A list on one line, or an item per line when it would be long. */
+function listOf(items: string[]): string {
+  const line = `[${items.join(", ")}]`;
+  return line.length <= 80 ? line : `[\n${items.map((item) => `  ${item},`).join("\n")}\n]`;
+}
+
 /** A value as people write it in TypeScript: `{ value: "list", label: "List" }`. */
 function objectCode(value: Literal): string {
   if (value === null || typeof value !== "object") return literalCode(value);
-  if (Array.isArray(value)) return `[${(value as readonly Literal[]).map(objectCode).join(", ")}]`;
+  if (Array.isArray(value)) return listOf((value as readonly Literal[]).map(objectCode));
   const fields = Object.entries(value as { [key: string]: Literal }).map(
     ([key, inner]) =>
       `${/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(key) ? key : JSON.stringify(key)}: ${objectCode(inner)}`,
@@ -225,29 +231,31 @@ function handlerCode(actions: readonly Action[], withValue: boolean, ctx: Ctx): 
   return `${params} => {\n${body.map((line) => `  ${line};`).join("\n")}\n}`;
 }
 
-/** What a test compares with, as text: written in the project or read. */
-function expectedText({ against, value }: Condition, ctx: Ctx): string {
-  if (against) return textCode(sourceCode(against, ctx));
-  return JSON.stringify(String(value ?? ""));
+/** The read as text, with the brackets it needs beside another operator. */
+function textCode(read: Read): string {
+  const code = typedCode(read, "string");
+  return code === `${read.code} ?? ""` ? `(${code})` : code;
 }
 
-const textCode = (read: Read) => typedCode(read, "string");
-
-/** Lower case, with the brackets a converted text needs. */
-const lowerCode = (code: string) => `${code.includes(" ?? ") ? `(${code})` : code}.toLowerCase()`;
+/** What a condition compares with: read from the state or the data, or written in the project. */
+function comparedWith({ against, value }: Condition, ctx: Ctx): Read {
+  return against ? sourceCode(against, ctx) : { code: literalCode(value), values: [value] };
+}
 
 /** `===` on the values as they are when both sides are of one type, else on their text. */
 function equalsCode(read: Read, condition: Condition, ctx: Ctx): string {
-  const { against, value } = condition;
-  const other = against ? sourceCode(against, ctx) : { code: literalCode(value), values: [value] };
+  const other = comparedWith(condition, ctx);
   const types = new Set([...read.values, ...other.values].map((each) => typeof each));
   if (types.size === 1 && !types.has("object")) return `${read.code} === ${other.code}`;
-  return `${textSide(read)} === ${against ? textSide(other) : expectedText(condition, ctx)}`;
+  return `${textCode(read)} === ${textCode(other)}`;
 }
 
-function textSide(read: Read): string {
-  const code = textCode(read);
-  return code.includes(" ?? ") && !code.startsWith("String(") ? `(${code})` : code;
+/** Whether the text holds the other one, in any case. */
+function containsCode(read: Read, condition: Condition, ctx: Ctx): string {
+  const part = condition.against
+    ? `${textCode(comparedWith(condition, ctx))}.toLowerCase()`
+    : JSON.stringify(String(condition.value ?? "").toLowerCase());
+  return `${textCode(read)}.toLowerCase().includes(${part})`;
 }
 
 /** The checks for a value that is not a list: a text is empty when "", others when missing. */
@@ -260,13 +268,7 @@ const PLAIN_TESTS: Record<
   empty: (read) => (holdsText(read) ? `!${read.code}` : `${read.code} == null`),
   "not-empty": (read) => (holdsText(read) ? `Boolean(${read.code})` : `${read.code} != null`),
   equals: equalsCode,
-  contains: (read, condition, ctx) => {
-    const { against, value } = condition;
-    const part = against
-      ? lowerCode(expectedText(condition, ctx))
-      : JSON.stringify(String(value ?? "").toLowerCase());
-    return `${lowerCode(textCode(read))}.includes(${part})`;
-  },
+  contains: containsCode,
 };
 
 const holdsText = (read: Read) => read.values.some((value) => typeof value === "string");
