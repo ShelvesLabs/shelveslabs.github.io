@@ -107,6 +107,12 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 
 .st-preview-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 14px; border-bottom: 1px solid #222a35; }
 .st-canvas-scroll { flex: 1; overflow: auto; padding: 16px 24px 32px; background: radial-gradient(circle at 1px 1px, #1a212c 1px, transparent 0) 0 0 / 16px 16px; }
+/* The gutter stays, so that a scroll bar that comes or goes does not change the scale. */
+.st-canvas-scroll[data-fit] { scrollbar-gutter: stable; }
+/* The room beside the frame still belongs to the canvas: a click there selects the screen. */
+.st-around { width: max-content; min-width: 100%; pointer-events: none; }
+.st-canvas-scroll[data-fit] .st-around { width: auto; }
+.st-around > .st-frame { pointer-events: auto; transform-origin: 0 0; }
 .st-caption { margin: 0 0 8px; color: #7d8a98; font-size: 12px; }
 .st-center-note { padding: 6px 14px 10px; }
 

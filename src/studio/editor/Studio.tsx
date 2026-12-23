@@ -236,6 +236,14 @@ function PreviewBar({ studio }: { studio: StudioState }) {
         />{" "}
         Empty lists
       </label>
+      <label className="st-check">
+        <input
+          type="checkbox"
+          checked={studio.fit}
+          onChange={(e) => studio.setFit(e.target.checked)}
+        />{" "}
+        Fit to window
+      </label>
     </div>
   );
 }

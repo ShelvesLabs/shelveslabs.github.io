@@ -54,6 +54,7 @@ export function useStudio() {
   const [mode, setMode] = useState<Mode>("edit");
   const [showFocus, setShowFocus] = useState(false);
   const [emptyLists, setEmptyLists] = useState(false);
+  const [fit, setFit] = useState(false);
   const [values, setValues] = useState<StateValues>(() => initialState(project));
 
   const select = useCallback((node?: string, slot?: string) => setSelection({ node, slot }), []);
@@ -142,6 +143,8 @@ export function useStudio() {
       setShowFocus,
       emptyLists,
       setEmptyLists,
+      fit,
+      setFit,
       values,
       setValues,
       resetValues: () => setValues(initialState(project)),
@@ -163,6 +166,7 @@ export function useStudio() {
       mode,
       showFocus,
       emptyLists,
+      fit,
       values,
       run,
     ],

@@ -13,6 +13,7 @@ import {
 import { SURFACE_FRAME } from "../export/generate.ts";
 import type { Screen } from "../model/project.ts";
 import { drawScreen, withEmptyLists } from "../render/render.ts";
+import { useFit } from "./fit.ts";
 import type { Studio } from "./store.ts";
 
 /** Marks a drawn node for the editor. It adds no element, so the library's own layout stays. */
@@ -51,12 +52,17 @@ interface Box {
   height: number;
 }
 
-/** Where each element sits in the frame. */
-function boxesOf(root: HTMLElement, els: HTMLElement[]): Box[] {
+/** Where each element sits in the frame, in the frame's own pixels whatever its scale. */
+function boxesOf(root: HTMLElement, els: HTMLElement[], scale: number): Box[] {
   const base = root.getBoundingClientRect();
   return els.map((el) => {
     const r = el.getBoundingClientRect();
-    return { left: r.left - base.left, top: r.top - base.top, width: r.width, height: r.height };
+    return {
+      left: (r.left - base.left) / scale,
+      top: (r.top - base.top) / scale,
+      width: r.width / scale,
+      height: r.height / scale,
+    };
   });
 }
 
@@ -77,14 +83,17 @@ function clearFocus(root: HTMLElement) {
 
 const sameBoxes = (a: Box[], b: Box[]) => JSON.stringify(a) === JSON.stringify(b);
 
-function Caption({ screen, editing }: { screen: Screen; editing: boolean }) {
+/** " at 77%", when the screen is drawn smaller than it is. */
+const scaleNote = (scale: number) => (scale < 1 ? ` at ${Math.floor(scale * 100)}%` : "");
+
+function Caption({ screen, editing, scale }: { screen: Screen; editing: boolean; scale: number }) {
   const { width } = SURFACE_FRAME[screen.surface];
   const hint = editing
     ? "click a piece to select it"
     : "the pieces work; state changes show on the Data tab";
   return (
     <p className="st-caption">
-      {screen.name} · {SURFACE_LABELS[screen.surface]}, {width} px · {hint}
+      {screen.name} · {SURFACE_LABELS[screen.surface]}, {width} px{scaleNote(scale)} · {hint}
     </p>
   );
 }
@@ -138,13 +147,17 @@ function markSelection(root: HTMLElement, id: string | undefined, focus: boolean
 }
 
 /** The outline of the selection, and the library's focus look on it when asked. */
-function useSelection(frame: RefObject<HTMLDivElement | null>, studio: Studio): Box[] {
+function useSelection(
+  frame: RefObject<HTMLDivElement | null>,
+  studio: Studio,
+  scale: number,
+): Box[] {
   const [boxes, setBoxes] = useState<Box[]>([]);
   useLayoutEffect(() => {
     const root = frame.current;
     if (!root) return;
     const els = markSelection(root, studio.selected, studio.showFocus);
-    const next = boxesOf(root, els);
+    const next = boxesOf(root, els, scale);
     setBoxes((current) => (sameBoxes(current, next) ? current : next));
   });
   return boxes;
@@ -173,7 +186,9 @@ export function Canvas({ studio }: { studio: Studio }) {
 
 function ScreenCanvas({ studio, screen }: { studio: Studio; screen: Screen }) {
   const frame = useRef<HTMLDivElement>(null);
-  const boxes = useSelection(frame, studio);
+  const around = useRef<HTMLDivElement>(null);
+  const { scale, height } = useFit(studio.fit, around, frame);
+  const boxes = useSelection(frame, studio, scale);
   const { project, mode } = studio;
   const { library, width } = SURFACE_FRAME[screen.surface];
   const editing = mode === "edit";
@@ -181,26 +196,32 @@ function ScreenCanvas({ studio, screen }: { studio: Studio; screen: Screen }) {
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: the hierarchy's first line does the same by key.
     // biome-ignore lint/a11y/noStaticElementInteractions: only the empty room around the screen.
-    <div className="st-canvas-scroll" onClick={(event) => selectNone(event, studio)}>
-      <Caption screen={screen} editing={editing} />
-      <div
-        ref={frame}
-        className="st-frame"
-        data-surface={screen.surface}
-        data-mode={mode}
-        style={{ width }}
-        onClickCapture={editing ? (event) => selectUnder(event, studio) : undefined}
-      >
-        <ShProvider
-          pluginId="ui-studio"
-          surface={library}
-          style={project.tokens as CSSProperties}
-          {...project.display}
+    <div
+      className="st-canvas-scroll"
+      data-fit={studio.fit || undefined}
+      onClick={(event) => selectNone(event, studio)}
+    >
+      <Caption screen={screen} editing={editing} scale={scale} />
+      <div ref={around} className="st-around" style={{ height }}>
+        <div
+          ref={frame}
+          className="st-frame"
+          data-surface={screen.surface}
+          data-mode={mode}
+          style={{ width, transform: scale < 1 ? `scale(${scale})` : undefined }}
+          onClickCapture={editing ? (event) => selectUnder(event, studio) : undefined}
         >
-          <ShErrorGuard title="This screen did not draw">{drawn(studio)}</ShErrorGuard>
-        </ShProvider>
-        <EmptyNote screen={screen} hidden={editing && hides(studio, boxes)} />
-        <Outlines boxes={editing ? boxes : []} />
+          <ShProvider
+            pluginId="ui-studio"
+            surface={library}
+            style={project.tokens as CSSProperties}
+            {...project.display}
+          >
+            <ShErrorGuard title="This screen did not draw">{drawn(studio)}</ShErrorGuard>
+          </ShProvider>
+          <EmptyNote screen={screen} hidden={editing && hides(studio, boxes)} />
+          <Outlines boxes={editing ? boxes : []} />
+        </div>
       </div>
     </div>
   );
