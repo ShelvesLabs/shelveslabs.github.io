@@ -70,12 +70,16 @@ A provider's `aliases` read a filter type or a sort key as conditions and orders
 
 Context providers, widgets and shelf renderers are registered and listed, and have no effect yet.
 
+[Extend Deck Shelves](/packages/extend-deck-shelves/) goes on from here, one step per thing a plugin can offer.
+
 ## Versions
 
 An integration states the contract versions it works with in `apiRange`, such as `">=5.0.0 <6.0.0"`; Deck Shelves 3.5 mounts it only when the running contract is in range. Left out, `register` fills in a range from the package's version up to the next major. A pre-release contract, such as `5.1.0-rc.1`, satisfies only a range that names a pre-release of the same version, for example `>=5.1.0-0 <6.0.0`.
 
 ## Links
 
+- [Reference](/packages/deck-shelves-api/reference/): every function and type.
+- [Extend Deck Shelves](/packages/extend-deck-shelves/), the guide.
 - [npm](https://www.npmjs.com/package/@deck-shelves/api)
 - [Repository](https://github.com/shelveslabs/deck-shelves-api)
 - [README](https://github.com/shelveslabs/deck-shelves-api#readme): every surface, errors and the `register` options.

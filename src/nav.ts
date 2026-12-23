@@ -70,14 +70,21 @@ const SECTIONS: Section[] = [
         pages: [
           "packages/index",
           "packages/deck-shelves-api",
+          "packages/deck-shelves-api/reference",
           "packages/data",
+          "packages/data/reference",
           "packages/deck-shelves-core",
           "packages/quicklayer-core",
         ],
       },
       {
         title: "Guides",
-        pages: ["packages/side-tab-for-a-plugin", "packages/migrating-api-4-to-5"],
+        pages: [
+          "packages/extend-deck-shelves",
+          "packages/migrating-api-4-to-5",
+          "packages/keep-plugin-data",
+          "packages/side-tab-for-a-plugin",
+        ],
       },
     ],
   },
