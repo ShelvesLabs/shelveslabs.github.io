@@ -37,7 +37,7 @@ The panel says whether capture is on and how many sessions it holds, and opens t
 
 ![The statistics page: play time, sessions and games for the period](/assets/img/quicklayer/statistics.png)
 
-Play time, sessions and games for today, this week, the last 30 days or a range you pick, with what is playing now. With more than one account's play on the device, it shows this account or all of them.
+Play time, sessions and games for today, this week, the last 30 or 90 days or a range you pick, with what is playing now. With more than one account's play on the device, it shows this account or all of them.
 
 ## A game's sessions {#game-sessions}
 

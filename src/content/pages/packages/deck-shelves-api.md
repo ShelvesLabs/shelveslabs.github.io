@@ -1,6 +1,6 @@
 ---
 nav: Deck Shelves API
-description: "@deck-shelves/api: the TypeScript API plugins use to extend Deck Shelves, at 5.0.0."
+description: "@deck-shelves/api: the TypeScript API plugins use to extend Deck Shelves, the contract of Deck Shelves 3.5."
 ---
 
 # @deck-shelves/api
@@ -24,36 +24,35 @@ Register an integration, and from `onMount` give Deck Shelves a data provider:
 ```ts
 import { type DataCell, register } from "@deck-shelves/api";
 
-declare function fetchLengths(
+declare function fetchPlaces(
   ids: readonly string[],
   signal: AbortSignal,
-): Promise<Record<string, number>>; // app id -> hours
+): Promise<Record<string, number>>; // app id -> place on the club's list
 
 const off = register({
   name: "my-plugin",
   version: "1.0.0",
   onMount(api) {
     api.registerDataProvider({
-      id: "lengths",
-      displayName: "Game lengths",
+      id: "club",
+      displayName: "Game club",
       fields: [
         {
-          id: "lengths.story",
+          id: "club.place",
           scope: "game",
-          type: "duration",
-          unit: "hours",
-          displayName: "Story length",
+          type: "number",
+          displayName: "Club place",
           uses: ["filter", "sort"],
           dependsOnAccount: false,
         },
       ],
       async resolve(query, signal) {
-        const hours = await fetchLengths(query.entities, signal);
+        const places = await fetchPlaces(query.entities, signal);
         const cells: Record<string, Record<string, DataCell>> = {};
         for (const id of query.entities) {
-          const story = hours[id];
+          const place = places[id];
           cells[id] = {
-            "lengths.story": story === undefined ? { known: false } : { known: true, value: story },
+            "club.place": place === undefined ? { known: false } : { known: true, value: place },
           };
         }
         return { cells, complete: true };
@@ -65,9 +64,11 @@ const off = register({
 // Call off() when your plugin unloads.
 ```
 
-The user can then keep a shelf of the games whose `lengths.story` is under 10 hours, or sort a shelf by it. `register` works whether Deck Shelves loaded before or after your module.
+The user can then keep a shelf of the games in the club's first ten places, or sort a shelf by `club.place`. `register` works whether Deck Shelves loaded before or after your module.
 
 A provider's `aliases` read a filter type or a sort key as conditions and orders on its fields. Each may carry a `displayName`, the name the editor shows in place of the id; a text registered under `integration_<id>` translates it. [Migrating from 4 to 5](/packages/migrating-api-4-to-5/#filter-types-and-sort-options-as-aliases) shows them in full.
+
+Context providers, widgets and shelf renderers are registered and listed, and have no effect yet.
 
 ## Versions
 

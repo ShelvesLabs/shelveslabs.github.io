@@ -1,9 +1,11 @@
 ---
 nav: Overview
-description: "QuickLayer, a passive memory of what you play: the cards beside the Quick Access Menu, sessions, a bounded local history, statistics and fields for Deck Shelves."
+description: "Know how you play. QuickLayer is a passive memory of what you play: the cards beside the Quick Access Menu, sessions, a bounded local history, statistics and fields for Deck Shelves."
 ---
 
 # QuickLayer
+
+**Know how you play.**
 
 A passive memory of what you play on the Steam gaming UI: a few small cards next to the Quick Access Menu that summarize what you have been playing lately (recency, recurrence, session length, interruptions). No manual tagging, no input capture, no telemetry.
 
@@ -15,19 +17,19 @@ The [screenshots](/quicklayer/screenshots/) show its screens with what each does
 
 - **Cards beside the Quick Access Menu.** The stacked layout sits against the menu; the list and the grid take the whole area beside it. Each card is a focus point: selecting it opens its game in the statistics, and its options button opens a menu to see it in QuickLayer, open the game's page, play it or hide it from the cards. When something widens the menu, they step aside until it narrows again.
 - **Three layouts, up to six cards each**: stacked against the menu (the default); a centered list on a transparent background with thin lines between the items; or a centered grid of up to 2, 3, 4 or 6 blocks with a big picture and the text beside or below it, in one row for one to three cards and two rows for four to six. From four cards, the stack and the list are dense, with one-line reasons. With thin evidence there are fewer cards.
-- **Art from your library**: your custom artwork, the client's local cache or Steam's image CDN. The small icon shows in the stack and the list, the portrait capsule in the grid; without art, an icon for the kind of card (current session, recently, a streak this week, picked up again). Icons can be turned off.
+- **Art from your library**: your custom artwork, the client's local cache or Steam's image CDN. Each layout has its own choice of picture, the game's icon, its cover or its banner; without art, an icon for the kind of card (current session, recently, a streak this week, picked up again). Icons can be turned off.
 - **Capture on its own**: game starts and stops, sleep and idle come from what the Steam client reports; nothing is tagged by hand.
 - **The game running now** takes the first card ("42 min so far · 3rd session this week"); the others go to the games that matter most this week, each with a reason drawn only from its evidence ("Played 3 times this week · about 2.5 h in total").
 - **Quiet when unsure**: with thin evidence the cards stay empty and one dim note says so.
 - **Local and bounded**: a short raw log for crash recovery, compacted into session records, kept for 7, 30 or 90 days, a year or everything. Pause and delete from the plugin's Quick Access panel.
 - **Battery per session**: on a device with a battery, each session says how much it used, or that the device was charging. QuickLayer reads the level when a game starts and stops, at each sign of life and after a sleep, never on a timer of its own.
-- **A statistics page**: play time, sessions and games per period or chosen range, from the plugin's Quick Access panel. Each game lists its sessions with their source, device, account and battery use, and you can correct a session's time. Daily totals are kept for two years, longer than the session detail.
+- **A statistics page**: play time, sessions, games and the battery they used, for today, this week, the last 30 or 90 days or a range you pick, from the plugin's Quick Access panel. Each game lists its sessions with their source, device, account and battery use, and you can correct a session's time. Daily totals are kept for two years, longer than the session detail.
 - **Each session keeps its account**: the Steam account signed in when it was played. With more than one account's play on the device, the panel and the statistics show this account or all of them.
 - **Your history as a file**: the panel exports the history to a file you choose and imports one back, on this device or another. Importing the same file twice adds nothing.
 - **A full backup and restore points**: **Back up everything** saves the whole history with the settings to a `.slvault` file, and **Restore a backup** shows what it holds first. A restore point is saved before each import, restore and delete, and you can make your own.
 - **Notifications**: a long session, a low battery, a session's end and a failed save can show as the client's own notifications, each turned on by you.
 - **Sections in the client's tabs**: with native integrations on, the client's Performance tab can show the running game with its session and today's time, and its Quick Settings tab a switch to pause capture, each turned on by you.
-- **Updates and a tab of its own**: QuickLayer can check its releases for a newer version, on the beta channel too if you choose it, and can show its panel in a tab of its own in the Quick Access menu.
+- **Updates and a tab of its own**: QuickLayer can check its releases for a newer version, on the beta channel too if you choose it, and save the package in Downloads. It can also show its panel in a tab of its own in the Quick Access menu.
 - **In the client's language**: English and Brazilian Portuguese, in the cards, the panel and the setting labels.
 - **Fields for Deck Shelves**: with Deck Shelves 3.5 or later, its shelves can filter and sort games by what QuickLayer recorded (sessions, time played, days played, the average session, the last session, the battery used per hour), and Deck Shelves can ask for your play over any period. A game QuickLayer never recorded is unknown in those fields, not zero.
 
@@ -45,10 +47,12 @@ The settings are in the plugin's Quick Access panel. The layout choice sits at t
 
 | Section | Setting | Default |
 |---|---|---|
+| Cards | Show cards; off, QuickLayer keeps recording | on |
 | Cards | Layout: stacked beside the menu, centered list or centered grid | stacked |
 | Cards | Grid size, in the grid only: at most 2, 3, 4 or 6 blocks | 4 |
 | Cards | Text in the grid, in the grid only: below or beside the picture | below |
 | Cards | Show icons | on |
+| Cards | Picture, one choice for each layout: the game's icon, cover or banner, or an icon for the kind of card | icon; cover in the grid |
 | Cards | Show the game running now | on |
 | Cards | Cards' look: native or clean | native |
 | Notifications | A session's length, a low battery, a session's end and a failed save | off |
@@ -59,7 +63,7 @@ The settings are in the plugin's Quick Access panel. The layout choice sits at t
 | Additional features | Beta channel | off |
 | Additional features | Own tab (experimental) | off |
 
-The panel also shows the status of capture and of the cards, where the history is saved and its size, and its actions: pause capture, export and import history, back up and restore, restore points and delete history. A game hidden from the cards is listed at the end of the Cards section, with a button to bring it back.
+The panel also shows the status of capture and of the cards, where the history is saved and its size, and its actions: pause capture, reload the cards, export and import history, back up and restore, restore points and delete history. A game hidden from the cards is listed at the end of the Cards section, with a button to bring it back.
 
 ## Export and import
 
