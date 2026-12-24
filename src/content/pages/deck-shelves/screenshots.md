@@ -129,4 +129,4 @@ The first time Deck Shelves opens on the Home, a short tour shows what it can do
 
 ![The first chapter of the Rewind story](../../../assets/deck-shelves/rewind-story.png)
 
-Once a year, in late December, the story of your year of play, built on the device from your history. **Create a shelf** turns the year's games into a shelf.
+Once a year, on one day between 15 and 23 December, the story of your year of play, built on the device from your history. **Create a shelf** turns the year's games into a shelf.

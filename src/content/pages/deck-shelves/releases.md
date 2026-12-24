@@ -23,7 +23,7 @@ The releases of the 3.5 line, newest first, with what you will notice. The full 
 The first stable version of the line. [What changes in 3.5](/deck-shelves/#what-changes-in-35) has the tour; these are the parts with most to try:
 
 - **Play history, statistics and suggestions**, built and kept on the device. See [Your play](/deck-shelves/profiles-and-backup/#play).
-- **Deck Shelves Rewind**, the story of your year, once a year in late December. See [the Rewind](/deck-shelves/profiles-and-backup/#rewind).
+- **Deck Shelves Rewind**, the story of your year, once a year, on one day between 15 and 23 December. See [the Rewind](/deck-shelves/profiles-and-backup/#rewind).
 - **Alerts** when a game enters a shelf or a saved filter. See [Alerts](/deck-shelves/profiles-and-backup/#alerts).
 - **Sharing a shelf** as a short code. See [Sharing a shelf](/deck-shelves/profiles-and-backup/#sharing).
 - **QuickLayer's fields** in filters and sorts. See [QuickLayer's fields](/deck-shelves/filters/#quicklayer).

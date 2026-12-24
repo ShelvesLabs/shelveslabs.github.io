@@ -22,7 +22,9 @@ A shelf failed to load, so Deck Shelves took its shelves off the Home. You can s
 
 The Home did not finish loading on some of the last starts, so Deck Shelves keeps its shelves off it. Steam's own Home still works. **Leave safe mode** brings your shelves back at once, with no restart.
 
-If it keeps coming back, Settings → Data & Backup → **Recovery** helps without losing your settings: export everything first, then clear the start records and every cache.
+If it keeps coming back, the notice has three more actions, which keep your settings: **Export everything first**, then **Clear start records** and **Clear every cache**. The same three are under **Recovery**, at the end of System information in Settings → Advanced tools, which the Advanced interface level shows.
+
+To go back to a saved copy of your settings instead, use **Recovery** in Settings → Data & Backup.
 
 ## "Another copy of Deck Shelves is active" {#another-copy}
 
