@@ -1,4 +1,5 @@
-// Copy buttons on code blocks, and the guides menu collapsed on narrow screens.
+// Copy buttons on code blocks, the search and the guides menu collapsed on narrow screens.
+import { wireSearch } from "../search/dialog.ts";
 
 function copied(button: HTMLElement) {
   const { copyLabel = "Copy", copiedLabel = "Copied" } = document.body.dataset;
@@ -22,3 +23,7 @@ for (const button of document.querySelectorAll<HTMLElement>("[data-copy]")) {
 
 const menu = document.querySelector(".side-menu");
 if (menu && matchMedia("(max-width: 900px)").matches) menu.removeAttribute("open");
+
+const searchButton = document.querySelector<HTMLButtonElement>("#search-open");
+const searchDialog = document.querySelector<HTMLDialogElement>("#search");
+if (searchButton && searchDialog) wireSearch(searchButton, searchDialog);

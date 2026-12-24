@@ -50,6 +50,10 @@ The build writes one page per entry of the library's gallery: its summary, the s
 
 The reference of `@deck-shelves/api` and of `@shelveslabs/data` is written by the build from the installed package's declarations (`src/reference/`). A test compiles every TypeScript example of the package pages against the published packages.
 
+## Search
+
+`/search.json` lists every page, heading, component and reference name (`src/pages/search.json.ts`); the dialog in the top bar fetches it when it first opens, and `/` or Ctrl+K opens it. The link check covers its addresses too.
+
 ## Published sections
 
 `PUBLISHED` in `src/nav.ts` lists the sections the build includes; a section left out stays in `src/content/pages/` but is not built, and the pages that remain must not link to it. To bring `developers` back, add it to that list, put its link back in `FOOTER_LINKS`, and restore the home page from `content-held/home-with-developers.mdx`. The Spec and Catalog links of the top bar and footer show with it.

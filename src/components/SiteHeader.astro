@@ -26,5 +26,8 @@ const currentOf = (id: string) => (id === section ? "true" : undefined);
       {guidesPublished && <a href={SITE.links.catalog}>{STRINGS.catalog}</a>}
       <a href={SITE.links.github}>{STRINGS.github}</a>
     </nav>
+    <div class="tools">
+      <button type="button" class="tool" id="search-open" aria-keyshortcuts="/ Control+K Meta+K" hidden>{STRINGS.search.button}</button>
+    </div>
   </div>
 </header>

@@ -179,6 +179,7 @@ footer { border-top: 1px solid var(--border); padding: 44px 0 40px; color: var(-
 td code { white-space: nowrap; }
 @media (max-width: 720px) {
   .topnav { font-size: 0.88rem; gap: 2px 12px; }
+  .tools { margin-left: auto; }
 }
 
 /* Components area: a page listed under its parent, the filtered list and the samples' frame */
@@ -199,3 +200,22 @@ td code { white-space: nowrap; }
 .cmp-frame { display: block; width: 100%; height: 160px; border: 0; border-radius: 10px; background: var(--bg); }
 .doc h5, .doc h6 { font-size: 0.95rem; margin: 18px 0 6px; }
 .doc h6 { color: var(--fg-dim); }
+
+/* The top bar's own buttons and the search */
+.tools { display: flex; gap: 8px; }
+.tool { font: inherit; font-size: 0.9rem; color: var(--fg-dim); background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px; padding: 4px 12px; cursor: pointer; }
+.tool:hover { color: var(--fg); }
+.search { width: min(640px, calc(100vw - 32px)); max-height: min(560px, calc(100dvh - 32px)); margin-top: 10vh; padding: 14px; overflow: hidden; color: var(--fg); background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); }
+.search[open] { display: flex; flex-direction: column; }
+.search::backdrop { background: rgba(0, 0, 0, 0.55); }
+.search form { display: flex; gap: 10px; }
+.search input { flex: 1; min-width: 0; padding: 9px 12px; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
+.search-close { font: inherit; font-size: 0.9rem; color: var(--fg-dim); background: none; border: 0; cursor: pointer; }
+.search-status { margin: 0; color: var(--fg-dim); }
+.search-status:not(:empty) { margin: 12px 4px 2px; }
+.search ul { list-style: none; margin: 10px 0 0; padding: 0; overflow-y: auto; }
+.search ul:empty { display: none; }
+.search li a { display: block; margin: 2px; padding: 8px 10px; border-radius: 8px; color: var(--fg); }
+.search li a:hover, .search li a:focus { background: var(--bg-code); text-decoration: none; }
+.search li strong, .search li span { display: block; }
+.search li span { color: var(--fg-dim); font-size: 0.88rem; }
