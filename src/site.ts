@@ -31,6 +31,7 @@ export const STRINGS = {
     none: "Nothing found.",
     failed: "The search could not load. Try again.",
   },
+  theme: { toLight: "Light", toDark: "Dark", label: "Switch between the light and dark theme" },
   copy: "Copy",
   copied: "Copied",
   anchor: "Link to this section",

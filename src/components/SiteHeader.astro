@@ -27,7 +27,9 @@ const currentOf = (id: string) => (id === section ? "true" : undefined);
       <a href={SITE.links.github}>{STRINGS.github}</a>
     </nav>
     <div class="tools">
-      <button type="button" class="tool" id="search-open" aria-keyshortcuts="/ Control+K Meta+K" hidden>{STRINGS.search.button}</button>
+      <button type="button" class="tool" id="search-open" aria-keyshortcuts="/ Control+K Meta+K">{STRINGS.search.button}</button>
+      <button type="button" class="tool tool-theme" id="theme" data-to-light={STRINGS.theme.toLight} data-to-dark={STRINGS.theme.toDark} aria-label={STRINGS.theme.label}>{STRINGS.theme.toLight}</button>
     </div>
+    <noscript><style>.tools { display: none; }</style></noscript>
   </div>
 </header>

@@ -17,12 +17,12 @@ const t = STRINGS.footer;
         </a>
         <p>{t.blurb}</p>
       </div>
-      <nav class="foot-col">
-        <h4>{t.guides}</h4>
+      <nav class="foot-col" aria-label={t.guides}>
+        <p class="foot-title">{t.guides}</p>
         {FOOTER_LINKS.map((link) => <a href={routeOf(link.page)}>{link.label}</a>)}
       </nav>
-      <nav class="foot-col">
-        <h4>{t.project}</h4>
+      <nav class="foot-col" aria-label={t.project}>
+        <p class="foot-title">{t.project}</p>
         <a href={SITE.links.github}>{t.org}</a>
         {guidesPublished && <a href={SITE.links.spec}>{STRINGS.spec}</a>}
         {guidesPublished && <a href={SITE.links.catalog}>{STRINGS.catalog}</a>}

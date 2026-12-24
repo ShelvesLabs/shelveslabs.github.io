@@ -94,9 +94,18 @@ function onInput(state: State) {
   if (state.input.value.trim()) select(state, 0);
 }
 
+// The options sit straight in their group for a screen reader, so the list between them steps out.
+function asGroup(el: HTMLElement) {
+  const list = el.querySelector("ul");
+  el.setAttribute("role", "group");
+  el.setAttribute("aria-labelledby", list?.getAttribute("aria-labelledby") ?? "");
+  list?.removeAttribute("aria-labelledby");
+  list?.setAttribute("role", "none");
+}
+
 function asListbox(list: HTMLElement, state: State) {
   list.setAttribute("role", "listbox");
-  for (const group of state.groups) group.el?.setAttribute("role", "group");
+  for (const group of state.groups) if (group.el) asGroup(group.el);
   for (const option of state.options) {
     option.setAttribute("role", "option");
     option.tabIndex = -1;

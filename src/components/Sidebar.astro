@@ -33,6 +33,10 @@ const isChild = (keys: string[], i: number) =>
 <aside class="sidebar">
   <details class="side-menu" open>
     <summary>{STRINGS.menu}</summary>
+    <!-- Closed on a narrow screen before the list is drawn, so the page does not jump. -->
+    <script is:inline>
+      if (matchMedia("(max-width: 900px)").matches) document.currentScript.parentElement.open = false;
+    </script>
     <nav aria-label={STRINGS.menu}>
       {
         section.groups.map((group) => (

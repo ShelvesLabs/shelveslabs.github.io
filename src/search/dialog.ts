@@ -68,7 +68,6 @@ export function wireSearch(button: HTMLButtonElement, dialog: HTMLDialogElement)
     void update();
   };
 
-  button.hidden = false;
   button.addEventListener("click", open);
   input.addEventListener("input", update);
   dialog.addEventListener("keydown", (event) => step(event, [input, ...links()]));
