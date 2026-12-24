@@ -26,7 +26,7 @@ The [screenshots](/quicklayer/screenshots/) show its screens with what each does
 - **A statistics page**: play time, sessions, games and the battery they used, for today, this week, the last 30 or 90 days or a range you pick, from the plugin's Quick Access panel. Each game lists its sessions with their source, device, account and battery use, and you can correct a session's time. Daily totals are kept for two years, longer than the session detail.
 - **Each session keeps its account**: the Steam account signed in when it was played. With more than one account's play on the device, the panel and the statistics show this account or all of them.
 - **Your history as a file**: the panel exports the history to a file you choose and imports one back, on this device or another. Importing the same file twice adds nothing.
-- **A full backup and restore points**: **Back up everything** saves the whole history with the settings to a `.slvault` file, and **Restore a backup** shows what it holds first. A restore point is saved before each import, restore and delete, and you can make your own.
+- **A full backup and restore points**: **Back up everything** saves the whole history with the settings to a `.slvault` file, and **Restore a backup** shows what it holds first, then brings each session back as it was recorded. A restore point is saved before each import, restore and delete, and you can make your own.
 - **Notifications**: a long session, a low battery, a session's end and a failed save can show as the client's own notifications, each turned on by you.
 - **Sections in the client's tabs**: with native integrations on, the client's Performance tab can show the running game with its session and today's time, and its Quick Settings tab a switch to pause capture, each turned on by you.
 - **Updates and a tab of its own**: QuickLayer can check its releases for a newer version, on the beta channel too if you choose it, and save the package in Downloads. It can also show its panel in a tab of its own in the Quick Access menu.
@@ -67,7 +67,7 @@ The panel also shows the status of capture and of the cards, where the history i
 
 ## Export and import
 
-**Export history** saves one JSON file, named `quicklayer-history-<date>.json`, in a folder you pick under your home folder. It holds every finished session and every daily total with its game, times, account, source and battery use, and nothing else: no setting, and nothing from Steam's own totals.
+**Export history** saves one JSON file, named `quicklayer-history-<date>.json`, in a folder you pick under your home folder. It holds every finished session and every daily total with its game, times, account, source and battery use, how each session was interrupted and ended, and nothing else: no setting, and nothing from Steam's own totals.
 
 **Import history** opens a file you pick and adds what the history does not have yet. It reads QuickLayer's own export only. Each session carries an id that names the device it was played on, so a file imported twice, or a file brought back to the device it came from, adds nothing. Sessions from another device read "Another device" in a game's detail and count in the totals. When QuickLayer cannot tell whether an entry is already counted, it leaves the entry out.
 

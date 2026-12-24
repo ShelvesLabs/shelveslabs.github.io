@@ -7,6 +7,24 @@ description: "What each QuickLayer release changes for the people who use it."
 
 The releases so far, newest first, with what you will notice. Each version's package is on its page in the [releases](https://github.com/santojon/QuickLayer/releases), and the panel can tell you when a newer one is out.
 
+## 0.2.4 {#v0-2-4}
+
+23 December 2026
+
+- **Backups come back whole.** Restoring one keeps each session as it was recorded: its idle time, interruptions and battery use, how it ended and when you corrected it. Sessions stay sessions for as long as **Keep history for** says.
+- **Restore from anywhere the panel opens.** The question about what to bring back waits for you once the file is picked.
+- **The history file carries the same detail.** Files from earlier versions are still read, without the detail they never had.
+
+### If you deleted your history and restored a backup with 0.2.3 {#after-a-0-2-3-restore}
+
+That restore left out part of each session's detail. To bring it back:
+
+1. Check **Keep history for**, then **Back up everything**.
+2. Under **Restore points**, use the automatic point from just before you deleted the history. If that point is gone, **Delete history** and restore the old backup.
+3. Restore the backup you made in the first step.
+
+A game that was running when the older copy was made can come back cut short, and a time you corrected since goes back to what was recorded.
+
 ## 0.2.3 {#v0-2-3}
 
 22 December 2026
