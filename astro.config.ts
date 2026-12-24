@@ -8,6 +8,8 @@ export default defineConfig({
   site: "https://shelveslabs.github.io",
   trailingSlash: "always",
   compressHTML: false,
+  // The pages' screenshots, each in the sizes a screen may ask for.
+  image: { layout: "constrained", breakpoints: [360, 720, 1281] },
   markdown: {
     syntaxHighlight: false,
     processor: satteri({ features, hastPlugins }),
