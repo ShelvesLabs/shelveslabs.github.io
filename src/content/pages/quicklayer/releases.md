@@ -7,6 +7,16 @@ description: "What each QuickLayer release changes for the people who use it."
 
 The releases so far, newest first, with what you will notice. Each version's package is on its page in the [releases](https://github.com/santojon/QuickLayer/releases), and the panel can tell you when a newer one is out.
 
+## 0.2.5 {#v0-2-5}
+
+24 December 2026
+
+- **A game left open for days keeps its play.** With a game open for more than two days, sleep included, the time since the last long sleep is no longer lost when the game closes or QuickLayer starts again. Sleep still does not count, and one sitting counts up to 12 hours.
+- **Sessions keep their account** when Steam has been running for more than two days, instead of showing for every account on the Deck.
+- **Weeks with the same game open.** Sessions of far more than 80 hours are kept now. The same game open for months, or for weeks with many pauses, can still lose hours; closing the game now and then avoids it.
+- **Sessions land on the right day.** New ones keep the hours you played them. One already saved on the wrong day stays there.
+- **What was already lost does not come back.** That play was never saved, so no backup or restore point has it. If a session is too short and you know how long you played, correct its time by hand.
+
 ## 0.2.4 {#v0-2-4}
 
 23 December 2026
