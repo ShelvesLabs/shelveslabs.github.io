@@ -7,6 +7,19 @@ description: "What each Deck Shelves 3.5 release changes for the people who use 
 
 The releases of the 3.5 line, newest first, with what you will notice. The full list of changes is on each version's page in the [releases](https://github.com/santojon/Deck-Shelves/releases).
 
+## 3.5.2 {#v3-5-2}
+
+24 December 2026
+
+- **Card shortcuts work again.** A button combination, a stick's click or a key set to hide, highlight or launch the game with the focus does it again, and a press that completes a combination runs only that action. The back buttons (L4, L5, R4 and R5) still do nothing.
+- **Manual order stays.** Saving a shelf in the editor keeps its order and the list of a shelf in manual order. An order already lost does not come back on its own: a restore point from before brings it back.
+- **Edits over a profile a trigger holds stay.** What you change while a trigger keeps a profile on is still there after the second restart. A change an earlier version already put back has to be made once more.
+- **Sync keeps every shelf.** A shelf saved without a date is no longer dropped, and a damaged or unreadable synced copy no longer stops a device or gets written over.
+- **Full backup where the home folder is a symbolic link**, as on some Linux distributions. Pictures save there too.
+- **Play history** keeps a shelf's changes in order on a device short of space, and no longer empties the oldest month when it lives in Steam's own storage.
+- **Back to View more and Refresh.** Closing search or the shelf menu opened from the card at the end of a shelf returns to that card.
+- **The Rewind at the Light level.** Settings → Statistics shows your Rewinds at Light too, so past years open after 6 January.
+
 ## 3.5.1 {#v3-5-1}
 
 23 December 2026
