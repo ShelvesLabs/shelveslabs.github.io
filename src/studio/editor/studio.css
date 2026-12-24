@@ -49,10 +49,15 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .st-node[aria-current="true"] code { color: #fff; }
 .st-node-caption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #9aa7b4; }
 .st-tag { flex: none; padding: 0 5px; border-radius: 8px; background: #2a3445; color: #c9d4df; font-size: 11px; }
-.st-slot { margin: 2px 0; color: #6c7886; font-size: 11px; font-style: italic; }
+.st-slot { display: block; width: 100%; padding: 2px 8px; border: 0; border-radius: 4px; background: none; color: #7d8a98; font: inherit; font-size: 11px; font-style: italic; text-align: left; cursor: pointer; }
+.st-slot:hover { background: #1b2230; }
+.st-slot[aria-current="true"] { background: #1a3a63; color: #fff; }
+.st-tree-empty { margin: 4px 0 0 22px; }
 
 .st-input { box-sizing: border-box; width: 100%; padding: 4px 7px; border: 1px solid #2c3644; border-radius: 5px; background: #0c1017; color: #dce3ea; font: inherit; }
 .st-bar .st-input, .st-preview-bar .st-input { width: auto; }
+.st-bar select { max-width: 96px; }
+.st-table select { min-width: 132px; }
 .st-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; resize: vertical; }
 .st-check { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .st-muted { color: #6c7886; }
@@ -86,17 +91,28 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .st-field-body .st-sources { align-self: flex-start; }
 .st-prop-name { color: #56606c; font-size: 11px; }
 .st-action { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px; border: 1px solid #222a35; border-radius: 5px; }
+.st-action > select:first-child { grid-column: 1 / -1; }
 .st-action .st-link { justify-self: start; }
+.st-field-body > .st-link { align-self: flex-start; }
+.st-condition { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .st-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
 .st-table { width: 100%; border-collapse: collapse; }
 .st-table th, .st-table td { padding: 4px 4px; border-bottom: 1px solid #1c232e; text-align: left; vertical-align: middle; }
 .st-table thead th { color: #7d8a98; font-size: 11px; font-weight: 600; }
 .st-table tr[aria-current="true"] td { background: #141b27; }
+.st-table input[type="color"] { width: 44px; height: 24px; padding: 0; border: 1px solid #2c3644; border-radius: 5px; background: none; cursor: pointer; }
+.st-table input[data-unset] { opacity: 0.35; }
 .st-badge-test { display: inline-block; margin: 0; padding: 1px 8px; border-radius: 9px; background: #3a2c10; color: #f0cf8e; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
 .st-data .st-button { margin-top: 6px; }
 
 .st-preview-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 14px; border-bottom: 1px solid #222a35; }
 .st-canvas-scroll { flex: 1; overflow: auto; padding: 16px 24px 32px; background: radial-gradient(circle at 1px 1px, #1a212c 1px, transparent 0) 0 0 / 16px 16px; }
+/* The gutter stays, so that a scroll bar that comes or goes does not change the scale. */
+.st-canvas-scroll[data-fit] { scrollbar-gutter: stable; }
+/* The room beside the frame still belongs to the canvas: a click there selects the screen. */
+.st-around { width: max-content; min-width: 100%; pointer-events: none; }
+.st-canvas-scroll[data-fit] .st-around { width: auto; }
+.st-around > .st-frame { pointer-events: auto; transform-origin: 0 0; }
 .st-caption { margin: 0 0 8px; color: #7d8a98; font-size: 12px; }
 .st-center-note { padding: 6px 14px 10px; }
 

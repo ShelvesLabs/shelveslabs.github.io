@@ -1,23 +1,29 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { PAGES, statedIn, tableOf, VERSIONS } from "./versions.ts";
+import { VERSIONS, versionOf } from "./versions.ts";
 
-const page = (path: string) => readFileSync(join("src/content/pages", path), "utf8");
+const FOLDER = "src/content/pages/packages";
+const pages = readdirSync(FOLDER, { recursive: true, encoding: "utf8" })
+  .filter((file) => /\.mdx?$/.test(file))
+  .map((file) => ({ file, text: readFileSync(join(FOLDER, file), "utf8") }));
 
-test("each package page states the version the site documents", () => {
-  for (const [name, path] of Object.entries(PAGES)) {
-    expect(statedIn(page(path)), `${path} for ${name}`).toBe(VERSIONS[name]);
-  }
+// A version said of a package: in a sentence, in the overview's table or in an install command.
+const WRITTEN = /(?:The version is |\) \| |@[a-z-]+\/[a-z-]+@)\d+\.\d+\.\d+/g;
+
+test("the overview shows the version of every package", () => {
+  const overview = pages.find((page) => page.file === "index.mdx")?.text ?? "";
+  const shown = [...overview.matchAll(/\| <Version of="([^"]+)" \/> \|/g)].map(([, name]) => name);
+  expect(shown.sort()).toEqual(Object.keys(VERSIONS).sort());
 });
 
-test("the packages overview gives the same versions", () => {
-  expect(tableOf(page("packages/index.mdx"))).toEqual(VERSIONS);
-});
-
-test("the readers find the sentence and the rows", () => {
-  expect(statedIn("Intro.\n\nThe version is 1.0.0-beta.3. React 18 or newer.")).toBe(
-    "1.0.0-beta.3",
+test("no page writes a package version by hand", () => {
+  const written = pages.flatMap(({ file, text }) =>
+    [...text.matchAll(WRITTEN)].map(([found]) => `${file}: ${found}`),
   );
-  expect(tableOf("| [`@a/b`](/packages/b/) | 0.2.1 | For |")).toEqual({ "@a/b": "0.2.1" });
+  expect(written).toEqual([]);
+});
+
+test("a package the site does not document has no version to show", () => {
+  expect(() => versionOf("@shelveslabs/other")).toThrow("No version of @shelveslabs/other");
 });

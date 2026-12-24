@@ -1,0 +1,32 @@
+---
+// A package's reference: every name its published entries export, read from their declarations.
+import Docs from "../../../layouts/Docs.astro";
+import { renderMarkdown } from "../../../markdown/index.ts";
+import { sectionOf } from "../../../nav.ts";
+import { REFERENCES, type ReferencePage } from "../../../reference/packages.ts";
+import { referenceMarkdown } from "../../../reference/page.ts";
+import { entriesOf } from "../../../reference/read.ts";
+import { versionOf } from "../../../versions.ts";
+
+export function getStaticPaths() {
+  return REFERENCES.map((page) => ({ params: { name: page.slug }, props: { page } }));
+}
+
+interface Props {
+  page: ReferencePage;
+}
+
+const { page } = Astro.props;
+const section = sectionOf(page.key);
+if (!section) throw new Error(`${page.key} needs its section published`);
+const markdown = referenceMarkdown(page.package, versionOf(page.package), entriesOf(page.package));
+---
+
+<Docs
+  title={`${page.package} reference`}
+  description={`Every function and type of ${page.package}, read from its published declarations.`}
+  section={section}
+  current={page.key}
+>
+  <Fragment set:html={renderMarkdown(markdown)} />
+</Docs>

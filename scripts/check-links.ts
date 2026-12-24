@@ -1,5 +1,5 @@
 // Every internal link and asset in the built site points at a file that exists, and every
-// fragment at an id on its page.
+// fragment at an id on its page; so does every place the search finds.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { attributeValues, builtPages, DIST, type Page } from "./built-site.ts";
@@ -28,13 +28,21 @@ function brokenReason(link: string, page: Page): string | undefined {
   return undefined;
 }
 
-const problems = builtPages().flatMap((page) =>
+const index = readFileSync(join(DIST, "search.json"), "utf8");
+const searched: Page = { file: "search.json", path: "/search.json", html: "" };
+const lost = (JSON.parse(index) as { to: string }[]).flatMap(({ to }) => {
+  const reason = brokenReason(to, searched);
+  return reason ? [`search: ${to} (${reason})`] : [];
+});
+
+const pageProblems = builtPages().flatMap((page) =>
   [...attributeValues(page.html, "href"), ...attributeValues(page.html, "src")].flatMap((link) => {
     const reason = brokenReason(link, page);
     return reason ? [`${page.path}: ${link} (${reason})`] : [];
   }),
 );
 
+const problems = [...pageProblems, ...lost];
 for (const problem of problems) console.error(problem);
 console.log(`Links: ${problems.length} broken.`);
 process.exitCode = problems.length > 0 ? 1 : 0;

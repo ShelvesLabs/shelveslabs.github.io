@@ -2,8 +2,20 @@
 // the Studio: one file per screen, the state and the test data in files of their own, and a
 // package.json with every dependency pinned. The code is meant to be read and changed by hand.
 import { catalogEntry } from "../catalog/catalog.ts";
-import { isRecord, pathCode, resolve } from "../model/paths.ts";
-import type { CatalogEntry } from "../catalog/spec.ts";
+import { tokenFits } from "../catalog/tokens.ts";
+import { type CatalogEntry, VALUE_TYPE } from "../catalog/spec.ts";
+import {
+  EMPTY_VALUE,
+  isRecord,
+  type Items,
+  itemsUnder,
+  pathCode,
+  segments,
+  type ValueType,
+  valuesAt,
+} from "../model/paths.ts";
+import { freeName } from "../model/state.ts";
+import { testDataFields } from "./data-type.ts";
 import type { ExportVersions } from "./versions.ts";
 import type {
   Action,
@@ -11,6 +23,7 @@ import type {
   Literal,
   PropValue,
   Screen,
+  Source,
   StudioNode,
   StudioProject,
 } from "../model/project.ts";
@@ -26,39 +39,60 @@ export const SURFACE_FRAME = {
   sidecar: { library: "sidecar", width: 506 },
   page: { library: "page", width: 566 },
   screen: { library: "page", width: 854 },
+  wide: { library: "page", width: 1100 },
   modal: { library: "modal", width: 854 },
 } as const;
 
+const unaccented = (text: string) => text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+
 export function slug(name: string): string {
-  const out = name
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
+  const out = unaccented(name)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
   return out || "studio-project";
 }
 
-/** `Main`, `GameDetails`: the component name of a screen. */
-export function screenComponent(screen: Screen): string {
-  const words = `${screen.name} ${screen.id}`.match(/[A-Za-z0-9]+/g) ?? [];
-  const fromName = (screen.name.match(/[A-Za-z0-9]+/g) ?? [])
-    .map((w) => w[0]?.toUpperCase() + w.slice(1))
-    .join("");
-  const name = /^[A-Za-z]/.test(fromName) ? fromName : `Screen${words.join("")}`;
-  return `${name}Screen`;
+/** `game details` as `GameDetails`, without accents; empty when no letter comes first. */
+export function pascalCase(name: string): string {
+  const words = unaccented(name).match(/[A-Za-z0-9]+/g) ?? [];
+  const joined = words.map((word) => word[0]?.toUpperCase() + word.slice(1)).join("");
+  return /^[A-Za-z]/.test(joined) ? joined : "";
 }
 
+/** `MainScreen`, `GameDetailsScreen`: each screen's component, by its id, no two alike. */
+export function screenComponents(screens: readonly Screen[]): Record<string, string> {
+  const names: Record<string, string> = {};
+  for (const { id, name } of screens) {
+    const wanted = pascalCase(name) || pascalCase(id) || "Untitled";
+    names[id] = `${freeName(wanted, invert(names))}Screen`;
+  }
+  return names;
+}
+
+/** The names taken so far, as keys and without the `Screen` at their end. */
+const invert = (names: Record<string, string>) =>
+  Object.fromEntries(Object.values(names).map((name) => [name.replace(/Screen$/, ""), true]));
+
 const SIMPLE_TEXT = /^[^"{}<>\n\\&]*$/;
+
+/** Text JSX keeps as it is between two tags: nothing to escape, no space at either end. */
+const isPlainText = (text: string) => SIMPLE_TEXT.test(text) && text !== "" && text === text.trim();
 
 function literalCode(value: Literal | undefined): string {
   return JSON.stringify(value ?? null);
 }
 
+/** A list on one line, or an item per line when it would be long. */
+function listOf(items: string[]): string {
+  const line = `[${items.join(", ")}]`;
+  return line.length <= 80 ? line : `[\n${items.map((item) => `  ${item},`).join("\n")}\n]`;
+}
+
 /** A value as people write it in TypeScript: `{ value: "list", label: "List" }`. */
 function objectCode(value: Literal): string {
   if (value === null || typeof value !== "object") return literalCode(value);
-  if (Array.isArray(value)) return `[${(value as readonly Literal[]).map(objectCode).join(", ")}]`;
+  if (Array.isArray(value)) return listOf((value as readonly Literal[]).map(objectCode));
   const fields = Object.entries(value as { [key: string]: Literal }).map(
     ([key, inner]) =>
       `${/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(key) ? key : JSON.stringify(key)}: ${objectCode(inner)}`,
@@ -78,26 +112,25 @@ const SURFACE_WORDS = {
   sidecar: "the side panel",
   page: "a page",
   screen: "the whole screen",
+  wide: "the whole screen of an external display",
   modal: "a dialog",
 } as const;
 
 interface Ctx {
   project: StudioProject;
-  /** Names of the repeat items in scope. */
-  items: string[];
-  /** A sample item for each name, from the test data, to choose the right checks. */
-  samples: Record<string, Literal>;
+  /** The repeat items in scope, with their values in the test data, to choose the right checks. */
+  items: Items;
+  /** Where the paths read so far start: a repeat names its item only when something reads it. */
+  read: Set<string>;
   imports: Set<string>;
   uses: Set<"data" | "state" | "set" | "go">;
 }
 
-function sample(path: string, ctx: Ctx): Literal | undefined {
-  return resolve(path, { data: ctx.project.testData, items: ctx.samples });
-}
-
 /** The expression that reads a data path, noting that the screen reads `data`. */
 function dataCode(path: string, ctx: Ctx): string {
-  const code = pathCode(path, ctx.items);
+  const [head = ""] = segments(path);
+  const code = pathCode(path, Object.keys(ctx.items));
+  ctx.read.add(head);
   if (code.startsWith("data")) ctx.uses.add("data");
   return code;
 }
@@ -107,10 +140,54 @@ function stateCode(key: string, ctx: Ctx): string {
   return `state.${key}`;
 }
 
-function readCode(value: PropValue, ctx: Ctx): string {
+/** What the code reads, and every value it has in the test data or first has in the state. */
+interface Read {
+  code: string;
+  values: readonly (Literal | undefined)[];
+}
+
+function sourceCode(source: Source, ctx: Ctx): Read {
+  if ("state" in source) {
+    const initial = ctx.project.state[source.state]?.initial;
+    return { code: stateCode(source.state, ctx), values: [initial] };
+  }
+  const values = valuesAt(source.data, ctx.project.testData, ctx.items);
+  return { code: dataCode(source.data, ctx), values };
+}
+
+const isMissing = (value: unknown) => value === undefined || value === null;
+
+/** The read with something in place of a missing value, when it can be missing. */
+const orElse = ({ code, values }: Read, instead: string) =>
+  values.some(isMissing) ? `${code} ?? ${instead}` : code;
+
+const CONVERT: Record<ValueType, (code: string) => string> = {
+  string: (code) => `String(${code})`,
+  number: (code) => `Number(${code}) || 0`,
+  boolean: (code) => `Boolean(${code})`,
+};
+
+/** The read as a type, converted only where the test data holds something else. */
+function typedCode(read: Read, type: ValueType, required = true): string {
+  const other = read.values.some((value) => !isMissing(value) && typeof value !== type);
+  if (other) return CONVERT[type](orElse(read, JSON.stringify(EMPTY_VALUE[type])));
+  if (required) return orElse(read, JSON.stringify(EMPTY_VALUE[type]));
+  return read.values.includes(null) ? `${read.code} ?? undefined` : read.code;
+}
+
+const listCode = (read: Read) =>
+  read.values.some(isMissing) ? `(${orElse(read, "[]")})` : read.code;
+
+/** A prop's read, as the type its kind takes. */
+function propRead(source: Source, spec: Spec | undefined, ctx: Ctx): string {
+  const read = sourceCode(source, ctx);
+  const type = spec && VALUE_TYPE[spec.kind];
+  return type ? typedCode(read, type, spec.required) : orElse(read, "[]");
+}
+
+function readCode(value: PropValue, spec: Spec | undefined, ctx: Ctx): string {
   if ("lit" in value) return objectCode(value.lit);
-  if ("data" in value) return dataCode(value.data, ctx);
-  if ("state" in value) return stateCode(value.state, ctx);
+  if ("data" in value || "state" in value) return propRead(value, spec, ctx);
   ctx.imports.add("ShIcon");
   return `<ShIcon name=${JSON.stringify(value.icon)} />`;
 }
@@ -125,6 +202,11 @@ const ACTION_CODE: {
   "set-from-event": (a, ctx) => {
     ctx.uses.add("set");
     return `set(${JSON.stringify(a.state)}, value)`;
+  },
+  "set-from-data": (a, ctx) => {
+    ctx.uses.add("set");
+    const type = typeof ctx.project.state[a.state]?.initial as ValueType;
+    return `set(${JSON.stringify(a.state)}, ${typedCode(sourceCode({ data: a.data }, ctx), type)})`;
   },
   toggle: (a, ctx) => {
     ctx.uses.add("set");
@@ -149,55 +231,71 @@ function handlerCode(actions: readonly Action[], withValue: boolean, ctx: Ctx): 
   return `${params} => {\n${body.map((line) => `  ${line};`).join("\n")}\n}`;
 }
 
-/** What a condition reads, as code, and an example of its value to pick the right check. */
-function conditionSource(condition: Condition, ctx: Ctx): { expr: string; example?: Literal } {
-  const { source } = condition;
-  if ("state" in source) {
-    return {
-      expr: stateCode(source.state, ctx),
-      example: ctx.project.state[source.state]?.initial,
-    };
-  }
-  return { expr: dataCode(source.data, ctx), example: sample(source.data, ctx) };
+/** The read as text, with the brackets it needs beside another operator. */
+function textCode(read: Read): string {
+  const code = typedCode(read, "string");
+  return code === `${read.code} ?? ""` ? `(${code})` : code;
+}
+
+/** What a condition compares with: read from the state or the data, or written in the project. */
+function comparedWith({ against, value }: Condition, ctx: Ctx): Read {
+  return against ? sourceCode(against, ctx) : { code: literalCode(value), values: [value] };
+}
+
+/** `===` on the values as they are when both sides are of one type, else on their text. */
+function equalsCode(read: Read, condition: Condition, ctx: Ctx): string {
+  const other = comparedWith(condition, ctx);
+  const types = new Set([...read.values, ...other.values].map((each) => typeof each));
+  if (types.size === 1 && !types.has("object")) return `${read.code} === ${other.code}`;
+  return `${textCode(read)} === ${textCode(other)}`;
+}
+
+/** Whether the text holds the other one, in any case. */
+function containsCode(read: Read, condition: Condition, ctx: Ctx): string {
+  const part = condition.against
+    ? `${textCode(comparedWith(condition, ctx))}.toLowerCase()`
+    : JSON.stringify(String(condition.value ?? "").toLowerCase());
+  return `${textCode(read)}.toLowerCase().includes(${part})`;
 }
 
 /** The checks for a value that is not a list: a text is empty when "", others when missing. */
 const PLAIN_TESTS: Record<
   Condition["test"],
-  (expr: string, text: boolean, value: string) => string
+  (read: Read, condition: Condition, ctx: Ctx) => string
 > = {
-  truthy: (e) => `Boolean(${e})`,
-  falsy: (e) => `!${e}`,
-  empty: (e, text) => (text ? `${e} === ""` : `${e} == null`),
-  "not-empty": (e, text) => (text ? `${e} !== ""` : `${e} != null`),
-  equals: (e, _text, value) => `${e} === ${value}`,
+  truthy: ({ code }) => `Boolean(${code})`,
+  falsy: ({ code }) => `!${code}`,
+  empty: (read) => (holdsText(read) ? `!${read.code}` : `${read.code} == null`),
+  "not-empty": (read) => (holdsText(read) ? `Boolean(${read.code})` : `${read.code} != null`),
+  equals: equalsCode,
+  contains: containsCode,
 };
 
-const LIST_TESTS: Partial<Record<Condition["test"], (expr: string) => string>> = {
-  truthy: (e) => `${e}.length > 0`,
-  falsy: (e) => `${e}.length === 0`,
-  empty: (e) => `${e}.length === 0`,
-  "not-empty": (e) => `${e}.length > 0`,
+const holdsText = (read: Read) => read.values.some((value) => typeof value === "string");
+
+const LIST_TESTS: Partial<Record<Condition["test"], (code: string) => string>> = {
+  truthy: (code) => `${code}.length > 0`,
+  falsy: (code) => `${code}.length === 0`,
+  empty: (code) => `${code}.length === 0`,
+  "not-empty": (code) => `${code}.length > 0`,
 };
 
 /** A switch is tested as it is. */
-const BOOLEAN_TESTS: Partial<Record<Condition["test"], (expr: string) => string>> = {
-  truthy: (e) => e,
-  falsy: (e) => `!${e}`,
+const BOOLEAN_TESTS: Partial<Record<Condition["test"], (code: string) => string>> = {
+  truthy: (code) => code,
+  falsy: (code) => `!${code}`,
 };
 
 /** The checks that a list or a switch takes in place of the plain ones. */
-function specialTest(example: Literal | undefined, test: Condition["test"]) {
-  if (Array.isArray(example)) return LIST_TESTS[test];
-  return typeof example === "boolean" ? BOOLEAN_TESTS[test] : undefined;
+function specialTest(read: Read, test: Condition["test"]): string | undefined {
+  if (read.values.some((value) => Array.isArray(value))) return LIST_TESTS[test]?.(listCode(read));
+  const switches = read.values.every((value) => typeof value === "boolean");
+  return switches ? BOOLEAN_TESTS[test]?.(read.code) : undefined;
 }
 
 function conditionCode(condition: Condition, ctx: Ctx): string {
-  const { expr, example } = conditionSource(condition, ctx);
-  const special = specialTest(example, condition.test);
-  if (special) return special(expr);
-  const text = typeof example === "string";
-  return PLAIN_TESTS[condition.test](expr, text, literalCode(condition.value));
+  const read = sourceCode(condition.source, ctx);
+  return specialTest(read, condition.test) ?? PLAIN_TESTS[condition.test](read, condition, ctx);
 }
 
 function indent(text: string, by: string): string {
@@ -243,10 +341,11 @@ function valueAttribute(name: string, spec: Spec, node: StudioNode, ctx: Ctx): s
   if (!value) return emptyAttribute(name, spec);
   const raw = "lit" in value ? value.lit : undefined;
   if (raw === false && !spec.required) return undefined;
-  return attribute(name, readCode(value, ctx), raw);
+  return attribute(name, readCode(value, spec, ctx), raw);
 }
 
 function attributeFor(name: string, spec: Spec, node: StudioNode, ctx: Ctx): string | undefined {
+  if (spec.needs && !node.events[spec.needs]) return undefined;
   if (spec.kind === "event" || spec.kind === "value-event")
     return eventAttribute(name, spec, node, ctx);
   if (spec.kind === "action") return buttonAttribute(name, node, ctx);
@@ -254,12 +353,12 @@ function attributeFor(name: string, spec: Spec, node: StudioNode, ctx: Ctx): str
 }
 
 /** The text a `children` prop gives, as JSX children. */
-function textChildren(node: StudioNode, ctx: Ctx): string | undefined {
+function textChildren(node: StudioNode, spec: Spec | undefined, ctx: Ctx): string | undefined {
   const value = node.props.children;
   if (!value) return undefined;
   const raw = "lit" in value ? value.lit : undefined;
-  if (typeof raw === "string" && SIMPLE_TEXT.test(raw)) return raw;
-  return `{${readCode(value, ctx)}}`;
+  if (typeof raw === "string" && isPlainText(raw)) return raw;
+  return `{${readCode(value, spec, ctx)}}`;
 }
 
 /** The nodes of the main slot as children, and the other slots as props. */
@@ -270,7 +369,11 @@ function slotCode(entry: CatalogEntry, node: StudioNode, ctx: Ctx) {
   const props = filled
     .filter((slot) => slot.name !== "children")
     .map((slot) => `${slot.name}={\n  <>\n${indent(code(slot.name), "    ")}\n  </>\n}`);
-  return { children: main ? code(main.name) : undefined, props };
+  const empty = entry.slots.filter((slot) => slot.required && !filled.includes(slot));
+  return {
+    children: main ? code(main.name) : undefined,
+    props: [...props, ...empty.map((slot) => `${slot.name}={null}`)],
+  };
 }
 
 /** `<Name a b` on one line when it fits, or one attribute per line. */
@@ -300,34 +403,42 @@ function elementCode(node: StudioNode, ctx: Ctx, key?: string): string {
     ...props.flatMap(([name, spec]) => attributeFor(name, spec, node, ctx) ?? []),
     ...(entry.uniqueId ? [`${entry.uniqueId}=${JSON.stringify(node.id)}`] : []),
   ];
-  const text = "children" in entry.props ? textChildren(node, ctx) : undefined;
+  const text = textChildren(node, entry.props.children, ctx);
   const slots = slotCode(entry, node, ctx);
   const children = slots.children ?? text;
   const open = openTag(entry.name, attrs, slots.props);
   return closeElement(open, entry.name, children, slots.children === undefined);
 }
 
-/** The scope under a repeat: its item's name, with the first item of the test data as sample. */
+/** The scope under a repeat, and whether every item has an id to key it by. */
 function repeatScope(repeat: NonNullable<StudioNode["repeat"]>, ctx: Ctx) {
-  const items = sample(repeat.data, ctx);
-  const first = Array.isArray(items) ? (items as readonly Literal[])[0] : undefined;
-  const inner: Ctx = {
-    ...ctx,
-    items: [...ctx.items, repeat.as],
-    samples: { ...ctx.samples, [repeat.as]: first ?? null },
+  const items = itemsUnder(ctx.items, repeat, ctx.project.testData);
+  const each = items[repeat.as] ?? [];
+  const inner: Ctx = { ...ctx, items, read: new Set() };
+  return {
+    inner,
+    hasId: each.length > 0 && each.every((item) => isRecord(item) && isKey(item.id)),
   };
-  return { inner, hasId: isRecord(first) && "id" in first };
+}
+
+const isKey = (id: Literal | undefined) => typeof id === "string" || typeof id === "number";
+
+/** The names a repeat gives its item and index, those the code under it uses. */
+function repeatParams(as: string, hasId: boolean, inner: Ctx, around: Ctx): string {
+  const reads = inner.read.delete(as);
+  for (const name of inner.read) around.read.add(name);
+  if (hasId) return `(${as})`;
+  return `(${reads ? as : "_"}, index)`;
 }
 
 /** A repeated node: once for each item of its list, keyed by the item's id when it has one. */
 function repeatCode(node: StudioNode, repeat: NonNullable<StudioNode["repeat"]>, ctx: Ctx): string {
-  const list = dataCode(repeat.data, ctx);
+  const list = listCode(sourceCode({ data: repeat.data }, ctx));
   const { inner, hasId } = repeatScope(repeat, ctx);
-  const { as } = repeat;
-  const params = hasId ? `(${as})` : `(${as}, index)`;
-  const element = elementCode(node, inner, hasId ? `${as}.id` : "index");
-  if (!node.when) return `{${list}.map(${params} => (\n${indent(element, "  ")}\n))}`;
-  const test = conditionCode(node.when, inner);
+  const element = elementCode(node, inner, hasId ? `${repeat.as}.id` : "index");
+  const test = node.when && conditionCode(node.when, inner);
+  const params = repeatParams(repeat.as, hasId, inner, ctx);
+  if (!test) return `{${list}.map(${params} => (\n${indent(element, "  ")}\n))}`;
   return `{${list}.map(${params} =>\n  ${test} && (\n${indent(element, "    ")}\n  ),\n)}`;
 }
 
@@ -342,13 +453,16 @@ function nodesCode(nodes: readonly StudioNode[], ctx: Ctx): string {
   return nodes.map((node) => nodeCode(node, ctx)).join("\n");
 }
 
+/** A name inside a comment: on one line, and not able to close it. */
+const commentText = (text: string) => text.replace(/\s+/g, " ").replaceAll("*/", "* /");
+
 const HEADER = (project: StudioProject, studio: string) =>
-  `// Made with Shelves Labs UI Studio ${studio} from the project "${project.name}" (revision ${project.revision}).\n// It is plain code: change it as you like. The Studio is not needed to build or run it.\n`;
+  `// Made with Shelves Labs UI Studio ${studio} from the project "${commentText(project.name)}" (revision ${project.revision}).\n// It is plain code: change it as you like. The Studio is not needed to build or run it.\n`;
 
 export function screenFile(screen: Screen, project: StudioProject, studio: string): ExportFile {
-  const ctx: Ctx = { project, items: [], samples: {}, imports: new Set(), uses: new Set() };
+  const ctx: Ctx = { project, items: {}, read: new Set(), imports: new Set(), uses: new Set() };
   const body = screen.nodes.length ? nodesCode(screen.nodes, ctx) : "";
-  const component = screenComponent(screen);
+  const component = screenComponents(project.screens)[screen.id] ?? "";
   const used = (["data", "state", "set", "go"] as const).filter((u) => ctx.uses.has(u));
   const params = used.length ? `{ ${used.join(", ")} }` : "_props";
   const imports = [...ctx.imports].sort();
@@ -356,7 +470,7 @@ export function screenFile(screen: Screen, project: StudioProject, studio: strin
   const importUi = imports.length ? `${importLine(imports, "@shelveslabs/ui")}\n` : "";
   const content = `${HEADER(project, studio)}${importUi}import type { ScreenProps } from "../state.ts";
 
-/** ${screen.name}, drawn on ${SURFACE_WORDS[screen.surface]}. */
+/** ${commentText(screen.name)}, drawn on ${SURFACE_WORDS[screen.surface]}. */
 export function ${component}(${params}: ScreenProps) {
   return ${jsx};
 }
@@ -397,28 +511,36 @@ export interface ScreenProps {
 }
 
 function testDataFile(project: StudioProject, studio: string): ExportFile {
+  const fields = testDataFields(project);
   return {
     path: "src/test-data.ts",
     content: `${HEADER(project, studio)}
+/** The shape of the data the screens draw. */
+export ${fields ? `interface ScreenData {\n${fields}\n}` : "type ScreenData = Record<never, never>;"}
+
 // TEST DATA. These values were made up in the Studio so that the screens have something to draw.
 // They are not real. Pass your own data to <App data={...} /> instead: any value of the same shape.
-export const testData = ${JSON.stringify(project.testData, null, 2)};
-
-/** The shape of the data the screens draw. */
-export type ScreenData = typeof testData;
+export const testData: ScreenData = ${JSON.stringify(project.testData, null, 2)};
 `,
   };
 }
 
+const FRAME_LINES = Object.entries(SURFACE_FRAME)
+  .map(
+    ([surface, { library, width }]) => `  ${surface}: { library: "${library}", width: ${width} },`,
+  )
+  .join("\n");
+
 function appFile(project: StudioProject, studio: string): ExportFile {
   const screens = project.screens;
+  const components = screenComponents(screens);
   const imports = screens
-    .map((s) => `import { ${screenComponent(s)} } from "./screens/${screenComponent(s)}.tsx";`)
+    .map(({ id }) => `import { ${components[id]} } from "./screens/${components[id]}.tsx";`)
     .join("\n");
   const surfaces = screens.map((s) => `  ${s.id}: ${JSON.stringify(s.surface)},`).join("\n");
   const draws = screens
     .map(
-      (s) => `        {screen === ${JSON.stringify(s.id)} && <${screenComponent(s)} {...props} />}`,
+      (s) => `        {screen === ${JSON.stringify(s.id)} && <${components[s.id]} {...props} />}`,
     )
     .join("\n");
   const { density, look, input } = project.display;
@@ -437,11 +559,7 @@ ${surfaces}
 
 /** The library surface and the Steam Deck width of each kind of screen, for this preview. */
 const FRAME = {
-  qam: { library: "qam", width: 300 },
-  sidecar: { library: "sidecar", width: 506 },
-  page: { library: "page", width: 566 },
-  screen: { library: "page", width: 854 },
-  modal: { library: "modal", width: 854 },
+${FRAME_LINES}
 } as const;
 
 /**
@@ -474,7 +592,19 @@ body { margin: 0; padding: 24px; background: #0c0f14; font-family: "Motiva Sans"
 .preview-frame[data-surface="modal"] { padding: 24px; background: rgba(0, 0, 0, 0.7); }
 `;
 
+/** The project's colors, as the library's guide sets a token for one plugin. */
+function themeFile(project: StudioProject): ExportFile[] {
+  const tokens = Object.entries(project.tokens ?? {}).filter(([name, value]) =>
+    tokenFits(name, value),
+  );
+  if (!tokens.length) return [];
+  const lines = tokens.map(([name, value]) => `  ${name}: ${value};`).join("\n");
+  const content = `/* The colors of this plugin. A theme or a host can still set its own over them. */\n:where([data-sh-plugin="${slug(project.name)}"]) {\n${lines}\n}\n`;
+  return [{ path: "src/theme.css", content }];
+}
+
 export function exportProject(project: StudioProject, versions: ExportVersions): ExportFile[] {
+  const theme = themeFile(project);
   const name = slug(project.name);
   const studio = versions.studio;
   const packageJson = {
@@ -534,14 +664,14 @@ npm run build    # type check and build
 | \`src/state.ts\` | The values the screens change, their first values, and the props every screen gets |
 | \`src/test-data.ts\` | **Test data, made up in the Studio.** Replace it with your own source |
 | \`src/App.tsx\` | Shows one screen at a time at its size on the Steam Deck, with the shared state |
-| \`src/main.tsx\`, \`src/preview.css\` | This preview page; a plugin's host does this part itself |
+${theme.length ? "| `src/theme.css` | The library's color tokens the project sets |\n" : ""}| \`src/main.tsx\`, \`src/preview.css\` | This preview page; a plugin's host does this part itself |
 
 The screens take their data as a prop (\`<App data={...} />\`), so real data replaces the test data
 without changing them. Nothing here talks to Steam, a host or a backend.
 `;
   const main = `${HEADER(project, studio)}import "@shelveslabs/ui/tokens.css";
 import "@shelveslabs/ui/base.css";
-import "./preview.css";
+${theme.length ? 'import "./theme.css";\n' : ""}import "./preview.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
@@ -570,6 +700,7 @@ if (root) {
     { path: "README.md", content: readme },
     { path: "src/main.tsx", content: main },
     { path: "src/preview.css", content: PREVIEW_CSS },
+    ...theme,
     appFile(project, studio),
     stateFile(project, studio),
     testDataFile(project, studio),

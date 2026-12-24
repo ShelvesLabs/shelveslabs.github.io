@@ -1,28 +1,66 @@
-// What an event or a button runs: a list of actions, each set, switch, take the event's value
-// into a state, or go to a screen.
+// What an event or a button runs: a list of actions, each set, switch, take the event's value or
+// one of the test data into a state, or go to a screen.
+import type { ValueType } from "../../model/paths.ts";
 import type { Action, Literal, StudioProject } from "../../model/project.ts";
 import { LazyText } from "./fields.tsx";
+import { stateKeysOf } from "./scope.ts";
 
 type Kind = Action["do"];
 
-function kindsFor(withValue: boolean): { id: Kind; label: string }[] {
-  const fromEvent = withValue
-    ? [{ id: "set-from-event" as const, label: "Set state to the new value" }]
-    : [];
-  return [
-    { id: "set", label: "Set state to" },
-    ...fromEvent,
-    { id: "toggle", label: "Switch a state on or off" },
-    { id: "go", label: "Go to screen" },
-  ];
+/** What an action can use where it is: the project, the paths in scope and the event's value. */
+export interface ActionScope {
+  project: StudioProject;
+  paths: string[];
+  /** The type of the value the event reports, when it reports one. */
+  gives?: ValueType;
 }
 
-/** A new action of a kind, on the project's first state or screen. */
-function actionOfKind(kind: Kind, project: StudioProject): Action {
-  const key = Object.keys(project.state)[0] ?? "";
-  if (kind === "go") return { do: "go", screen: project.screens[0]?.id ?? "" };
-  if (kind === "set") return { do: "set", state: key, value: project.state[key]?.initial ?? "" };
-  return { do: kind, state: key };
+const LABELS: Record<Kind, string> = {
+  set: "Set state to",
+  "set-from-event": "Set state to the new value",
+  "set-from-data": "Set state from the test data",
+  toggle: "Switch a state on or off",
+  go: "Go to screen",
+};
+
+/** The state values an action can change. */
+function targetsOf(kind: Kind, { project, gives }: ActionScope): string[] {
+  const type = kind === "toggle" ? "boolean" : undefined;
+  return stateKeysOf(project, kind === "set-from-event" ? gives : type);
+}
+
+/** Whether the project has what the action works on. */
+function possible(kind: Kind, scope: ActionScope): boolean {
+  if (kind === "go") return true;
+  if (kind === "set-from-event" && !scope.gives) return false;
+  if (kind === "set-from-data" && !scope.paths.length) return false;
+  return targetsOf(kind, scope).length > 0;
+}
+
+const kindsFor = (scope: ActionScope) =>
+  (Object.keys(LABELS) as Kind[]).filter((kind) => possible(kind, scope));
+
+const MAKE: Record<Kind, (state: string, scope: ActionScope) => Action> = {
+  go: (_state, { project }) => ({ do: "go", screen: project.screens[0]?.id ?? "" }),
+  set: (state, { project }) => ({ do: "set", state, value: project.state[state]?.initial ?? "" }),
+  "set-from-event": (state) => ({ do: "set-from-event", state }),
+  "set-from-data": (state, { paths }) => ({
+    do: "set-from-data",
+    state,
+    // The innermost item's first field, which is the one a list's row usually wants.
+    data: paths.findLast((path) => path.endsWith(".id")) ?? paths.at(-1) ?? "",
+  }),
+  toggle: (state) => ({ do: "toggle", state }),
+};
+
+/** A new action of a kind, on the first state it can change. */
+const actionOfKind = (kind: Kind, scope: ActionScope): Action =>
+  MAKE[kind](targetsOf(kind, scope)[0] ?? "", scope);
+
+/** The action on another state; a written value starts over as that state's first value. */
+function onState(action: Exclude<Action, { do: "go" }>, state: string, project: StudioProject) {
+  if (action.do !== "set") return { ...action, state };
+  return { ...action, state, value: project.state[state]?.initial ?? "" };
 }
 
 function StateValue({
@@ -61,78 +99,97 @@ function StateValue({
   );
 }
 
-function Target({
-  action,
-  onChange,
-  project,
-}: {
-  action: Action;
-  onChange: (a: Action) => void;
-  project: StudioProject;
-}) {
-  if (action.do === "go") {
-    return (
-      <select
-        className="st-input"
-        aria-label="Go to"
-        value={action.screen}
-        onChange={(e) => onChange({ ...action, screen: e.target.value })}
-      >
-        {project.screens.map((s) => (
-          <option key={s.id} value={s.id}>
-            {s.name}
-          </option>
-        ))}
-      </select>
-    );
-  }
+interface ChoiceProps {
+  label: string;
+  value: string;
+  choices: readonly string[];
+  labelOf?: (choice: string) => string | undefined;
+  onChange: (value: string) => void;
+}
+
+/** A list to choose from; a value that is no longer in it still shows, to be changed. */
+function Choice({ label, value, choices, labelOf = String, onChange }: ChoiceProps) {
+  const all = choices.includes(value) ? choices : [value, ...choices];
   return (
     <select
       className="st-input"
-      aria-label="State"
-      value={action.state}
-      onChange={(e) => onChange({ ...action, state: e.target.value })}
+      aria-label={label}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
     >
-      {Object.keys(project.state).map((k) => (
-        <option key={k} value={k}>
-          {k}
+      {all.map((choice) => (
+        <option key={choice} value={choice}>
+          {labelOf(choice) ?? choice}
         </option>
       ))}
     </select>
   );
 }
 
-interface ActionProps {
-  action: Action;
+interface PartProps<A extends Action = Action> {
+  action: A;
   onChange: (a: Action) => void;
-  onRemove: () => void;
-  withValue: boolean;
-  project: StudioProject;
+  scope: ActionScope;
 }
 
-function ActionEditor({ action, onChange, onRemove, withValue, project }: ActionProps) {
+function Target({ action, onChange, scope }: PartProps) {
+  const { project } = scope;
+  if (action.do === "go") {
+    return (
+      <Choice
+        label="Go to"
+        value={action.screen}
+        choices={project.screens.map((s) => s.id)}
+        labelOf={(id) => project.screens.find((s) => s.id === id)?.name}
+        onChange={(screen) => onChange({ ...action, screen })}
+      />
+    );
+  }
+  return (
+    <Choice
+      label="State"
+      value={action.state}
+      choices={targetsOf(action.do, scope)}
+      onChange={(state) => onChange(onState(action, state, project))}
+    />
+  );
+}
+
+/** The value an action writes or takes, for the kinds that have one. */
+function Operand({ action, onChange, scope }: PartProps) {
+  if (action.do === "set") {
+    return (
+      <StateValue
+        type={typeof scope.project.state[action.state]?.initial}
+        value={action.value}
+        onChange={(value) => onChange({ ...action, value })}
+      />
+    );
+  }
+  if (action.do !== "set-from-data") return null;
+  return (
+    <Choice
+      label="Test data path"
+      value={action.data}
+      choices={scope.paths}
+      onChange={(data) => onChange({ ...action, data })}
+    />
+  );
+}
+
+function ActionEditor({ onRemove, ...part }: PartProps & { onRemove: () => void }) {
+  const { action, scope, onChange } = part;
   return (
     <div className="st-action">
-      <select
-        className="st-input"
-        aria-label="What it does"
+      <Choice
+        label="What it does"
         value={action.do}
-        onChange={(e) => onChange(actionOfKind(e.target.value as Kind, project))}
-      >
-        {kindsFor(withValue).map((k) => (
-          <option key={k.id} value={k.id}>
-            {k.label}
-          </option>
-        ))}
-      </select>
-      <Target action={action} onChange={onChange} project={project} />
-      {action.do === "set" && (
-        <StateValue
-          type={typeof project.state[action.state]?.initial}
-          value={action.value}
-          onChange={(value) => onChange({ ...action, value })}
-        />
-      )}
+        choices={kindsFor(scope)}
+        labelOf={(kind) => LABELS[kind as Kind]}
+        onChange={(kind) => onChange(actionOfKind(kind as Kind, scope))}
+      />
+      <Target {...part} />
+      <Operand {...part} />
       <button type="button" className="st-link" onClick={onRemove}>
         Remove
       </button>
@@ -141,20 +198,18 @@ function ActionEditor({ action, onChange, onRemove, withValue, project }: Action
 }
 
 /** The action a new line starts as: the event's value when it has one, else a switch or a go. */
-function firstAction(withValue: boolean, project: StudioProject): Action {
-  const key = Object.keys(project.state)[0];
-  if (key) return withValue ? { do: "set-from-event", state: key } : { do: "toggle", state: key };
-  return { do: "go", screen: project.screens[0]?.id ?? "" };
+function firstAction(scope: ActionScope): Action {
+  const kind = (["set-from-event", "toggle"] as const).find((each) => possible(each, scope));
+  return actionOfKind(kind ?? "go", scope);
 }
 
 interface ListProps {
   actions: readonly Action[];
   onChange: (a: readonly Action[]) => void;
-  withValue: boolean;
-  project: StudioProject;
+  scope: ActionScope;
 }
 
-export function ActionsList({ actions, onChange, withValue, project }: ListProps) {
+export function ActionsList({ actions, onChange, scope }: ListProps) {
   return (
     <>
       {actions.map((action, i) => (
@@ -162,8 +217,7 @@ export function ActionsList({ actions, onChange, withValue, project }: ListProps
           // biome-ignore lint/suspicious/noArrayIndexKey: actions run in order and have no id.
           key={i}
           action={action}
-          withValue={withValue}
-          project={project}
+          scope={scope}
           onChange={(a) => onChange(actions.map((x, j) => (j === i ? a : x)))}
           onRemove={() => onChange(actions.filter((_, j) => j !== i))}
         />
@@ -171,7 +225,7 @@ export function ActionsList({ actions, onChange, withValue, project }: ListProps
       <button
         type="button"
         className="st-link"
-        onClick={() => onChange([...actions, firstAction(withValue, project)])}
+        onClick={() => onChange([...actions, firstAction(scope)])}
       >
         Add an action
       </button>

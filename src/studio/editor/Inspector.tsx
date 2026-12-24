@@ -2,8 +2,9 @@
 // data or the state), its events, when it is drawn and whether it repeats over a list.
 import { catalogEntry } from "../catalog/catalog.ts";
 import type { CatalogEntry } from "../catalog/spec.ts";
-import { freeStateKey, updateNode } from "../model/edit.ts";
+import { updateNode } from "../model/edit.ts";
 import { findNode, type StudioNode, type StudioProject, walk } from "../model/project.ts";
+import { freeStateKey } from "../model/state.ts";
 import { ConditionEditor, RepeatEditor } from "./inspector/Drawing.tsx";
 import { ButtonPropEditor, EventEditor } from "./inspector/Events.tsx";
 import type { Spec } from "./inspector/fields.tsx";
@@ -91,7 +92,7 @@ function NodeInspector({
   node: StudioNode;
   studio: Studio;
 }) {
-  const specs = Object.entries(entry.props);
+  const specs = Object.entries(entry.props).filter(([, s]) => !s.needs || node.events[s.needs]);
   const values = specs.filter(([, s]) => !isEvent(s) && s.kind !== "action");
   const buttons = specs.filter(([, s]) => s.kind === "action");
   const events = specs.filter(([, s]) => isEvent(s));

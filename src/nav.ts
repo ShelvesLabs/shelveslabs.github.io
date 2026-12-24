@@ -13,7 +13,8 @@ export interface Section {
   /** The folder its pages sit under, when it is not the id: a section can own a subfolder. */
   folder?: string;
   label: string;
-  banner: string;
+  /** A line above every page of the section, when there is something to know first. */
+  banner?: string;
   groups: NavGroup[];
 }
 
@@ -63,22 +64,27 @@ const SECTIONS: Section[] = [
   {
     id: "packages",
     label: "Packages",
-    banner:
-      "Pre-release: the UI library is in beta and installs from the next tag; the other packages are stable.",
     groups: [
       {
         title: "Packages",
         pages: [
           "packages/index",
           "packages/deck-shelves-api",
+          "packages/deck-shelves-api/reference",
           "packages/data",
+          "packages/data/reference",
           "packages/deck-shelves-core",
           "packages/quicklayer-core",
         ],
       },
       {
         title: "Guides",
-        pages: ["packages/side-tab-for-a-plugin", "packages/migrating-api-4-to-5"],
+        pages: [
+          "packages/extend-deck-shelves",
+          "packages/migrating-api-4-to-5",
+          "packages/keep-plugin-data",
+          "packages/side-tab-for-a-plugin",
+        ],
       },
     ],
   },
@@ -86,8 +92,6 @@ const SECTIONS: Section[] = [
     id: "ui",
     folder: "packages/ui",
     label: "UI library",
-    banner:
-      "Pre-release: @shelveslabs/ui is in beta and installs from the next tag; the guides follow the published version.",
     groups: [
       {
         title: "UI library",
@@ -120,10 +124,14 @@ const SECTIONS: Section[] = [
         title: "Deck Shelves",
         pages: [
           "deck-shelves/index",
+          "deck-shelves/getting-started",
           "deck-shelves/screenshots",
           "deck-shelves/shelves",
           "deck-shelves/filters",
           "deck-shelves/profiles-and-backup",
+          "deck-shelves/recipes",
+          "deck-shelves/troubleshooting",
+          "deck-shelves/releases",
         ],
       },
     ],
@@ -141,6 +149,7 @@ const SECTIONS: Section[] = [
           "quicklayer/sessions",
           "quicklayer/ranking",
           "quicklayer/capture",
+          "quicklayer/releases",
         ],
       },
     ],

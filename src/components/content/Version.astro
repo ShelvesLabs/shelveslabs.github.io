@@ -1,0 +1,10 @@
+---
+// The version of a package the site documents, so that a page never writes one by hand.
+import { versionOf } from "../../versions.ts";
+
+interface Props {
+  of: string;
+}
+---
+
+{versionOf(Astro.props.of)}

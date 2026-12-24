@@ -1,4 +1,6 @@
-// Copy buttons on code blocks, and the guides menu collapsed on narrow screens.
+// Copy buttons on code blocks, the search and the theme.
+import { wireSearch } from "../search/dialog.ts";
+import { wireTheme } from "./theme.ts";
 
 function copied(button: HTMLElement) {
   const { copyLabel = "Copy", copiedLabel = "Copied" } = document.body.dataset;
@@ -20,5 +22,20 @@ for (const button of document.querySelectorAll<HTMLElement>("[data-copy]")) {
   });
 }
 
-const menu = document.querySelector(".side-menu");
-if (menu && matchMedia("(max-width: 900px)").matches) menu.removeAttribute("open");
+// What scrolls sideways takes the focus, so the arrow keys can move it.
+function reachScrollers() {
+  for (const box of document.querySelectorAll<HTMLElement>(".code pre, .table-wrap")) {
+    if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+    else box.removeAttribute("tabindex");
+  }
+}
+
+reachScrollers();
+addEventListener("resize", reachScrollers);
+
+const searchButton = document.querySelector<HTMLButtonElement>("#search-open");
+const searchDialog = document.querySelector<HTMLDialogElement>("#search");
+if (searchButton && searchDialog) wireSearch(searchButton, searchDialog);
+
+const themeButton = document.querySelector<HTMLButtonElement>("#theme");
+if (themeButton) wireTheme(themeButton);

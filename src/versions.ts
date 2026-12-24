@@ -1,30 +1,21 @@
-// The version each package the site documents is at: the UI library as the site installs it, and
-// the others from src/versions.json, which Renovate keeps on the registry's versions.
+// The version each package the site documents is at: the ones the site installs, to draw them or to
+// read their types, and the others from src/versions.json. Renovate keeps both on the registry's.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import listed from "./versions.json" with { type: "json" };
 
 const manifest = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8"));
+const installed: Record<string, string> = { ...manifest.dependencies, ...manifest.devDependencies };
+const DOCUMENTED = ["@shelveslabs/ui", "@deck-shelves/api", "@shelveslabs/data"];
 
 export const VERSIONS: Readonly<Record<string, string>> = {
-  "@shelveslabs/ui": manifest.dependencies["@shelveslabs/ui"],
+  ...Object.fromEntries(DOCUMENTED.map((name) => [name, installed[name] ?? ""])),
   ...listed,
 };
 
-/** The page of each package that says its version, by its path under src/content/pages. */
-export const PAGES: Readonly<Record<string, string>> = {
-  "@shelveslabs/ui": "packages/ui.md",
-  "@shelveslabs/data": "packages/data.md",
-  "@deck-shelves/core": "packages/deck-shelves-core.mdx",
-  "@shelveslabs/quicklayer-core": "packages/quicklayer-core.md",
-};
-
-/** The version a page states in its "The version is …" sentence. */
-export const statedIn = (text: string): string | undefined =>
-  /The version is (\S+?)\.(?:\s|$)/.exec(text)?.[1];
-
-/** The versions the overview's table gives, by package. */
-export function tableOf(text: string): Record<string, string> {
-  const rows = text.matchAll(/^\| \[`(@[^`]+)`\]\([^)]*\) \| ([^ |]+) \|/gm);
-  return Object.fromEntries([...rows].map(([, name = "", version = ""]) => [name, version]));
+/** The version of a package the site documents; a name it does not know fails the build. */
+export function versionOf(name: string): string {
+  const version = VERSIONS[name];
+  if (!version) throw new Error(`No version of ${name} in package.json or src/versions.json`);
+  return version;
 }

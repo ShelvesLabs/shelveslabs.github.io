@@ -1,11 +1,11 @@
 ---
 nav: Data
-description: "@shelveslabs/data: datasets, transactions, snapshots, backups and history that a plugin keeps on the device."
+description: "@shelveslabs/data: datasets, transactions, snapshots, backups, history and images that a plugin keeps on the device."
 ---
 
 # @shelveslabs/data
 
-Local data for plugins. A plugin declares each dataset it keeps, with a schema version, a scope and a durability, and binds a store: memory, a key-value place it already has, or files through its backend. The library validates and migrates what it reads, writes several documents in one journaled transaction, keeps quotas and answers every failure with a code the plugin words in its own texts. It also keeps snapshots and reads and writes backup files. It knows no product: each plugin owns its schemas and its merge rules.
+Local data for plugins. A plugin declares each dataset it keeps, with a schema version, a scope and a durability, and binds a store: memory, a key-value place it already has, or files through its backend. The library validates and migrates what it reads, writes several documents in one journaled transaction, keeps quotas and answers every failure with a code the plugin words in its own texts. It also keeps snapshots, reads and writes backup files, and keeps remote images within set limits. It knows no product: each plugin owns its schemas and its merge rules.
 
 ## Install
 
@@ -13,7 +13,7 @@ Local data for plugins. A plugin declares each dataset it keeps, with a schema v
 pnpm add @shelveslabs/data
 ```
 
-The version is 0.1.0. No runtime dependencies; ESM and CJS builds with their type declarations.
+The version is <Version of="@shelveslabs/data" />. No runtime dependencies; ESM and CJS builds with their type declarations.
 
 ## First use
 
@@ -53,11 +53,14 @@ if (!saved.ok) console.log(saved.code); // for example "no-space", with `saved.p
 
 - **Snapshots and backups:** restore points kept in the store, backup files as a ZIP archive or one JSON text, and an import that previews what it would change before it writes.
 - **History** (`@shelveslabs/data/history`): counts, sums and extremes per account, origin, local day, metric and entity, queried over a range of days without turning a gap into zero, and merged across devices without counting twice.
+- **Images** (`@shelveslabs/data/art`): images from the origins a plugin names, downloaded once, kept in memory and on disk within limits, and shown again with no network.
 - **A Python backend** (`@shelveslabs/data/backend`): for a plugin that keeps its data in files.
-- **Testing** (`@shelveslabs/data/testing`): a port, a backend, a clock and a failing store in memory.
+- **Testing** (`@shelveslabs/data/testing`): a port, a backend, a clock, art ports and a failing store in memory.
 
 ## Links
 
+- [Reference](/packages/data/reference/): every function and type, by entry.
+- [Keep a plugin's data](/packages/keep-plugin-data/), the guide.
 - [npm](https://www.npmjs.com/package/@shelveslabs/data)
 - [Repository](https://github.com/shelveslabs/data)
-- [README](https://github.com/shelveslabs/data#readme): stores and clocks, snapshots, backup files, history and the Python backend.
+- [README](https://github.com/shelveslabs/data#readme): stores and clocks, snapshots, backup files, history, images and the Python backend.

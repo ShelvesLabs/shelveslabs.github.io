@@ -1,6 +1,7 @@
 ---
 // Served for any missing address, so every address in it starts at the root.
 import { COUNTER_SCRIPT, counter } from "../analytics.ts";
+import ThemeScript from "../components/ThemeScript.astro";
 import { guidesPublished, sections } from "../nav.ts";
 import { STRINGS } from "../site.ts";
 import "../styles/global.css";
@@ -13,7 +14,8 @@ const second = guidesPublished ? sections[0] : sections.find((s) => s.id === "pa
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light dark" />
+    <ThemeScript />
     <title>404 · {STRINGS.siteName}</title>
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
     {counter && <script is:inline data-goatcounter={counter.endpoint} async src={COUNTER_SCRIPT} />}

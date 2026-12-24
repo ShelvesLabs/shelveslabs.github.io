@@ -5,32 +5,38 @@ description: "The npm packages of the Deck Shelves 3.5 line: the UI library, the
 
 # Packages
 
-The packages of the Deck Shelves 3.5 line; each page gives the command and a first example. The UI library is in pre-release and installs from the `next` tag; the others install from `latest`.
+The packages of the Deck Shelves 3.5 line; each page gives the command and a first example.
 
 | Package | Version | For |
 |---|---|---|
-| [`@shelveslabs/ui`](/packages/ui/) | 1.0.0-beta.3 | Plugin authors who draw inside the Steam client |
-| [`@deck-shelves/api`](/packages/deck-shelves-api/) | 5.0.0 | Plugins that extend Deck Shelves |
-| [`@shelveslabs/data`](/packages/data/) | 0.1.0 | Plugins that keep local data |
-| [`@deck-shelves/core`](/packages/deck-shelves-core/) | 0.2.2 | The official Deck Shelves editions |
-| [`@shelveslabs/quicklayer-core`](/packages/quicklayer-core/) | 0.2.1 | The QuickLayer editions |
+| [`@shelveslabs/ui`](/packages/ui/) | <Version of="@shelveslabs/ui" /> | Plugin authors who draw inside the Steam client |
+| [`@deck-shelves/api`](/packages/deck-shelves-api/) | <Version of="@deck-shelves/api" /> | Plugins that extend Deck Shelves |
+| [`@shelveslabs/data`](/packages/data/) | <Version of="@shelveslabs/data" /> | Plugins that keep local data |
+| [`@deck-shelves/core`](/packages/deck-shelves-core/) | <Version of="@deck-shelves/core" /> | The official Deck Shelves editions |
+| [`@shelveslabs/quicklayer-core`](/packages/quicklayer-core/) | <Version of="@shelveslabs/quicklayer-core" /> | The QuickLayer editions |
+
+## Where to start
 
 <Cards>
   <Card href="/packages/ui/" title="UI library">Design tokens, CSS and React components that join Steam's gamepad navigation.</Card>
   <Card href="/packages/deck-shelves-api/" title="Deck Shelves API">Register data, shelf sources, history and more with Deck Shelves.</Card>
+  <Card href="/packages/extend-deck-shelves/" title="Extend Deck Shelves">A guide: a shelf source, fields for filters and sorts, a history, one step at a time.</Card>
   <Card href="/packages/migrating-api-4-to-5/" title="Migrating the API from 4 to 5">What stays, what changes and what goes in the 5.0 contract.</Card>
   <Card href="/packages/data/" title="Data">Datasets, transactions, backups and history, kept on the device.</Card>
+  <Card href="/packages/keep-plugin-data/" title="Keep a plugin's data">A guide: from the first setting to schema changes, restore points and backup files.</Card>
 </Cards>
 
 The libraries under them have sites of their own: [`@open-gaming-tools/steam`](https://open-gaming-tools.github.io/steam/), which reads the Steam client, and [`@open-gaming-tools/game-criteria`](https://open-gaming-tools.github.io/game-criteria/), the game fields, filters and sorts, at Open Gaming Tools; and [`@santojon/resolver`](https://santojon.github.io/resolver/), the engine that applies them.
 
 ## Installing a pre-release
 
+A pre-release is published under the `next` tag, and `latest` stays on the newest stable version:
+
 ```sh
 pnpm add @shelveslabs/ui@next
 ```
 
-`@next` follows the newest pre-release; a version number such as `@shelveslabs/ui@1.0.0-beta.3` pins one. `npm install` takes the same names.
+The tag stays on the last pre-release once its stable version is out, so ask for it only while it is ahead of the version above. `npm install` takes the same names.
 
 <Callout type="note">
 A package's README is its detailed reference. These pages cover what the package is, how to install it and a first use.

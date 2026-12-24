@@ -1,23 +1,18 @@
 // One prop of the selected node: where its value comes from (written here, the test data or the
 // state) and the value itself.
 import type { ReactNode } from "react";
-import { ICONS } from "../../catalog/catalog.ts";
-import type { PropKind } from "../../catalog/spec.ts";
+import { catalogEntry, ICONS } from "../../catalog/catalog.ts";
+import { VALUE_TYPE } from "../../catalog/spec.ts";
+import type { Items } from "../../model/paths.ts";
 import { updateNode } from "../../model/edit.ts";
 import type { PropValue, StudioNode, StudioProject } from "../../model/project.ts";
+import { startAmong } from "../../model/state.ts";
 import { Segments } from "../Segments.tsx";
 import type { Studio } from "../store.ts";
 import { Field, LiteralEditor, type Spec } from "./fields.tsx";
-import { pathsFor, sampleAt } from "./scope.ts";
+import { firstPath, itemsOf, pathsIn, sampleAt, stateKeysOf } from "./scope.ts";
 
 type Source = "lit" | "data" | "state" | "icon";
-
-/** The type of state a prop of this kind can read. */
-const STATE_TYPE: Partial<Record<PropKind, "string" | "number" | "boolean">> = {
-  text: "string",
-  number: "number",
-  bool: "boolean",
-};
 
 function sourceOf(value: PropValue | undefined): Source | undefined {
   return value ? (["lit", "data", "state", "icon"] as const).find((k) => k in value) : undefined;
@@ -32,15 +27,8 @@ function sourcesFor(spec: Spec): { id: Source; label: string }[] {
     spec.kind === "enum" || spec.kind === "icon"
       ? []
       : [{ id: "data" as const, label: "Test data" }];
-  const state = STATE_TYPE[spec.kind] ? [{ id: "state" as const, label: "State" }] : [];
+  const state = VALUE_TYPE[spec.kind] ? [{ id: "state" as const, label: "State" }] : [];
   return [first, ...data, ...state];
-}
-
-function stateKeysFor(project: StudioProject, spec: Spec): string[] {
-  const type = STATE_TYPE[spec.kind];
-  return Object.entries(project.state)
-    .filter(([, v]) => typeof v.initial === type)
-    .map(([k]) => k);
 }
 
 interface EditorProps {
@@ -48,6 +36,7 @@ interface EditorProps {
   value: PropValue | undefined;
   set: (next: PropValue | undefined) => void;
   project: StudioProject;
+  items: Items;
   paths: string[];
   stateKeys: string[];
 }
@@ -71,16 +60,29 @@ function IconEditor({ spec, value, set }: EditorProps) {
   );
 }
 
-/** A warning when a number prop reads a path that holds something else. */
-function numberMismatch(spec: Spec, sample: unknown): string | undefined {
-  if (spec.kind !== "number" || sample === undefined || typeof sample === "number")
-    return undefined;
-  return `This path holds a ${typeof sample}; the prop takes a number.`;
+/** A warning when a prop reads a path that holds something it cannot show as it is. */
+function mismatchOf(spec: Spec, path: string, { project, items }: EditorProps): string | undefined {
+  const sample = sampleAt(project, path, items);
+  const holds = Array.isArray(sample) ? "list" : typeof sample;
+  if (sample === undefined || !UNFIT[spec.kind]?.includes(holds)) return undefined;
+  return `This path holds a ${holds === "object" ? "record" : holds}; the prop takes ${TAKES[spec.kind]}.`;
 }
 
-function DataEditor({ spec, value, set, project, paths }: EditorProps) {
+const UNFIT: Partial<Record<string, readonly string[]>> = {
+  text: ["list", "object"],
+  number: ["string", "boolean", "list", "object"],
+  options: ["string", "number", "boolean", "object"],
+};
+const TAKES: Partial<Record<string, string>> = {
+  text: "text",
+  number: "a number",
+  options: "a list",
+};
+
+function DataEditor(props: EditorProps) {
+  const { spec, value, set, paths } = props;
   const path = value && "data" in value ? value.data : "";
-  const mismatch = numberMismatch(spec, sampleAt(project, path));
+  const mismatch = mismatchOf(spec, path, props);
   return (
     <>
       <select
@@ -101,10 +103,14 @@ function DataEditor({ spec, value, set, project, paths }: EditorProps) {
   );
 }
 
+const TYPE_WORDS = { string: "text", number: "number", boolean: "on or off" } as const;
+
 function StateEditor({ spec, value, set, stateKeys }: EditorProps) {
   if (!stateKeys.length) {
     return (
-      <p className="st-hint">No {STATE_TYPE[spec.kind]} state yet. Add one on the Data tab.</p>
+      <p className="st-hint">
+        No {TYPE_WORDS[VALUE_TYPE[spec.kind] ?? "string"]} state yet. Add one on the Data tab.
+      </p>
     );
   }
   const key = value && "state" in value ? value.state : "";
@@ -146,11 +152,11 @@ const EDITORS: Record<Source, (props: EditorProps) => ReactNode> = {
 function startOf(
   source: Source,
   spec: Spec,
-  paths: string[],
+  path: string,
   stateKeys: string[],
 ): PropValue | undefined {
   const starts: Record<Source, () => PropValue | undefined> = {
-    data: () => ({ data: paths[0] ?? "" }),
+    data: () => ({ data: path }),
     state: () => (stateKeys[0] ? { state: stateKeys[0] } : undefined),
     lit: () => (spec.kind === "options" ? { lit: [] } : undefined),
     icon: () => undefined,
@@ -158,17 +164,25 @@ function startOf(
   return starts[source]();
 }
 
-function setProp(studio: Studio, node: StudioNode, name: string, next: PropValue | undefined) {
-  studio.change((p) =>
-    updateNode(p, node.id, (n) => {
-      const { [name]: _old, ...props } = n.props;
-      return { ...n, props: next === undefined ? props : { ...props, [name]: next } };
-    }),
-  );
+/** The values a list of options offers, and the state that holds the chosen one. */
+function choiceOf(node: StudioNode, name: string, next: PropValue | undefined) {
+  const controlled = catalogEntry(node.type)?.controlled;
+  const chosen = controlled && node.props[controlled.value];
+  const key = catalogEntry(node.type)?.props[name]?.keys?.[0];
+  if (!key || !next || !("lit" in next) || !chosen || !("state" in chosen)) return undefined;
+  const items = Array.isArray(next.lit) ? (next.lit as Record<string, string>[]) : [];
+  return { state: chosen.state, options: items.map((item) => item[key] ?? "") };
 }
 
-function pathsIfData(sources: { id: Source }[], project: StudioProject, id: string): string[] {
-  return sources.some((s) => s.id === "data") ? pathsFor(project, id) : [];
+function setProp(studio: Studio, node: StudioNode, name: string, next: PropValue | undefined) {
+  const choice = choiceOf(node, name, next);
+  studio.change((p) => {
+    const changed = updateNode(p, node.id, (n) => {
+      const { [name]: _old, ...props } = n.props;
+      return { ...n, props: next === undefined ? props : { ...props, [name]: next } };
+    });
+    return choice ? startAmong(changed, choice.state, choice.options) : changed;
+  });
 }
 
 function SourceChoice({
@@ -209,8 +223,9 @@ export function PropEditor({
   const set = (next: PropValue | undefined) => setProp(studio, node, name, next);
   const sources = sourcesFor(spec);
   const source = sourceOf(value) ?? sources[0]?.id ?? "lit";
-  const paths = pathsIfData(sources, studio.project, node.id);
-  const stateKeys = stateKeysFor(studio.project, spec);
+  const { items } = itemsOf(studio.project, node.id);
+  const paths = pathsIn(studio.project, items);
+  const stateKeys = stateKeysOf(studio.project, VALUE_TYPE[spec.kind]);
   const Editor = EDITORS[source];
   const label = spec.required ? `${spec.label} *` : spec.label;
   return (
@@ -219,13 +234,18 @@ export function PropEditor({
         name={name}
         spec={spec}
         source={source}
-        onChange={(next) => set(startOf(next, spec, paths, stateKeys))}
+        onChange={(next) =>
+          set(
+            startOf(next, spec, firstPath(studio.project, items, VALUE_TYPE[spec.kind]), stateKeys),
+          )
+        }
       />
       <Editor
         spec={spec}
         value={value}
         set={set}
         project={studio.project}
+        items={items}
         paths={paths}
         stateKeys={stateKeys}
       />

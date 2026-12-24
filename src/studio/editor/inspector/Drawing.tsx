@@ -1,17 +1,18 @@
 // When the selected node is drawn, and whether it is drawn once for each item of a list.
 import { updateNode } from "../../model/edit.ts";
-import { itemKeys } from "../../model/paths.ts";
 import {
   type Condition,
-  IDENTIFIER,
+  itemNameFits,
   type Literal,
   type Repeat,
+  type Source,
   type StudioNode,
   type StudioProject,
 } from "../../model/project.ts";
+import { freeName } from "../../model/state.ts";
 import type { Studio } from "../store.ts";
 import { Field, LazyText } from "./fields.tsx";
-import { listPathsIn, pathsFor, sampleAt } from "./scope.ts";
+import { itemsOf, listPathsFor, pathsFor, pathsIn, stateKeysOf } from "./scope.ts";
 
 const TESTS: [Condition["test"], string][] = [
   ["truthy", "is on / has something"],
@@ -19,12 +20,14 @@ const TESTS: [Condition["test"], string][] = [
   ["empty", "is empty"],
   ["not-empty", "is not empty"],
   ["equals", "equals"],
+  ["contains", "contains the text"],
 ];
 
-/** A value typed for "equals": true, false and numbers as such, other text as text. */
-function typed(text: string): Literal {
-  if (text === "true" || text === "false") return text === "true";
-  return text !== "" && !Number.isNaN(Number(text)) ? Number(text) : text;
+/** A typed value, as the state it is compared with holds it; compared with test data, as text. */
+function typed(text: string, source: Source, project: StudioProject): Literal {
+  const initial = "state" in source ? project.state[source.state]?.initial : undefined;
+  if (typeof initial === "boolean") return text === "true";
+  return typeof initial === "number" ? Number(text) || 0 : text;
 }
 
 function setWhen(studio: Studio, node: StudioNode, next?: Condition) {
@@ -50,14 +53,57 @@ function startCondition(
 interface ConditionProps {
   when: Condition;
   set: (next: Condition) => void;
-  choices: string[];
+  project: StudioProject;
+  paths: string[];
 }
 
-function ConditionFields({ when, set, choices }: ConditionProps) {
+const WRITTEN = "written";
+const COMPARES = ["equals", "contains"];
+
+/** What "equals" and "contains" compare with: a value typed here, a state or the test data. */
+function Against({ when, set, project, paths }: ConditionProps) {
+  const { against, value: _value, ...rest } = when;
+  const current = against ? JSON.stringify(against) : WRITTEN;
+  const states = stateKeysOf(project).map((state): [Source, string] => [
+    { state },
+    `state ${state}`,
+  ]);
+  const data = paths.map((path): [Source, string] => [{ data: path }, path]);
+  return (
+    <>
+      <select
+        className="st-input"
+        aria-label="Compare with"
+        value={current}
+        onChange={(e) =>
+          set(e.target.value === WRITTEN ? rest : { ...rest, against: JSON.parse(e.target.value) })
+        }
+      >
+        <option value={WRITTEN}>this value:</option>
+        {[...states, ...data].map(([source, label]) => (
+          <option key={label} value={JSON.stringify(source)}>
+            {label}
+          </option>
+        ))}
+      </select>
+      {!against && (
+        <LazyText
+          label="Value to compare with"
+          value={when.value == null ? "" : String(when.value)}
+          onCommit={(text) => set({ ...rest, value: typed(text, when.source, project) })}
+        />
+      )}
+    </>
+  );
+}
+
+function ConditionFields(props: ConditionProps) {
+  const { when, set, project, paths } = props;
+  const choices = "state" in when.source ? stateKeysOf(project) : paths;
   const onState = "state" in when.source;
   const current = "state" in when.source ? when.source.state : when.source.data;
   return (
-    <div className="st-row">
+    <div className="st-condition">
       <select
         className="st-input"
         aria-label="Which value"
@@ -84,13 +130,7 @@ function ConditionFields({ when, set, choices }: ConditionProps) {
           </option>
         ))}
       </select>
-      {when.test === "equals" && (
-        <LazyText
-          label="Equals"
-          value={when.value == null ? "" : String(when.value)}
-          onCommit={(v) => set({ ...when, value: typed(v) })}
-        />
-      )}
+      {COMPARES.includes(when.test) && <Against {...props} />}
     </div>
   );
 }
@@ -116,13 +156,7 @@ export function ConditionEditor({ node, studio }: { node: StudioNode; studio: St
         </option>
         <option value="data">When test data…</option>
       </select>
-      {when && (
-        <ConditionFields
-          when={when}
-          set={set}
-          choices={"state" in when.source ? stateKeys : paths}
-        />
-      )}
+      {when && <ConditionFields when={when} set={set} project={project} paths={paths} />}
     </Field>
   );
 }
@@ -136,33 +170,49 @@ function setRepeat(studio: Studio, node: StudioNode, next?: Repeat) {
   );
 }
 
-function RepeatHint({ repeat, project }: { repeat: Repeat; project: StudioProject }) {
-  const valid = IDENTIFIER.test(repeat.as) && !(repeat.as in project.testData);
+interface RepeatHintProps {
+  repeat: Repeat;
+  project: StudioProject;
+  /** A path of the item, to show how props read it. */
+  example: string;
+}
+
+function RepeatHint({ repeat, project, example }: RepeatHintProps) {
+  const valid = itemNameFits(repeat.as) && !(repeat.as in project.testData);
   if (!valid) {
     return (
       <p className="st-warn">
-        The item name must be a plain name, different from the test data's keys.
+        The item needs a plain name of its own: not a key of the test data, nor a word of the code.
       </p>
     );
   }
-  const key = itemKeys(sampleAt(project, repeat.data))[0] ?? "name";
   return (
     <p className="st-hint">
-      Props read the item as <code>{repeat.as}</code>, such as{" "}
-      <code>
-        {repeat.as}.{key}
-      </code>
-      .
+      Props read the item as <code>{repeat.as}</code>, such as <code>{example}</code>.
     </p>
   );
 }
 
+/** `games` gives `game`; a name taken around the node, or by the test data, gives `game2`. */
+function freeItemName(path: string, project: StudioProject, node: StudioNode): string {
+  const last = path.split(".").at(-1) ?? "";
+  const one = last.replace(/ies$/, "y").replace(/s$/, "");
+  const base = itemNameFits(one) ? one : "item";
+  const taken = { ...project.testData, ...itemsOf(project, node.id).around };
+  return freeName(base, taken);
+}
+
+/** A field of the repeated item, as props read it. */
+const exampleOf = ({ as }: Repeat, project: StudioProject, node: StudioNode) =>
+  pathsIn(project, itemsOf(project, node.id).items).find((path) => path.startsWith(`${as}.`));
+
 export function RepeatEditor({ node, studio }: { node: StudioNode; studio: Studio }) {
   const { project } = studio;
-  const lists = listPathsIn(project);
+  const lists = listPathsFor(project, node.id);
   const { repeat } = node;
   const set = (next?: Repeat) => setRepeat(studio, node, next);
-  const choose = (data: string) => set(data ? { data, as: repeat?.as ?? "item" } : undefined);
+  const choose = (data: string) =>
+    set(data ? { data, as: repeat?.as ?? freeItemName(data, project, node) } : undefined);
   return (
     <Field
       label="Repeat"
@@ -184,7 +234,11 @@ export function RepeatEditor({ node, studio }: { node: StudioNode; studio: Studi
       {repeat && (
         <>
           <LazyText label="Item name" value={repeat.as} onCommit={(as) => set({ ...repeat, as })} />
-          <RepeatHint repeat={repeat} project={project} />
+          <RepeatHint
+            repeat={repeat}
+            project={project}
+            example={exampleOf(repeat, project, node) ?? repeat.as}
+          />
         </>
       )}
     </Field>

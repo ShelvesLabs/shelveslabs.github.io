@@ -13,7 +13,7 @@ export const SITE = {
 
 export const STRINGS = {
   siteName: "Shelves Labs",
-  tagline: "The ShelvesHub family: Deck Shelves, ShelvesHub and the plugin spec behind them.",
+  tagline: "Deck Shelves, QuickLayer and the packages behind them, for the Steam gaming UI.",
   skip: "Skip to content",
   home: "Home",
   spec: "Spec",
@@ -23,6 +23,15 @@ export const STRINGS = {
   previous: "Previous",
   next: "Next",
   edit: "Edit this page on GitHub",
+  search: {
+    button: "Search",
+    label: "Search the site",
+    placeholder: "Search pages, components and types",
+    close: "Close",
+    none: "Nothing found.",
+    failed: "The search could not load. Try again.",
+  },
+  theme: { toLight: "Light", toDark: "Dark", label: "Switch between the light and dark theme" },
   copy: "Copy",
   copied: "Copied",
   anchor: "Link to this section",

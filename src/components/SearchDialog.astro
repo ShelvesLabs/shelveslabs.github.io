@@ -1,0 +1,16 @@
+---
+import { STRINGS } from "../site.ts";
+
+const t = STRINGS.search;
+---
+
+<dialog id="search" class="search" aria-label={t.label}>
+  <search>
+    <form>
+      <input type="text" enterkeyhint="search" aria-label={t.label} placeholder={t.placeholder} autocomplete="off" spellcheck="false" />
+      <button type="button" class="search-close" data-close>{t.close}</button>
+    </form>
+  </search>
+  <p class="search-status" role="status" data-none={t.none} data-failed={t.failed}></p>
+  <ul></ul>
+</dialog>

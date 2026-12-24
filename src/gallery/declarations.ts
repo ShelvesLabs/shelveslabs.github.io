@@ -31,10 +31,24 @@ export interface Described {
   types: NamedType[];
 }
 
+/** Any name an entry exports, as published. */
+export interface Exported {
+  name: string;
+  kind: "type" | "value";
+  doc: string;
+  examples: string[];
+  /** The members of an interface or a class. */
+  members: Member[];
+  params: Member[];
+  /** The declaration, when it has no members to list. */
+  text: string;
+}
+
 interface Reader {
   checker: ts.TypeChecker;
   resolved: (sym: ts.Symbol) => ts.Symbol;
   exported: (name: string, entry: string) => ts.Symbol | undefined;
+  exportsOf: (entry: string) => ts.Symbol[];
   isOwn: (decl: ts.Declaration) => boolean;
 }
 
@@ -177,6 +191,15 @@ function paramOf(reader: Reader, param: ts.ParameterDeclaration): Member {
   };
 }
 
+const paramsOf = (reader: Reader, fn: ts.FunctionDeclaration) =>
+  fn.parameters.map((param) => paramOf(reader, param));
+
+const examplesOf = (reader: Reader, sym: ts.Symbol) =>
+  sym
+    .getJsDocTags(reader.checker)
+    .filter((tag) => tag.name === "example")
+    .map(exampleOf);
+
 const signatureLine = (decl: ts.Declaration) =>
   ts.isVariableDeclaration(decl) ? `const ${bare(print(decl))}` : bare(print(decl));
 
@@ -192,7 +215,7 @@ function signatureOf(reader: Reader, sym: ts.Symbol) {
   return {
     props: [],
     signature: decls.map(signatureLine).join("\n"),
-    params: fn ? fn.parameters.map((p) => paramOf(reader, p)) : [],
+    params: fn ? paramsOf(reader, fn) : [],
     types: namedTypes(reader, decls.flatMap(typeNodes)),
   };
 }
@@ -214,6 +237,26 @@ function propsOf(reader: Reader, sym: ts.Symbol, name: string, entry: string) {
     signature: "",
     params: [],
     types: namedTypes(reader, nodes),
+  };
+}
+
+const hasMembers = (decl: ts.Declaration) =>
+  ts.isInterfaceDeclaration(decl) || ts.isClassDeclaration(decl);
+
+const sourceOf = (decl: ts.Declaration) =>
+  ts.isTypeAliasDeclaration(decl) ? bare(decl.getText()) : signatureLine(decl);
+
+function exportedOf(reader: Reader, name: string, sym: ts.Symbol): Exported {
+  const decls = ownDeclarations(reader, sym);
+  const listed = decls.some(hasMembers);
+  return {
+    name,
+    kind: decls.some(isNamedType) ? "type" : "value",
+    doc: docText(sym.getDocumentationComment(reader.checker)).trim(),
+    examples: examplesOf(reader, sym),
+    members: listed ? membersOf(reader, reader.checker.getDeclaredTypeOfSymbol(sym)) : [],
+    params: decls.filter(ts.isFunctionDeclaration).flatMap((fn) => paramsOf(reader, fn)),
+    text: listed ? "" : decls.map(sourceOf).join("\n"),
   };
 }
 
@@ -242,14 +285,17 @@ function readerOf(packageDir: string, pkg: PackageJson, entries: string[]): Read
   const checker = program.getTypeChecker();
   const resolved = (sym: ts.Symbol) =>
     sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym;
-  const exported = (name: string, entry: string) => {
+  const exportsOf = (entry: string) => {
     const file = program.getSourceFile(fileOf(entry));
     const module = file && checker.getSymbolAtLocation(file);
-    const symbol = module && checker.getExportsOfModule(module).find((s) => s.name === name);
+    return module ? checker.getExportsOfModule(module) : [];
+  };
+  const exported = (name: string, entry: string) => {
+    const symbol = exportsOf(entry).find((s) => s.name === name);
     return symbol && resolved(symbol);
   };
   const isOwn = (decl: ts.Declaration) => decl.getSourceFile().fileName.startsWith(packageDir);
-  return { checker, resolved, exported, isOwn };
+  return { checker, resolved, exported, exportsOf, isOwn };
 }
 
 /** Reads names exported from the entries of the package in `packageDir`. */
@@ -273,13 +319,12 @@ export function declarationReader(packageDir: string) {
   function describe(name: string, preferred: string): Described {
     const { entry, sym } = exportOf(name, preferred);
     const component = /^[A-Z]/.test(name);
-    const tags = sym.getJsDocTags(reader.checker);
     return {
       name,
       entry,
       component,
       doc: docText(sym.getDocumentationComment(reader.checker)).trim(),
-      examples: tags.filter((t) => t.name === "example").map(exampleOf),
+      examples: examplesOf(reader, sym),
       ...(component ? propsOf(reader, sym, name, entry) : signatureOf(reader, sym)),
     };
   }
@@ -293,5 +338,12 @@ export function declarationReader(packageDir: string) {
     return parts.filter((part) => part.isStringLiteral()).map((part) => part.value);
   }
 
-  return { describe, literals };
+  /** Every name an entry exports, in alphabetical order. */
+  const exportsOf = (entry: string) =>
+    reader
+      .exportsOf(entry)
+      .map((sym) => exportedOf(reader, sym.name, reader.resolved(sym)))
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+  return { describe, literals, entries, exportsOf };
 }

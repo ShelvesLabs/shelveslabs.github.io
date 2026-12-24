@@ -2,8 +2,16 @@
 import { useState } from "react";
 import { CATALOG, CATEGORIES } from "../catalog/catalog.ts";
 import type { CatalogEntry } from "../catalog/spec.ts";
+import { placeForNew } from "../model/create.ts";
+import type { Studio } from "./store.ts";
+import { placeLabel } from "./Tree.tsx";
 
-export function Palette({ onAdd }: { onAdd: (entry: CatalogEntry) => void }) {
+interface Props {
+  studio: Studio;
+  onAdd: (entry: CatalogEntry) => void;
+}
+
+export function Palette({ studio, onAdd }: Props) {
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   const matches = CATALOG.filter(
@@ -13,6 +21,10 @@ export function Palette({ onAdd }: { onAdd: (entry: CatalogEntry) => void }) {
   return (
     <section className="st-panel st-palette" aria-labelledby="st-palette-title">
       <h2 id="st-palette-title">Components</h2>
+      <p className="st-hint">
+        A click adds one{" "}
+        {placeLabel(studio, placeForNew(studio.project, studio.screen, studio.selection))}.
+      </p>
       <input
         className="st-input"
         type="search"

@@ -3,7 +3,11 @@ import { type CollectionEntry, getCollection, render } from "astro:content";
 import { AREA } from "./gallery/area.ts";
 import { CATALOG } from "./gallery/catalog.ts";
 import { checkNav, isHeld, routeOf } from "./nav.ts";
+import { REFERENCES } from "./reference/packages.ts";
 import { STUDIO } from "./studio/route.ts";
+
+// The pages the build writes from the packages, beside the ones in the content.
+export const BUILT_PAGES = [AREA, CATALOG, STUDIO, ...REFERENCES];
 
 export interface PageLink {
   route: string;
@@ -37,7 +41,7 @@ async function pageOf(entry: CollectionEntry<"pages">): Promise<Page> {
 async function load(): Promise<Page[]> {
   const entries = await getCollection("pages", (entry) => !isHeld(entry.id));
   const pages = await Promise.all(entries.map(pageOf));
-  checkNav(new Set([...pages.map((page) => page.key), AREA.key, CATALOG.key, STUDIO.key]));
+  checkNav(new Set([...pages, ...BUILT_PAGES].map((page) => page.key)));
   return pages;
 }
 
@@ -51,9 +55,5 @@ export function publishedPages(): Promise<Page[]> {
 /** Every page the sidebars and the footer can link to, by key. */
 export async function pageLinks(): Promise<Map<string, PageLink>> {
   const pages = await publishedPages();
-  const links = new Map<string, PageLink>(pages.map((page) => [page.key, page]));
-  return links
-    .set(AREA.key, { route: AREA.route, label: AREA.label })
-    .set(CATALOG.key, { route: CATALOG.route, label: CATALOG.label })
-    .set(STUDIO.key, { route: STUDIO.route, label: STUDIO.label });
+  return new Map([...pages, ...BUILT_PAGES].map((page) => [page.key, page]));
 }

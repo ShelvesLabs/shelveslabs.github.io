@@ -137,7 +137,9 @@ function OptionsEditor({ spec, value, onChange }: EditorProps) {
         aria-label={spec.label}
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
-        onBlur={() => onChange(textToOptions(draft, keys))}
+        onBlur={() => {
+          if (draft !== text) onChange(textToOptions(draft, keys));
+        }}
       />
       <p className="st-hint">One per line: {keys.join(" | ")}</p>
     </>

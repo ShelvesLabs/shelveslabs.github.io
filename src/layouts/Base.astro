@@ -1,8 +1,10 @@
 ---
 // Every page's head, top bar and footer.
 import { COUNTER_SCRIPT, counter } from "../analytics.ts";
+import SearchDialog from "../components/SearchDialog.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
+import ThemeScript from "../components/ThemeScript.astro";
 import { SITE, STRINGS } from "../site.ts";
 import "../styles/global.css";
 
@@ -23,7 +25,8 @@ const canonical = new URL(Astro.url.pathname, SITE.url).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light dark" />
+    <ThemeScript />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -46,5 +49,6 @@ const canonical = new URL(Astro.url.pathname, SITE.url).href;
     <SiteHeader section={section} />
     <slot />
     <SiteFooter />
+    <SearchDialog />
   </body>
 </html>

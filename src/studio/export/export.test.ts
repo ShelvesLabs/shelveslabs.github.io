@@ -5,7 +5,13 @@ import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { crc32, zipFiles } from "../editor/zip.ts";
 import { EXAMPLES, quickSettings, renameDialog } from "../examples/examples.ts";
-import { exportProject, screenComponent, slug } from "./generate.ts";
+import { CATALOG } from "../catalog/catalog.ts";
+import { createNode } from "../model/create.ts";
+import { insertNode } from "../model/edit.ts";
+import { checkProject } from "../model/load.ts";
+import { blankProject, emptyNode, type StudioNode, type StudioProject } from "../model/project.ts";
+import { covers } from "../render/covers.fixture.ts";
+import { exportProject, screenComponents, slug } from "./generate.ts";
 import { exportVersions, UI_VERSION } from "./versions.ts";
 
 const versions = exportVersions();
@@ -45,13 +51,26 @@ describe("export", () => {
     const main = file(files, "src/screens/MainScreen.tsx");
     expect(main).toContain("checked={state.showShelves}");
     expect(main).toContain('onChange={(value) => set("showShelves", value)}');
-    expect(main).toContain("{data.games.map((game) => (");
-    expect(main).toContain("<ShNavRow key={game.id} label={game.title} meta={game.hours}");
+    expect(main).toContain("{data.games.map((game) =>");
+    expect(main).toContain("game.title.toLowerCase().includes(state.query.toLowerCase()) && (");
+    expect(main).toContain('set("game", game.id);');
+    const details = file(files, "src/screens/GameDetailsScreen.tsx");
+    expect(details).toContain("game.id === state.game && (");
     expect(main).toContain("{data.games.length === 0 && (");
     expect(main).toContain('icon={<ShIcon name="notes" />}');
     const state = file(files, "src/state.ts");
     expect(state).toContain("showShelves: boolean;");
-    expect(state).toContain('export type ScreenId = "main" | "about";');
+    expect(state).toContain('export type ScreenId = "main" | "details" | "about";');
+  });
+
+  it("writes a card per item inside a shelf, and takes the place of the one in focus", () => {
+    const main = file(exportProject(covers(UI_VERSION), versions), "src/screens/MainScreen.tsx");
+    expect(main).toContain(`
+      <ShShelf label="Games" itemHeight={180} onItemFocus={(value) => set("place", value)}>
+        {data.games.map((game) => (
+          <ShMediaCard
+            key={game.id}`);
+    expect(main).toMatch(/<ShTileGrid>\s+\{data\.games\.map/);
   });
 
   it("writes slots as props and button text as children", () => {
@@ -69,22 +88,120 @@ describe("export", () => {
   it("names files and packages plainly", () => {
     expect(slug("Ações rápidas!")).toBe("acoes-rapidas");
     const screen = { id: "x", name: "game details", surface: "page" as const, nodes: [] };
-    expect(screenComponent(screen)).toBe("GameDetailsScreen");
+    const names = screenComponents([
+      screen,
+      { ...screen, id: "y", name: "Game Details" },
+      { ...screen, id: "z", name: "Configurações" },
+      { ...screen, id: "w", name: "123" },
+    ]);
+    expect(names).toEqual({
+      x: "GameDetailsScreen",
+      y: "GameDetails2Screen",
+      z: "ConfiguracoesScreen",
+      w: "WScreen",
+    });
   });
 
-  // Each example's export, type checked by itself against the packages it pins, which the site
-  // installs too. The folder sits under node_modules so that the packages resolve. The export's
-  // own build (vite) was checked once by hand; the site has no vite of its own to run it with.
+  it("writes the type of the test data, with what an empty list holds read from its use", () => {
+    const example = quickSettings(UI_VERSION);
+    const testData = { ...example.testData, games: [] };
+    const data = file(exportProject({ ...example, testData }, versions), "src/test-data.ts");
+    expect(data).toContain("games: { title: string; hours: string; id: string }[];");
+    expect(data).toContain('"games": []');
+  });
+
+  // Each export, type checked by itself against the packages it pins, which the site installs
+  // too. The folder sits under node_modules so that the packages resolve.
   it("type checks without the Studio", { timeout: 120_000 }, () => {
     const root = join(process.cwd(), "node_modules", ".cache", "ui-studio-export");
     rmSync(root, { recursive: true, force: true });
-    for (const example of EXAMPLES) {
-      const dir = join(root, example.id);
-      writeExport(dir, exportProject(example.make(UI_VERSION), versions));
-      expect(typeErrors(dir), example.id).toBe("");
+    const projects = [
+      ...EXAMPLES.map((example) => example.make(UI_VERSION)),
+      covers(UI_VERSION),
+      unevenData(),
+      everyPiece(),
+    ];
+    for (const project of projects) {
+      const dir = join(root, slug(project.name));
+      writeExport(dir, exportProject(project, versions));
+      expect(typeErrors(dir), project.name).toBe("");
     }
     rmSync(root, { recursive: true, force: true });
   });
+});
+
+const row = (id: string, node: Partial<StudioNode>): StudioNode => ({
+  ...emptyNode("ShValueRow", id),
+  ...node,
+});
+
+/** Every piece of the catalog as it starts, and the events that bring other props with them. */
+function everyPiece(): StudioProject {
+  const blank = blankProject(UI_VERSION, "Every piece");
+  const start: StudioProject = { ...blank, tokens: { "--sh-accent": "#8f6bff" } };
+  return CATALOG.reduce((project, entry) => {
+    const made = createNode(entry, project);
+    const needed = Object.values(entry.props).flatMap(({ needs }) => needs ?? []);
+    const more: StudioNode["events"] = Object.fromEntries(
+      needed.map((name) => [name, [{ do: "go", screen: "main" }]]),
+    );
+    const node = { ...made.node, events: { ...made.node.events, ...more } };
+    return insertNode(made.project, { screen: "main", slot: "children", index: 999 }, node);
+  }, start);
+}
+
+it("writes the project's colors in a stylesheet of their own", () => {
+  const theme = file(exportProject(everyPiece(), versions), "src/theme.css");
+  expect(theme).toContain(':where([data-sh-plugin="every-piece"]) {\n  --sh-accent: #8f6bff;\n}');
+  const odd = { ...everyPiece(), tokens: { "--sh-accent": "red;}" } };
+  expect(file(exportProject(odd, versions), "src/theme.css")).toBe("");
+  expect(checkProject(odd).join()).toContain("is not one this Studio sets");
+});
+
+/** Test data as people type it: fields some items lack, null, numbers as text and inner lists. */
+function unevenData(): StudioProject {
+  const inner = row("tag", {
+    props: { label: { data: "tag.name" }, value: { data: "tag.count" }, dim: { data: "tag.old" } },
+    repeat: { data: "game.tags", as: "tag" },
+    when: { source: { data: "tag.count" }, test: "equals", against: { data: "game.hours" } },
+  });
+  const outer: StudioNode = {
+    ...emptyNode("ShToggleRow", "game"),
+    props: { label: { data: "game.title" }, checked: { data: "game.installed" } },
+    events: { onChange: [{ do: "set-from-data", state: "picked", data: "game.hours" }] },
+    slots: { children: [inner] },
+    repeat: { data: "library.games", as: "game" },
+    when: { source: { data: "game.note" }, test: "contains", value: "Good" },
+  };
+  const slider: StudioNode = {
+    ...emptyNode("ShSliderRow", "slider"),
+    props: { label: { data: "library.name" }, value: { data: "library.size" } },
+    when: { source: { data: "library.games" }, test: "not-empty" },
+  };
+  const line = { ...emptyNode("ShHairline", "line"), repeat: { data: "dots", as: "dot" } };
+  const project = blankProject(UI_VERSION, "Uneven */ data");
+  return {
+    ...project,
+    state: { picked: { initial: "" } },
+    testData: {
+      library: {
+        name: null,
+        size: "12",
+        games: [
+          { title: "A", hours: 3, note: "good", tags: [{ name: "x", count: 1 }], installed: true },
+          { title: null, tags: [], "last played": "today" },
+          { hours: "4", tags: [{ name: "y", count: 2, old: true }] },
+        ],
+      },
+      nothing: [],
+      dots: [1, 2, 3],
+    },
+    screens: project.screens.map((screen) => ({ ...screen, nodes: [outer, slider, line] })),
+  };
+}
+
+it("the uneven test data passes the project check", () => {
+  expect(checkProject(unevenData())).toEqual([]);
 });
 
 function writeExport(dir: string, files: Files) {

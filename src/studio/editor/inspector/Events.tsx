@@ -2,8 +2,9 @@
 import { updateNode } from "../../model/edit.ts";
 import type { Action, ActionProp, StudioNode } from "../../model/project.ts";
 import type { Studio } from "../store.ts";
-import { ActionsList } from "./Actions.tsx";
+import { type ActionScope, ActionsList } from "./Actions.tsx";
 import { Field, LazyText, type Spec } from "./fields.tsx";
+import { pathsFor } from "./scope.ts";
 
 interface Props {
   name: string;
@@ -18,6 +19,12 @@ function withKey<T>(record: Readonly<Record<string, T>> | undefined, key: string
   return value === undefined ? rest : { ...rest, [key]: value };
 }
 
+const scopeOf = ({ project }: Studio, node: StudioNode, spec: Spec): ActionScope => ({
+  project,
+  paths: pathsFor(project, node.id),
+  gives: spec.gives,
+});
+
 export function EventEditor({ name, spec, node, studio }: Props) {
   const actions = node.events[name] ?? [];
   const set = (next: readonly Action[]) => {
@@ -31,12 +38,7 @@ export function EventEditor({ name, spec, node, studio }: Props) {
   };
   return (
     <Field label={spec.label} hint={actions.length ? undefined : "Does nothing yet."}>
-      <ActionsList
-        actions={actions}
-        onChange={set}
-        withValue={spec.kind === "value-event"}
-        project={studio.project}
-      />
+      <ActionsList actions={actions} onChange={set} scope={scopeOf(studio, node, spec)} />
       <code className="st-prop-name">{name}</code>
     </Field>
   );
@@ -45,11 +47,11 @@ export function EventEditor({ name, spec, node, studio }: Props) {
 function ButtonFields({
   button,
   set,
-  studio,
+  scope,
 }: {
   button: ActionProp;
   set: (b: ActionProp) => void;
-  studio: Studio;
+  scope: ActionScope;
 }) {
   return (
     <>
@@ -58,12 +60,7 @@ function ButtonFields({
         value={button.label}
         onCommit={(label) => set({ ...button, label })}
       />
-      <ActionsList
-        actions={button.run}
-        onChange={(run) => set({ ...button, run })}
-        withValue={false}
-        project={studio.project}
-      />
+      <ActionsList actions={button.run} onChange={(run) => set({ ...button, run })} scope={scope} />
     </>
   );
 }
@@ -80,11 +77,11 @@ export function ButtonPropEditor({ name, spec, node, studio }: Props) {
         <input
           type="checkbox"
           checked={Boolean(button)}
-          onChange={(e) => set(e.target.checked ? { label: "Try again", run: [] } : undefined)}
+          onChange={(e) => set(e.target.checked ? { label: "Button", run: [] } : undefined)}
         />{" "}
         Has a button
       </label>
-      {button && <ButtonFields button={button} set={set} studio={studio} />}
+      {button && <ButtonFields button={button} set={set} scope={scopeOf(studio, node, spec)} />}
       <code className="st-prop-name">{name}</code>
     </Field>
   );

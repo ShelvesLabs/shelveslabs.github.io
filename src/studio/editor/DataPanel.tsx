@@ -1,8 +1,10 @@
 // The test data the screens draw from, and the state their interactions change.
 import { useEffect, useState } from "react";
-import { nodesReadingState } from "../model/load.ts";
 import { IDENTIFIER, type Literal, type StudioProject } from "../model/project.ts";
+import { nodesReadingState, renameState } from "../model/state.ts";
+import type { ValueType } from "../model/paths.ts";
 import { ConfirmButton } from "./ConfirmButton.tsx";
+import { LazyText } from "./inspector/fields.tsx";
 import type { Studio } from "./store.ts";
 
 type TestData = { [key: string]: Literal };
@@ -93,6 +95,28 @@ function ValueInput({ label, kind, value, onChange }: ValueInputProps) {
   );
 }
 
+const TYPE_WORDS: Record<ValueType, string> = {
+  boolean: "on or off",
+  number: "number",
+  string: "text",
+};
+
+/** The value's name, which the code uses too; a name that does not fit is not taken. */
+function StateName({ studio, name }: { studio: Studio; name: string }) {
+  const [asked, setAsked] = useState(name);
+  const problem = asked === name ? undefined : keyProblem(asked, studio.project);
+  const rename = (to: string) => {
+    setAsked(to);
+    if (to && !keyProblem(to, studio.project)) studio.change((p) => renameState(p, name, to));
+  };
+  return (
+    <>
+      <LazyText label={`Name of ${name}`} value={name} onCommit={rename} />
+      {problem && <span className="st-warn">{problem}</span>}
+    </>
+  );
+}
+
 function withoutState(project: StudioProject, name: string): StudioProject {
   const { [name]: _gone, ...rest } = project.state;
   return { ...project, state: rest };
@@ -111,8 +135,8 @@ function StateRow({ studio, name }: { studio: Studio; name: string }) {
   return (
     <tr>
       <th scope="row">
-        <code>{name}</code>
-        <span className="st-hint"> {kind}</span>
+        <StateName studio={studio} name={name} />
+        <span className="st-hint">{TYPE_WORDS[kind as ValueType]}</span>
       </th>
       <td>
         <ValueInput
@@ -173,9 +197,11 @@ function AddState({ studio }: { studio: Studio }) {
           value={kind}
           onChange={(e) => setKind(e.target.value as Kind)}
         >
-          <option value="boolean">on or off</option>
-          <option value="number">number</option>
-          <option value="string">text</option>
+          {(Object.keys(FIRST_VALUE) as Kind[]).map((each) => (
+            <option key={each} value={each}>
+              {TYPE_WORDS[each]}
+            </option>
+          ))}
         </select>
         <button type="button" className="st-button" disabled={!key || !!problem} onClick={add}>
           Add

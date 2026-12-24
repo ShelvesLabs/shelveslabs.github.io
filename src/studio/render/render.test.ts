@@ -1,15 +1,27 @@
 // The library draws on the server too, so the drawing is checked here without a browser.
-import { ShProvider } from "@shelveslabs/ui";
-import { createElement, type ReactNode } from "react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { ShProvider, type ShShelf } from "@shelveslabs/ui";
+import { createElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CATALOG } from "../catalog/catalog.ts";
+import { COLOR_TOKENS } from "../catalog/tokens.ts";
 import { quickSettings, renameDialog } from "../examples/examples.ts";
 import { createNode } from "../model/create.ts";
 import { blankProject, type StudioProject } from "../model/project.ts";
-import { applyActions, drawScreen, initialState } from "./render.ts";
+import { covers } from "./covers.fixture.ts";
+import {
+  applyActions,
+  drawScreen,
+  initialState,
+  type RenderContext,
+  type StateValues,
+  withData,
+} from "./render.ts";
 
-const UI = "1.0.0-beta.3";
+const UI = "1.0.0";
+type ShelfProps = Parameters<typeof ShShelf>[0];
 
 function html(project: StudioProject, screen = "main", wrap = false): string {
   const drawn = drawScreen(screen, {
@@ -30,6 +42,13 @@ describe("drawing", () => {
     }
   });
 
+  it("offers only color tokens the library's styles read", () => {
+    const styles = ["tokens.css", "base.css"]
+      .map((name) => readFileSync(join("node_modules/@shelveslabs/ui/css", name), "utf8"))
+      .join();
+    for (const token of Object.keys(COLOR_TOKENS)) expect(styles).toContain(`var(${token}`);
+  });
+
   it("wires a controlled piece to a state value of its own", () => {
     const toggle = CATALOG.find((e) => e.name === "ShToggleRow");
     if (!toggle) throw new Error("no ShToggleRow");
@@ -48,6 +67,53 @@ describe("drawing", () => {
     expect(html({ ...empty, testData: { ...empty.testData, games: [] } })).toContain(
       "No games yet",
     );
+  });
+
+  it("draws a card per item right inside a shelf and a grid, in the list's order", () => {
+    const [shelf = "", grid = ""] = html(covers(UI), "main", true).split('class="sh-tile-grid">');
+    const titles = (part: string) => [...part.matchAll(/<button[^>]+aria-label="([^"]+)"/g)];
+    for (const part of [shelf, grid])
+      expect(titles(part).map(([, title]) => title)).toEqual([
+        "Northern Lights",
+        "Harbor Tales",
+        "Clockwork Garden",
+      ]);
+    expect(shelf).toContain('class="sh-shelf__items"><button');
+    expect(grid).toMatch(/^<button/);
+  });
+
+  it("gives a shelf's state the place of the item in focus", () => {
+    const project = covers(UI);
+    const state = initialState(project);
+    const taken: StateValues[] = [];
+    const run: RenderContext["run"] = (actions, value) =>
+      taken.push(applyActions(state, actions, value).state);
+    const [shelf] = drawScreen("main", { project, state, run }) as ReactElement<ShelfProps>[];
+    shelf?.props.onItemFocus?.(2);
+    expect(taken).toEqual([{ game: "g1", place: 2 }]);
+  });
+
+  it("shows the item a list's row picked, and the items a search keeps", () => {
+    const project = quickSettings(UI);
+    const main = { project, run: () => undefined };
+    const drawn = (screen: string, state: object) =>
+      renderToStaticMarkup(
+        createElement(
+          ShProvider,
+          { pluginId: "t" },
+          drawScreen(screen, { ...main, state: { ...initialState(project), ...state } }),
+        ),
+      );
+    expect(drawn("details", { game: "g2" })).toContain("Harbor Tales");
+    expect(drawn("details", { game: "g2" })).not.toContain("Northern Lights");
+    expect(drawn("main", { query: "HARBOR" })).not.toContain("Northern Lights");
+  });
+
+  it("takes a value from the item into a state, as the state's own type", () => {
+    const project = quickSettings(UI);
+    const scope = { data: {}, items: { game: { id: 7 } } };
+    const take = { do: "set-from-data", state: "game", data: "game.id" } as const;
+    expect(withData([take], scope, project)).toEqual([{ do: "set", state: "game", value: "7" }]);
   });
 
   it("draws the same markup with or without the editor's marks", () => {
