@@ -210,8 +210,8 @@ importers:
         specifier: 5.0.0
         version: 5.0.0
       '@shelveslabs/data':
-        specifier: 0.1.1
-        version: 0.1.1
+        specifier: 0.2.0
+        version: 0.2.0
       '@types/hast':
         specifier: 3.0.5
         version: 3.0.5
@@ -1141,8 +1141,8 @@ packages:
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
 
-  '@shelveslabs/data@0.1.1':
-    resolution: {integrity: sha512-7uR64xp9sVueX7fmnIqe6PEpTbJbQUHdQPKbk464A/y+jd0skpBiT0GXCau6btWGdP4ZzRHjkJhozzVnGhjFcg==}
+  '@shelveslabs/data@0.2.0':
+    resolution: {integrity: sha512-z3ImHYdVySKayfGl/ebZzI5Rj1P4RzeiuX5I0uOOraGN2uXyTu3RjMhZRhcS3hrvZkYJHAXxDVNsLhhVOXEDhg==}
     engines: {node: '>=26'}
 
   '@shelveslabs/ui@1.0.0':
@@ -3030,7 +3030,7 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.2': {}
 
-  '@shelveslabs/data@0.1.1': {}
+  '@shelveslabs/data@0.2.0': {}
 
   '@shelveslabs/ui@1.0.0(react@19.3.1)':
     optionalDependencies:

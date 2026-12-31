@@ -43,7 +43,7 @@
     "@astrojs/check": "0.9.12",
     "@biomejs/biome": "2.6.10",
     "@deck-shelves/api": "5.0.0",
-    "@shelveslabs/data": "0.1.1",
+    "@shelveslabs/data": "0.2.0",
     "@types/hast": "3.0.5",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
