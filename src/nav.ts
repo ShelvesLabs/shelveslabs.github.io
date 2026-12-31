@@ -51,6 +51,15 @@ const SECTIONS: Section[] = [
         ],
       },
       {
+        title: "Tools",
+        pages: [
+          "developers/devtools/index",
+          "developers/devtools/adopt-existing",
+          "developers/devtools/devices",
+          "developers/devtools/troubleshooting",
+        ],
+      },
+      {
         title: "Distribute",
         pages: [
           "developers/publish",
