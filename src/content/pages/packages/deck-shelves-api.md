@@ -7,7 +7,7 @@ description: "@deck-shelves/api: the TypeScript API plugins use to extend Deck S
 
 The TypeScript API for integrating with Deck Shelves. A plugin registers shelf sources, data providers with typed fields, order providers, saved filters, import and export handlers, search and side-menu entries, statistics and recommendation providers, and history providers that answer questions about a period. Deck Shelves filters and sorts on the fields itself, so stored shelves never hold plugin code.
 
-Version 5.0 is the contract of Deck Shelves 3.5. Version 4.x stays on npm as the contract of Deck Shelves 3.4.x; coming from it, read [Migrating from 4 to 5](/packages/migrating-api-4-to-5/).
+Deck Shelves 3.5 runs contract 5.0. The package is ahead of it: [The API from 5.0 to 5.2](/packages/api-5-1-and-5-2/) has what 5.1 and 5.2 add, which no release of Deck Shelves runs yet. Version 4.x stays on npm as the contract of Deck Shelves 3.4.x; coming from it, read [Migrating from 4 to 5](/packages/migrating-api-4-to-5/).
 
 ## Install
 
@@ -32,6 +32,7 @@ declare function fetchPlaces(
 const off = register({
   name: "my-plugin",
   version: "1.0.0",
+  apiRange: ">=5.0.0 <6.0.0", // without it, Deck Shelves 3.5 refuses the integration
   onMount(api) {
     api.registerDataProvider({
       id: "club",
@@ -74,12 +75,15 @@ Context providers, widgets and shelf renderers are registered and listed, and ha
 
 ## Versions
 
-An integration states the contract versions it works with in `apiRange`, such as `">=5.0.0 <6.0.0"`; Deck Shelves 3.5 mounts it only when the running contract is in range. Left out, `register` fills in a range from the package's version up to the next major. A pre-release contract, such as `5.1.0-rc.1`, satisfies only a range that names a pre-release of the same version, for example `>=5.1.0-0 <6.0.0`.
+An integration states the contract versions it works with in `apiRange`, such as `">=5.0.0 <6.0.0"`; Deck Shelves 3.5 mounts it only when the running contract is in range. Always name it: left out, `register` fills in a range from the package's own version up to the next major, so a plugin built with 5.1 or 5.2 is refused by Deck Shelves 3.5. Inside the range, look for a member before calling it when it is newer than the lower bound.
+
+A pre-release contract, such as `5.1.0-rc.1`, satisfies only a range that names a pre-release of the same version, for example `>=5.1.0-0 <6.0.0`.
 
 ## Links
 
-- [Reference](/packages/deck-shelves-api/reference/): every function and type.
+- [Reference](/packages/deck-shelves-api/reference/): every function and type, with the version each came in.
 - [Extend Deck Shelves](/packages/extend-deck-shelves/), the guide.
+- [The API from 5.0 to 5.2](/packages/api-5-1-and-5-2/): what came after 5.0, and how one build works on every contract.
 - [npm](https://www.npmjs.com/package/@deck-shelves/api)
 - [Repository](https://github.com/shelveslabs/deck-shelves-api)
 - [README](https://github.com/shelveslabs/deck-shelves-api#readme): every surface, errors and the `register` options.

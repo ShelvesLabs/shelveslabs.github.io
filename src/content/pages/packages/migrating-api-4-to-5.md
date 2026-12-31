@@ -14,8 +14,8 @@ and Deck Shelves 3.4.x is the last line on contract 4.
 
 Most of the API: shelf sources, the shelf, profile and settings reads, import and export, search,
 the side menu, statistics, focus, asset URLs and translations. A plugin that uses nothing the
-tables below list as changed or removed installs version 5 and is done: `register` fills in the
-`apiRange` that Deck Shelves 3.5 asks for.
+tables below list as changed or removed installs version 5, names `apiRange: ">=5.0.0 <6.0.0"` and
+is done.
 
 ## Versions and `apiRange`
 
@@ -24,10 +24,15 @@ version; one it refuses is listed in its diagnostics with the reason, and nothin
 registered. Deck Shelves 3.4.x does not read `apiRange`: it mounts every integration with API 4.
 
 - Left out, `apiRange` is filled in by `register`: from the package's contract version up to the
-  next major. The 4.x client hands no range, so Deck Shelves 3.5 refuses what it registers.
+  next major. The package is ahead of the 5.0 that Deck Shelves 3.5 runs, so a plugin that
+  leaves the range out is refused: name it.
+- The 4.x client hands no range, so Deck Shelves 3.5 refuses what it registers.
 - A pre-release contract, such as `5.1.0-rc.1`, satisfies only a range that names a pre-release
   of the same version: `>=5.1.0-0 <6.0.0` does, and so does the range a pre-release client fills
   in; `>=5.1.0 <6.0.0` does not.
+- A range is sets of comparators joined by `||`, the comparators of a set separated by spaces:
+  `>=`, `>`, `<=`, `<`, `=` or no operator (`=`) before a version, with or without a space
+  between. A version may start with `v`; its build metadata is ignored.
 - Inside the range, feature-detect what is newer than its lower bound.
   `getEnvironment().contractVersion` gives the running version.
 
@@ -345,10 +350,17 @@ api.registerSavedFilter({
   filter type becomes an alias only when its answer is a condition on values the plugin gives per
   game, read from its options through defaults, tables, factors and choices. One that mixed Deck
   Shelves' app data with the plugin's has to give that data as fields of its own.
-- **A filter type of its own in the editor.** `defaultParams`, `invertible` and `renderEditor`
+- **A filter type that draws its own editor.** `defaultParams`, `invertible` and `renderEditor`
   went with it. Deck Shelves offers a plugin's alias under its `displayName`, or its id without
-  one, with no options, so a condition added there reads each option's default. New conditions
-  belong on fields, which have a display name and may bring `renderEditor`.
+  one. On contract 5.0 it has no options there, so a condition added in the editor reads the
+  default the alias gives each option; from 5.1 on, the alias may declare its `options`. New
+  conditions belong on fields, which have a display name and may bring `renderEditor`.
 - **Untyped metadata.** A field's value is a flag, a number, text or a list of texts.
 - **Two reads about other plugins:** the check for a library tab plugin and the theme toggle of the
   settings snapshot have no replacement.
+
+## After 5.0
+
+Contracts 5.1 and 5.2 only add to 5.0, and no release of Deck Shelves runs them yet.
+[The API from 5.0 to 5.2](/packages/api-5-1-and-5-2/) has what they add and how one plugin works on
+all three.

@@ -33,15 +33,7 @@ type KindFor<T> =
   | ([T] extends [{ label: ReactNode; onActivate: () => void }] ? { kind: "action" } : never);
 
 export type PropKind =
-  | "text"
-  | "bool"
-  | "number"
-  | "enum"
-  | "icon"
-  | "options"
-  | "event"
-  | "value-event"
-  | "action";
+  "text" | "bool" | "number" | "enum" | "icon" | "options" | "event" | "value-event" | "action";
 
 /** The type of the values a prop of each kind takes from the state or the test data. */
 export const VALUE_TYPE: Partial<Record<PropKind, ValueType>> = {

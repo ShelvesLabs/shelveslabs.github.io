@@ -1,6 +1,6 @@
 ---
 nav: Keep a plugin's data
-description: "A guide to @shelveslabs/data: declare datasets, pick a store, change the schema safely, take restore points, export and import a backup, keep a history by day and test failures."
+description: "A guide to @shelveslabs/data: declare datasets, pick a store, change the schema safely, take restore points, export and import a backup, keep a history by day, sync two devices, cache public data and test failures."
 ---
 
 # Keep a plugin's data
@@ -40,7 +40,7 @@ export const settings: Dataset<Settings> = {
 | Store | For |
 |---|---|
 | `keyValueStore(port, namespace)` | A key-value place the plugin already has |
-| `openBackend(call)`, then `store(folder)` | A plugin with a Python backend, which keeps files |
+| `openBackend(call)`, then `store(folder)` | A plugin with a Python or Rust backend, which keeps files |
 | `memoryStore()` | Tests and previews; nothing outlives the process |
 
 `localStorage` becomes a port in a few lines:
@@ -149,6 +149,64 @@ export async function countAndRead(data: Data, device: string) {
 
 Each answer carries a `status`. `partial` and `unknown` mean the plugin was not recording for some or all of the range, which is not the same as zero. Tell the writer which days it was recording with `writer.cover(range)`.
 
+## Two devices in step {#sync}
+
+`@shelveslabs/data/sync` merges what each device keeps, whichever merges first. Give each entry an id and the time of its last change, and a transport: two functions that read and write a text under a key.
+
+```ts
+import { type CopyTransport, mergeEntries, sameValue, sharedCopy } from "@shelveslabs/data/sync";
+
+interface Note {
+  id: string;
+  updatedAt: number;
+  text: string;
+}
+
+export async function syncNotes(own: readonly Note[], transport: CopyTransport) {
+  const copy = sharedCopy<readonly Note[]>({ transport, key: "notes", ceiling: 100_000 });
+  const theirs = await copy.read();
+  if (!theirs.ok && theirs.reason !== "absent") return own; // unreadable or failed: leave it there
+
+  const merged = theirs.ok ? mergeEntries(own, theirs.value.value) : own;
+  if (theirs.ok && sameValue(theirs.value.value, merged)) return merged; // nothing to write
+  const fitted = await copy.fit(merged);
+  if (fitted.ok) await copy.write(fitted.value);
+  return merged;
+}
+```
+
+Keep the merged list as this device's own too, and leave secrets out of the copy. An entry removed on one device comes back from the other unless you also keep removals: `mergeTombstones` joins them, and `mergeEntries` takes them as `tombstones`. `syncPasses` decides when to run: on request, a while after a change and from time to time, never two at once.
+
+## Public data that is slow to ask for {#cache}
+
+What a catalog says of a game can be asked for again, so it needs no backup, only an age and a size. `@shelveslabs/data/cache` gives what it holds at once, old values included, and asks for the rest in one call:
+
+```ts
+import type { Store } from "@shelveslabs/data";
+import { openCache } from "@shelveslabs/data/cache";
+
+declare function askTags(ids: readonly string[]): Promise<[string, string[]][]>;
+declare function show(tags: ReadonlyMap<string, { value: string[] }>): void;
+
+export async function showTags(store: Store, ids: string[]) {
+  const cache = openCache({ store });
+  const tags = cache.space<string[]>({
+    name: "tags",
+    version: 1,
+    freshFor: 14 * 86_400_000,
+    maxBytes: 512 * 1024,
+    validate: (value): value is string[] => Array.isArray(value),
+  });
+
+  const { held, arriving } = await tags.load(ids, askTags);
+  show(held);
+  show(await arriving);
+  await cache.end(); // writes what waits, when the plugin stops
+}
+```
+
+Give the cache a namespace or a folder of its own, open it once for the whole plugin, and keep nothing about an account or a person in it: backups and resets leave it alone.
+
 ## Test what goes wrong {#testing}
 
 `@shelveslabs/data/testing` has a store that fails when you say so:
@@ -167,4 +225,4 @@ faults.heal(); // and works again
 ## Next {#next}
 
 - [Every type and function of the package](/packages/data/reference/), read from the published version.
-- [The README](https://github.com/shelveslabs/data#readme), for the Python backend and remote images.
+- [The README](https://github.com/shelveslabs/data#readme), for the Python and Rust backends and remote images.

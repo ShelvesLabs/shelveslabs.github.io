@@ -22,6 +22,16 @@ describe("the package references", () => {
     expect(markdown).toMatch(/### DataQuery .*\n[\s\S]*?\| `entities` \|/);
   });
 
+  it("puts a package's note before its names", () => {
+    const markdown = referenceMarkdown(
+      "sample",
+      "1.0.0",
+      [{ entry: ".", exported: [] }],
+      "Read me.",
+    );
+    expect(markdown).toMatch(/Read me\.\n\n## `sample`/);
+  });
+
   it("shows a name under the first entry that exports it", () => {
     const item = {
       name: "Clock",

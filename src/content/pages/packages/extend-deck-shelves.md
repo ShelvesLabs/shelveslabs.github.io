@@ -19,7 +19,7 @@ function mount(api: DeckShelvesPublicAPI) {
 }
 
 const off = register(
-  { name: "game-club", version: "1.0.0", onMount: mount },
+  { name: "game-club", version: "1.0.0", apiRange: ">=5.0.0 <6.0.0", onMount: mount },
   { onError: (error) => console.warn(`[game-club] ${error.code}: ${error.message}`) },
 );
 
@@ -175,9 +175,10 @@ A period your history covers only in part is `partial`, with the spans it covers
 
 ## Versions {#versions}
 
-Left out, `apiRange` runs from the version of the package you built with up to the next major, which is what most plugins want. Write one only to accept less or more, and [check that a member exists](/packages/deck-shelves-api/#versions) before using something newer than its lower bound.
+Everything in this guide works on contract 5.0, the one Deck Shelves 3.5 runs, and `apiRange` says so: `">=5.0.0 <6.0.0"` takes 5.0 and every later 5.x. Left out, the range starts at the version of the package you built with, and Deck Shelves 3.5 refuses a plugin that asks for 5.1 or later. [The API from 5.0 to 5.2](/packages/api-5-1-and-5-2/) has what came after, how to look for a newer member before you use it, and a check for your tests.
 
 ## Next {#next}
 
+- [The API from 5.0 to 5.2](/packages/api-5-1-and-5-2/), for shelf results, source parameters, badges and more.
 - [Every type and function of the package](/packages/deck-shelves-api/reference/), read from the published version.
 - [Migrating from 4 to 5](/packages/migrating-api-4-to-5/), if your plugin already works with Deck Shelves 3.4.
