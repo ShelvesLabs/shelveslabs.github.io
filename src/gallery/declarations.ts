@@ -85,6 +85,12 @@ function docText(parts: readonly ts.SymbolDisplayPart[] = []): string {
   return parts.map(shown).join("");
 }
 
+/** The documentation, with the version a `@since` tag gives as its last sentence. */
+function withSince(doc: string, tags: readonly ts.JSDocTagInfo[], gap: string): string {
+  const version = docText(tags.find((tag) => tag.name === "since")?.text).trim();
+  return [doc, version && `Since ${version}.`].filter(Boolean).join(gap);
+}
+
 const DEFAULT_TAGS = new Set(["default", "defaultValue"]);
 const DEFAULT_PROSE = [/`([^`]+)`(?: \([^)]*\))? by default/, /[Dd]efaults to `([^`]+)`/];
 
@@ -117,13 +123,14 @@ const docOf = (reader: Reader, sym: ts.Symbol) =>
 
 function memberOf(reader: Reader, sym: ts.Symbol): Member {
   const doc = docOf(reader, sym);
+  const tags = sym.getJsDocTags(reader.checker);
   const [decl] = sym.declarations ?? [];
   return {
     name: sym.name,
     type: decl ? memberType(reader, decl) : "",
     optional: (sym.flags & ts.SymbolFlags.Optional) !== 0,
-    defaultValue: defaultOf(doc, sym.getJsDocTags(reader.checker)),
-    doc,
+    defaultValue: defaultOf(doc, tags),
+    doc: withSince(doc, tags, " "),
   };
 }
 
@@ -249,10 +256,11 @@ const sourceOf = (decl: ts.Declaration) =>
 function exportedOf(reader: Reader, name: string, sym: ts.Symbol): Exported {
   const decls = ownDeclarations(reader, sym);
   const listed = decls.some(hasMembers);
+  const doc = docText(sym.getDocumentationComment(reader.checker)).trim();
   return {
     name,
     kind: decls.some(isNamedType) ? "type" : "value",
-    doc: docText(sym.getDocumentationComment(reader.checker)).trim(),
+    doc: withSince(doc, sym.getJsDocTags(reader.checker), "\n\n"),
     examples: examplesOf(reader, sym),
     members: listed ? membersOf(reader, reader.checker.getDeclaredTypeOfSymbol(sym)) : [],
     params: decls.filter(ts.isFunctionDeclaration).flatMap((fn) => paramsOf(reader, fn)),

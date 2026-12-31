@@ -8,12 +8,7 @@ export const PROJECT_VERSION = 2;
 
 /** A plain value a prop can hold: text, a number, a switch, or a list or record of them. */
 export type Literal =
-  | string
-  | number
-  | boolean
-  | null
-  | readonly Literal[]
-  | { readonly [key: string]: Literal };
+  string | number | boolean | null | readonly Literal[] | { readonly [key: string]: Literal };
 
 /**
  * Where a prop's value comes from.

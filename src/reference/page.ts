@@ -63,10 +63,16 @@ export function withoutRepeats(entries: EntryExports[]): EntryExports[] {
   });
 }
 
-export function referenceMarkdown(name: string, version: string, entries: EntryExports[]): string {
+export function referenceMarkdown(
+  name: string,
+  version: string,
+  entries: EntryExports[],
+  note = "",
+): string {
   return joined([
     `# ${name} reference`,
     `Every function and type of \`${name}\` ${version}, as published, by the entry it is imported from.`,
+    note,
     ...entries.map((each) => entryPart(name, each)),
   ]);
 }

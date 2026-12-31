@@ -25,6 +25,11 @@ export declare function SampleTag(props: {
 interface ReadOptions {
   /** At most this many values. */
   limit?: number;
+  /**
+   * Leaves out what is older.
+   * @since 1.1.0
+   */
+  recent?: boolean;
 }
 /**
  * Reads a value.
@@ -32,7 +37,10 @@ interface ReadOptions {
  * const value = readSample("a");
  */
 export declare function readSample(key: string, options?: ReadOptions): number;
-/** How big a piece draws. */
+/**
+ * How big a piece draws.
+ * @since 1.2.0
+ */
 export type SampleSize = "small" | "large";
 export type { SamplePieceProps };
 `;
@@ -82,6 +90,13 @@ describe("declarationReader", () => {
 
   it("reads the values of a union type", () => {
     expect(reader.literals("SampleSize")).toEqual(["small", "large"]);
+  });
+
+  it("says the version a name or a member came in", () => {
+    const named = (name: string) => reader.exportsOf(".").find((item) => item.name === name);
+    expect(named("SampleSize")?.doc).toBe("How big a piece draws.\n\nSince 1.2.0.");
+    const { types } = reader.describe("readSample", ".");
+    expect(types[0]?.members[1]?.doc).toBe("Leaves out what is older. Since 1.1.0.");
   });
 
   it("fails on a name the package does not export", () => {

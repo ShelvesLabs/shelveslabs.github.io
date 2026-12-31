@@ -39,6 +39,12 @@ describe("the plugin releases", () => {
     expect(() => versionOf("quicklayer", {})).toThrow("src/releases.json has no version");
   });
 
+  // The API pages say Deck Shelves 3.5 runs contract 5.0 and no release runs a later one: another
+  // line needs them read again, with the note in src/reference/packages.ts.
+  it("follows the Deck Shelves line whose API contract the pages name", () => {
+    expect(versionOf("deck-shelves")).toMatch(/^3\.5\./);
+  });
+
   it("leaves no plugin version written by hand in the pages", () => {
     const written = files(PAGES).flatMap((file) =>
       [

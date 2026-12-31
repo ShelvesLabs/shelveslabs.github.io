@@ -19,7 +19,12 @@ interface Props {
 const { page } = Astro.props;
 const section = sectionOf(page.key);
 if (!section) throw new Error(`${page.key} needs its section published`);
-const markdown = referenceMarkdown(page.package, versionOf(page.package), entriesOf(page.package));
+const markdown = referenceMarkdown(
+  page.package,
+  versionOf(page.package),
+  entriesOf(page.package),
+  page.note,
+);
 ---
 
 <Docs

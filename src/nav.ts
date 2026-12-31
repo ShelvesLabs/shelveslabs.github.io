@@ -81,6 +81,7 @@ const SECTIONS: Section[] = [
         title: "Guides",
         pages: [
           "packages/extend-deck-shelves",
+          "packages/api-5-1-and-5-2",
           "packages/migrating-api-4-to-5",
           "packages/keep-plugin-data",
           "packages/side-tab-for-a-plugin",
