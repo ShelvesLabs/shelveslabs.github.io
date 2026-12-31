@@ -12,3 +12,8 @@ minimumReleaseAgeExclude:
 allowBuilds:
   esbuild: true
   sharp: true
+
+# svgo (through astro) pins selector libraries whose advisories are fixed only in the next major.
+overrides:
+  css-select: 7.0.0
+  css-what: 8.1.0
